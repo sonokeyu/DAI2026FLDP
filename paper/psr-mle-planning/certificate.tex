@@ -58,6 +58,8 @@ In each episode select a predictable rule for splitting its recorded data into a
  \sum_{i\le n} a_{\wh\theta,i}(X_i)\le\beta .
 \]
 \end{lemma}
+For comparison, the prefix-constrained estimator of \citet[Appendix~C.1, Lemma~1]{psrucb} controls the sum of squared conditional TV errors on empirical histories. Here the ordinary joint likelihood bounds the sum of squared conditional Hellinger errors at the realized prefixes, simultaneously over refitting times. A prefix visited repeatedly contributes on every visit.
+
 Training episodes split immediately before the test coin, so their conditional risk is evaluated at the observed history. Initial-core and nested episodes split at the empty prefix, giving a population risk for the whole experiment.
 
 For a fixed candidate write $p,q$ for the true and candidate joint laws and $a(x)$ for conditional squared Hellinger error. Integrating a square-root likelihood ratio over the suffix yields
