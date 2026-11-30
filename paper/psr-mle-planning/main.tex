@@ -94,6 +94,8 @@ Ordinary MLE on complete episodes controls the cumulative conditional prediction
 We follow each experiment into the fixed predictive space of the true system. If the true support is large along the exploration policy, the training batch expands coverage of reachable states. If the fitted reward is large and the true support is small, the two models must disagree on the distribution of the diagnostic log. Interrupting the diagnostic at a random stage and testing the continuation there constrains later fits on histories visited by earlier diagnostics. Each continuing round thus increases one of two log determinants by a constant. Their combined growth in the true reachable dimension bounds the total number of updates.
 \end{itemize}
 
+\input{related}
+
 \section{Setting and computational access}\label{sec:setting}
 The horizon is $H$. At stage $h$ the environment emits $o_h\in\Obs$ and the learner takes $a_h\in\A$, where both alphabets are finite and $A=|\A|$. Write $\tau_h=(o_1,a_1,\ldots,o_h,a_h)$ and $x=\tau_{h-1}$. A policy specifies $\pi_h(a\mid x,o)$ on all histories. A model $\theta$ and a policy induce a trajectory law $P_\theta^\pi$ and value $V_{\theta,R}^\pi=\E_{\theta,\pi}R(\tau_H)$ for a known observable reward $R\in[0,1]$. A star denotes the true environment.
 
