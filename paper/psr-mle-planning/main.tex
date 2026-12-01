@@ -224,14 +224,14 @@ A frozen round spends $(H+1)m_k+n_N$ real episodes before paying for another MLE
 \input{certificate}
 \input{diagnostics}
 \input{progress}
-\section{Consequences and discussion}\label{sec:discussion}
-The observable-state case separates the number of predictive coordinates from the rank that controls the update count. We then return to the training and diagnostic contributions to the episode budget.
-\input{specialcase}
-\subsection{Further directions}
-The episode budget and the oracle-call budget arise at different points in the argument. A training prefix is useful when it expands coverage in the true prediction space. A diagnostic episode is useful when it constrains a fitted model that disagrees with the truth under the current experiment. Both kinds of information accumulate across fits because their progress can be expressed in one fixed coordinate system. The sample cost of the second mechanism depends on the squared scale of its signed score. A sharper connection between diagnostic error and the variance of that score could reduce this cost while retaining the same stopping rule and update count.
+\section{Conclusion}\label{sec:conclusion}
+For finite realizable B-stable PSR classes with shared known core tests, ordinary cumulative MLE and planning in one fitted model yield uniform trajectory accuracy. A reward specified after exploration can then be optimized with one further planning call. The learner makes $\softO(rH)$ calls each to model fitting and exploration planning, where $r$ is the unknown reachable rank of the true system.
+
+The joint likelihood controls conditional predictions at visited histories. A support-function bonus turns remaining uncertainty into an executable test, and two determinant potentials in the true predictive space count progress across model updates. The episode cost of diagnostic tests depends on the squared scale of their signed scores; variance-sensitive control of those scores could reduce the sample budget while retaining the update bound.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 \appendix
 \input{appendix}
+\input{specialcase}
 \end{document}
