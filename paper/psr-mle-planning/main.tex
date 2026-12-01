@@ -58,17 +58,28 @@ In this paper, we address the computational cost of reward-free exploration thro
 \begin{center}
 \itshape Can we learn a PSR accurate under every policy using ordinary MLE and single-model planning, with calls growing nearly as rank times horizon?
 \end{center}
-We answer this question affirmatively for finite realizable classes of uniformly B-stable PSRs. The learner uses the fit to identify a prediction that past observations leave uncertain. Its planner finds a policy that reaches histories where such predictions matter, and the coefficients of the prediction specify a test to perform there (Figure~\ref{fig:overview}). After another likelihood fit, the same histories can acquire different predictive coordinates. Even the direction that motivated the last test can disappear. To bound the number of updates, we show what that test contributes in coordinates of the true system, which are shared by all rounds. This yields a high-probability bound of $\softO(rH)$ calls to each oracle, where $r$ is the unknown true reachable rank.
+We answer this question affirmatively for finite realizable classes of uniformly B-stable PSRs. The learner uses the fit to identify a prediction that past observations leave uncertain. Its planner finds a policy that reaches histories where such predictions matter, and the coefficients of the prediction specify a test to perform there. After another likelihood fit, the same histories can acquire different predictive coordinates. Even the direction that motivated the last test can disappear. To bound the number of updates, we show what that test contributes in coordinates of the true system, which are shared by all rounds. This yields a high-probability bound of $\softO(rH)$ calls to each oracle, where $r$ is the unknown true reachable rank.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{intro-figure.pdf}
-\caption{Reward-free exploration must cover trajectories useful for goals revealed later. One fitted PSR selects a diagnostic for an uncertain prediction. Several episodes are collected under that fit before the next update. Ticks in (c) depict model updates.}
-\label{fig:overview}
-\end{figure*}
+Table~\ref{tab:comparison} compares how reward-free methods choose exploration data and how often they repeat those computations. Here ordinary MLE fits a PSR to complete episode logs; single-model planning chooses a policy for an exploration reward in that fitted PSR. The reward's coefficients specify a test to execute at an uncertain history.
+
+\begin{table*}[t]
+\caption{Exploration computations and update schedules for uniform trajectory accuracy.}
+\label{tab:comparison}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}X p{0.27\textwidth}@{}}
+\toprule
+Method & Exploration computation & Update or call frequency \\
+\midrule
+Reward-free OMLE \cite{omle} & Joint search over two plausible models and a disagreement-maximizing policy & New confidence set and joint search each exploration round \\
+All-Policy E2D \cite{bstable} & Minimax optimization over distributions of policies and output models & New minimax optimization each episode \\
+PSR-UCB \cite{psrucb} & Prefix-constrained model fit and bonus planning in one model & One fit and plan per batch of $H$ episodes \\
+This work & Ordinary MLE on complete episode logs and exploration-reward planning in one fitted model & Ordinary MLE and single-model planning each called $\softO(rH)$ times in total \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \subsection{Overview of results}
-Consider a finite realizable class of PSRs with common known core tests and a uniform B-stability bound \cite{bstable}. The core tests supply predictive coordinates. B-stability controls how an error in those coordinates propagates into predictions about the rest of the episode. Write $r$ for the maximum, over stages, of the dimension spanned by reachable predictive states in the true system, and $H$ for the horizon. One oracle fits a model by ordinary MLE on the complete episode logs. The other plans for a bounded trajectory reward in a single specified model.
+Consider a finite realizable class of PSRs with common known core tests and a uniform B-stability bound \cite{bstable}. The core tests supply predictive coordinates. B-stability controls how an error in those coordinates propagates into predictions about the rest of the episode. Write $r$ for the maximum, over stages, of the dimension spanned by reachable predictive states in the true system, and $H$ for the horizon. We count separate calls to ordinary cumulative MLE and to planning for a bounded trajectory reward in one fitted PSR.
 
 The learner uses the known core lists to set a deterministic round limit. Its stopping test adapts to the unknown true rank $r$ (Theorem~\ref{thm:main} and Corollary~\ref{cor:reward}). With probability at least $1-\delta$, the final fit $\widehat\theta$ satisfies
 \[
@@ -79,6 +90,8 @@ where $\star$ denotes the true system. Given any subsequent observable reward in
        \softO\!\left(r A U^2\Lambda_B^4 H^4\beta/\eps^2\right)
 \]
 episodes in the environment. Here $A$ is the number of actions, $U$ the largest number of distinct core action strings at any stage, $\Lambda_B$ the stability bound, and $\beta$ the likelihood budget defined in \eqref{eq:params}. Thus each fit can be reused to collect the larger batches required at higher accuracy. The number of calls to either routine depends on accuracy only through logarithms. At matched ranks and up to likelihood and logarithmic factors, our episode upper bound exceeds the All-Policy E2D bound by a factor of $\Lambda_B^2 U H^2$.
+
+
 
 \subsection{Technical contributions}
 Two features of the problem shape the algorithm. The learner fits complete trajectories, yet must decide which continuation to try after a particular history. After the resulting batch is added to the data, the model can change at every history. A bound on the number of oracle calls must therefore account for what each batch establishes about future fits.
@@ -161,23 +174,7 @@ To see the consequence of uniformity, let $\pi^\star$ be optimal under the truth
  V_{\st,R}^{\pi^\star}-V_{\st,R}^{\hat\pi}
  \le \Delta+\eps/2+\Delta .
 \]
-Uniformity covers both policies in this inequality. Table~\ref{tab:comparison} compares the exploration computations and update schedules of related approaches.
-
-\begin{table*}[t]
-\caption{Exploration objectives and model-update schedules for uniform trajectory accuracy.}
-\label{tab:comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}X p{0.27\textwidth}@{}}
-\toprule
-Method & Exploration computation & Model-update schedule \\
-\midrule
-Reward-free OMLE \cite{omle} & Joint search over two plausible models and a disagreement-maximizing policy & Updated each exploration round \\
-All-Policy E2D \cite{bstable} & Minimax optimization over distributions of policies and output models & New optimization in each episode \\
-PSR-UCB \cite{psrucb} & Prefix-constrained model fit and bonus planning in one model & One update per batch of $H$ episodes \\
-This work & Ordinary MLE and reward planning in one fitted model & $\softO(rH)$ calls to each oracle in total \\
-\bottomrule
-\end{tabularx}
-\end{table*}
+Uniformity covers both policies in this inequality.
 
 \paragraph{Sample cost of uniform trajectory accuracy.}
 All-Policy Model-Estimation E2D obtains the guarantee in Corollary~\ref{cor:reward} by solving a minimax problem over distributions of exploration policies and output models each episode \cite[Theorem~H.4]{bstable}. Its episode bound has structural factor $dAU\Lambda_B^2H^2$, where $d$ bounds the rank of every candidate. Our bound depends on the reachable rank $r$ of the true system. At equal ranks, suppressing likelihood and logarithmic factors, our bound costs an extra factor $\Lambda_B^2UH^2$ and uses $\softO(rH)$ calls each to ordinary MLE and single-model planning. Section~\ref{sec:progress} traces the extra factor to the accuracy needed to test a fitted direction.
