@@ -109,7 +109,8 @@ We follow each experiment into the fixed predictive space of the true system. If
 
 \input{related}
 
-\section{Setting and computational access}\label{sec:setting}
+\section{Model and algorithm}\label{sec:method}
+\subsection{Setting and computational access}\label{sec:setting}
 The horizon is $H$. At stage $h$ the environment emits $o_h\in\Obs$ and the learner takes $a_h\in\A$, where both alphabets are finite and $A=|\A|$. Write $\tau_h=(o_1,a_1,\ldots,o_h,a_h)$ and $x=\tau_{h-1}$. A policy specifies $\pi_h(a\mid x,o)$ on all histories. A model $\theta$ and a policy induce a trajectory law $P_\theta^\pi$ and value $V_{\theta,R}^\pi=\E_{\theta,\pi}R(\tau_H)$ for a known observable reward $R\in[0,1]$. A star denotes the true environment.
 
 \paragraph{Predictive coordinates.}
@@ -146,7 +147,7 @@ A proper state has nonnegative test probabilities, but the difference of two sta
 \paragraph{Access model.}
 An episode controller $\nu_i$ is chosen before episode $i$ and may adapt its actions to observations within the episode. Its log $\omega_i$ includes the choices of experimental branches. The ordinary cumulative MLE oracle returns a model in $\Theta$ with total log likelihood within $\xi$ of $\sup_{\theta\in\Theta}\sum_i\log p_\theta^{\nu_i}(\omega_i)$. The planning oracle takes one model, a bounded evaluable history reward, and a tolerance, and returns an executable policy within that tolerance of the optimal value. We assume polynomial-size oracle outputs, efficient execution and simulation, and polynomial-bit evaluation of likelihoods and predictive features to prescribed precision. The learner knows the core lists, horizon and a valid stability bound $\Lambda_B$. The true reachable rank $r$ enters the analysis. Computational costs outside the oracles are measured in the explicit representation, alphabet sizes, data size and accuracy parameters.
 
-\section{Algorithm and main result}\label{sec:algorithm}
+\subsection{Algorithm and main result}\label{sec:algorithm}
 For the finite-class result write
 \begin{equation}
  \begin{gathered}
@@ -187,7 +188,7 @@ PSR-UCB also plans in one fitted model. Its exploration loop alternates a prefix
 \]
 At matched ranks and core dimensions, suppressing logarithms and separating the likelihood budgets, the ratio of our polynomial factor to theirs is $H/[AD(r+U^2H/\gamma^2)]$. This removes the explicit multiplicative core dimension $D$ from our episode bound. It still sets the size of the cone programs, and the model class enters through $\beta$.
 
-\subsection{Exploration with ordinary MLE}
+\subsubsection{Exploration with ordinary MLE}
 Store a data set $\mathcal D$ of complete logged episodes, a multiset $\I_h$ of training prefixes at each stage, and the number $N_0$ of initial-core episodes. The log includes both the physical trajectory and the randomized choices used to collect it. The stage buffers can therefore be reconstructed from $\mathcal D$. The learner reevaluates the predictive features of these same histories whenever the fit changes.
 
 \begin{algorithm}[t]
@@ -223,8 +224,10 @@ A frozen round spends $(H+1)m_k+n_N$ real episodes before paying for another MLE
 \input{certificate}
 \input{diagnostics}
 \input{progress}
+\section{Consequences and discussion}\label{sec:discussion}
+The observable-state case separates the number of predictive coordinates from the rank that controls the update count. We then return to the training and diagnostic contributions to the episode budget.
 \input{specialcase}
-\section{Discussion}
+\subsection{Further directions}
 The episode budget and the oracle-call budget arise at different points in the argument. A training prefix is useful when it expands coverage in the true prediction space. A diagnostic episode is useful when it constrains a fitted model that disagrees with the truth under the current experiment. Both kinds of information accumulate across fits because their progress can be expressed in one fixed coordinate system. The sample cost of the second mechanism depends on the squared scale of its signed score. A sharper connection between diagnostic error and the variance of that score could reduce this cost while retaining the same stopping rule and update count.
 
 \bibliographystyle{ACM-Reference-Format}

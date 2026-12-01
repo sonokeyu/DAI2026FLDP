@@ -1,4 +1,4 @@
-\section{Certifying trajectory error}\label{sec:certificate}
+\subsection{Certifying trajectory error}\label{sec:certificate}
 Fix a round and abbreviate $\wh\theta_k$ by a hat. We first identify a local error whose expectation is taken under the fitted model. The direction of this expansion determines which features the planner needs. For a continuation operator at $H+1$, use the identity. Define
 \begin{align}
  F_0 &= \tfrac12\pn{\B^\st_{H:1}(q_1^\st-\wh q_1)},\nonumber\\
@@ -32,7 +32,7 @@ Write $g_v(\phi)=u^\top q+\sum_{o,a}w_{oa}^\top z_{oa}$ for $v=(u,w)$. Use the s
 \end{equation}
 The norms on $u$ and $w$ correspond to stages $h$ and $h+1$. Every such functional has magnitude at most $W$ on valid lifted states by \eqref{eq:update}. Its true lift is a fixed linear map of $q_h^\st$, a fact we will use to count updates.
 
-\subsection{A witness at a new history must be feasible on old histories}
+\subsubsection{A witness at a new history must be feasible on old histories}
 The seminorm $F_h$ depends on both models. The learner can still put its supporting directions inside a known set. We spell out this change of variables because it is what makes optimization in a single fit possible.
 
 Fix the query and a maximizing action rule in \eqref{eq:F}. For each $(o,a)$ choose a suffix policy and signs realizing the absolute sum in that suffix norm. Let $d_{oa}$ be the corresponding signed row of the true continuation map, summed with its policy weights. Thus $|d_{oa}^\top y|\le\pn{\B^\st_{H:h+1}y}$ for every signed $y$. Write
@@ -49,7 +49,7 @@ At the query this choice gives $g_v(\wh\phi_h(x))=F_h(\wh q_h(x))$. At another i
 \end{equation}
 Equality at the query and domination on the training set do different work. Equality makes the objective large enough to certify the error of interest. Domination implies that the same witness passes a constraint on its accumulated historical energy. The unknown continuation coefficients can now be replaced by the whole structured ball, provided we can estimate how large that energy may be.
 
-\subsection{What the likelihood of a complete episode controls}
+\subsubsection{What the likelihood of a complete episode controls}
 A training episode reaches a random prefix and only then chooses the experiment that produces its remaining data. At its observed prefix $X$ the desired error is a discrepancy between suffix laws. The oracle, however, maximizes the joint log likelihood of $(X,Z)$. An observed suffix may favor a candidate that assigned little probability to its prefix, or conversely. The following inequality accounts for both factors in the same likelihood ratio.
 
 \begin{lemma}[Conditional likelihood calibration]\label{lem:mle}
@@ -84,7 +84,7 @@ To apply these bounds, insert $B_h^\st q_h^\st$ between $B_h^\st\wh q_h$ and $\w
 \]
 The same right-hand side bounds $|g_v(\wh\phi_h-\phi_h^\st)|$ for every $v\in\K_h$. Consequently each squared quantity is at most $8Y a_{\wh\theta,i}(x)$. The initial-core experiment similarly gives $F_0^2\le2Y a_{\wh\theta,i}(\varnothing)$ and $F_0\le W$.
 
-\subsection{The program given to the planner}
+\subsubsection{The program given to the planner}
 There are now three quantities at a prefix. The local operator error $F_h$ is defined using the truth. Its upper bound in terms of test-law discrepancies is also unknown, but Lemma~\ref{lem:mle} bounds the \emph{sum} of those discrepancies on past training data. The lifted rows and the set $\K_h$ are evaluable in the fit. The algorithm uses the known budget on the former quantities to constrain only the latter ones.
 Set $S=8Y\beta$. At each refit, evaluate the histories in $\I_h$ using the current $\wh\theta$ and solve
 \begin{align}

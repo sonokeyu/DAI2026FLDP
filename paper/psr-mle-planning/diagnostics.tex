@@ -1,7 +1,7 @@
-\section{From certificates to experiments}\label{sec:diagnostic}
+\subsection{From certificates to experiments}\label{sec:diagnostic}
 The scalar maximum in \eqref{eq:program} determines whether to continue. Its optimizer determines what to observe. We derive the sampling rule from the same variables that implement the dual norm in the cone program.
 
-\subsection{Implementing the maximizer}
+\subsubsection{Implementing the maximizer}
 For a single core action string the observation outcomes are disjoint. A signed coefficient on those outcomes can therefore be measured simply by executing the string and reporting a lookup-table score. An adaptive continuation creates a second possibility. A policy can prescribe one string after one observation and a different string after another. To sample such a policy it suffices to know how much action probability reaches each node of its test tree. The key convex step is that a coefficient in the dual ball can be split between these two kinds of experiments.
 
 \begin{lemma}[A dual coefficient is an experiment]\label{lem:score}
@@ -41,7 +41,7 @@ Write $D_h^u,D_h^w$ for following $\pi$ up to stage $h$ and then using the indic
 \end{equation}
 Each diagnostic follows $\pi$ to its selected stage, so its complete log records both the history reached and the outcome of the selected test. The full-policy component also records the unmodified trajectory.
 
-\subsection{Transferring the fitted bonus to the real system}
+\subsubsection{Transferring the fitted bonus to the real system}
 Fix the data and a policy $\pi$. Even with identical physical core coordinates, replacing the fit by the truth changes two mathematical objects. The sampling measure on prefixes changes. At any prefix reached by both models, the values of the lifted coordinates can also change. There is a third issue specific to a data-dependent support: its historical constraint was imposed with fitted feature rows. We first transport that constraint on the stored prefixes. Then we bound the discrepancy of the selected scores on the current policy's prefixes.
 
 \paragraph{Historical feasibility in true coordinates.}
