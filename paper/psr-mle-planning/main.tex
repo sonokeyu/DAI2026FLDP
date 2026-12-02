@@ -1,5 +1,6 @@
 \documentclass[sigconf,nonacm]{acmart}
 \setkeys{acmart.cls}{balance=false}
+\AtBeginDocument{\raggedbottom}
 \usepackage{amsmath,mathtools}
 \usepackage{enumitem}
 \usepackage{graphicx,tabularx}
@@ -231,7 +232,10 @@ For finite realizable B-stable PSR classes with shared known core tests, ordinar
 The joint likelihood controls conditional predictions at visited histories. A support-function bonus turns remaining uncertainty into an executable test, and two determinant potentials in the true predictive space count progress across model updates. The episode cost of diagnostic tests depends on the squared scale of their signed scores; variance-sensitive control of those scores could reduce the sample budget while retaining the update bound.
 
 \bibliographystyle{ACM-Reference-Format}
+\begingroup
+\raggedright
 \bibliography{references}
+\endgroup
 \appendix
 \input{appendix}
 \input{specialcase}
