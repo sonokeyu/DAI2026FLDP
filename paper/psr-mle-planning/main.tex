@@ -43,26 +43,19 @@ An agent exploring a partially observed system may be given its reward only afte
 \maketitle
 
 \section{Introduction}
-Many intelligent systems learn to make decisions by interacting with an unfamiliar environment over time. A robot navigating a building receives local observations rather than its exact location \cite{kaelbling1998planning}; a spoken-dialogue system hears a user's replies rather than directly observing the user's intent \cite{young2013dialogue}. In both cases, an action changes what happens next and what the agent gets to observe. Learning from these interactions requires predictions about the future from a growing history of actions and observations.
+A robot navigating an unfamiliar building has to decide where to go from local sensor readings \cite{kaelbling1998planning}. A dialogue system has to decide what to ask from a sequence of replies \cite{young2013dialogue}. In both cases the current observation reveals only part of the situation. Past observations and actions help predict what will happen next, and the agent's choice of action determines what it can learn. The number of possible histories grows rapidly with the length of the interaction. Learning therefore depends on finding structure that makes predictions transferable across histories.
 
-The problem is especially demanding when exploration precedes the choice of reward \cite{jin2020rewardfree}. A robot that has explored a building may later be asked to reach any of several destinations. It must have learned enough about the environment to plan for each request from the data it already collected. Yet its exploratory route reveals little about places and action sequences it never tried. Two models may explain every trajectory on that route while predicting different outcomes for another route. To support rewards specified after exploration, the learner must discover and test such disagreements across policies. Accurate trajectory predictions under every policy then let it plan for any bounded reward based on what can be observed.
+In reward-free exploration, the agent collects data before receiving the reward \cite{jin2020rewardfree}. A robot may be asked to reach any of several destinations after it has finished exploring. Its data must support planning for each request. Two models can agree on the trajectories observed during exploration and disagree about the consequences of taking another route. A model whose trajectory distribution is accurate under every policy supports planning for any bounded observable reward. We refer to this goal as \emph{uniform trajectory accuracy}.
 
-Reward-free Optimistic Maximum Likelihood Estimation (OMLE) makes this ambiguity a criterion for exploration \cite[Algorithm~2]{omle}. Given a likelihood confidence set $\mathcal C_k$, it seeks a policy under which two plausible models disagree as much as possible. Writing $P_\theta^\pi$ for the trajectory law under model $\theta$ and policy $\pi$, its exploration objective is
-\[
- \max_\pi\max_{\theta,\theta'\in\mathcal C_k}
-       \TV(P_\theta^\pi,P_{\theta'}^\pi).
-\]
-If the maximum is small and the set contains the truth, every model in the set is accurate under every policy. When the maximum is large, the two competing predictions identify a policy worth exploring. This criterion requires a joint search over models and policies. An ordinary maximum likelihood estimator returns one fitted model.
+Reward-free Optimistic Maximum Likelihood Estimation (OMLE) searches a likelihood confidence set for two models and a policy under which their trajectory distributions differ as much as possible \cite[Algorithm~2]{omle}. A small maximum certifies accuracy when the set contains the truth. A large maximum identifies a policy worth trying. The same search must choose both candidate models and the policy. We instead ask what can be learned with two separate routines: ordinary maximum likelihood estimation (MLE) on complete episode logs, and planning for a given reward in the single model returned by the fit.
 
-We study predictive state representations (PSRs), in which the state after a history is a vector of probabilities of observable future tests \cite{littman,singh}. For B-stable PSRs, All-Policy Model-Estimation E2D achieves uniform trajectory accuracy through minimax optimization over distributions of policies and output models \cite[Theorem~H.4]{bstable}. PSR-UCB achieves uniform trajectory accuracy by planning for an exploration bonus in a single fitted model \cite{psrucb}. Its estimator restricts the fit to models that give sufficient probability to the sampled prefixes, and its exploration loop updates the fit and plan after each batch of $H$ episodes, where $H$ is the horizon. This raises the possibility of collecting a larger batch under one ordinary likelihood fit before calling either oracle again.
+We study predictive state representations (PSRs), which summarize a history by the probabilities of a fixed collection of tests about its future \cite{littman,singh}. The class we consider is B-stable, so errors in these predictions have a controlled effect on the predicted distribution of future observations and actions \cite{bstable}. For this class, All-Policy Model-Estimation E2D obtains uniform trajectory accuracy using minimax optimization over distributions of policies and output models. PSR-UCB plans in one fitted model using an exploration bonus \cite{psrucb}. Its likelihood problem includes constraints on the probability of observed prefixes, and it refits and plans after each batch of $H$ episodes, where $H$ is the horizon. We seek to use an ordinary likelihood fit and reuse it across a larger batch. Table~\ref{tab:comparison} compares these computation schedules.
 
-In this paper, we address the computational cost of reward-free exploration through the following question.
 \begin{center}
 \itshape Can we learn a PSR accurate under every policy using ordinary MLE and single-model planning, with calls growing nearly as rank times horizon?
 \end{center}
-We answer this question affirmatively for finite realizable classes of uniformly B-stable PSRs. The learner uses the fit to identify a prediction that past observations leave uncertain. Its planner finds a policy that reaches histories where such predictions matter, and the coefficients of the prediction specify a test to perform there. After another likelihood fit, the same histories can acquire different predictive coordinates. Even the direction that motivated the last test can disappear. To bound the number of updates, we show what that test contributes in coordinates of the true system, which are shared by all rounds. This yields a high-probability bound of $\softO(rH)$ calls to each oracle, where $r$ is the unknown true reachable rank.
 
-Table~\ref{tab:comparison} compares how reward-free methods choose exploration data and how often they repeat those computations. Here ordinary MLE fits a PSR to complete episode logs; single-model planning chooses a policy for an exploration reward in that fitted PSR. The reward's coefficients specify a test to execute at an uncertain history.
+We answer this question for finite realizable classes of uniformly B-stable PSRs with shared known core tests. At each round, the planner reaches histories where some test predictions remain weakly constrained by past data. The coefficients of the exploration reward specify which experiment to run there. The next fit can change the prediction vector at every history, including those already visited. An uncertainty direction found in the previous fit can therefore disappear from the new fit. To count what the experiment has established, we track its contribution in the predictive space of the true system, which is fixed throughout exploration.
 
 \begin{table*}[t]
 \caption{Exploration computations and update schedules for uniform trajectory accuracy.}
@@ -96,22 +89,21 @@ episodes in the environment. Here $A$ is the number of actions, $U$ the largest 
 
 
 \subsection{Technical contributions}
-Two features of the problem shape the algorithm. The learner fits complete trajectories, yet must decide which continuation to try after a particular history. After the resulting batch is added to the data, the model can change at every history. A bound on the number of oracle calls must therefore account for what each batch establishes about future fits.
+The challenge is to turn a likelihood fit into an exploration decision and make the resulting experiment useful after the next fit. The likelihood scores whole episodes, while the decision at a particular history depends on what the model predicts will happen next. Across rounds, the algorithm reevaluates those predictions using each new fit.
 
 \begin{itemize}
-\item \textbf{Few oracle calls with unknown reachable rank.}
-The learner holds the model, policy, and test rules fixed while collecting a batch. Greater precision requires more episodes under those rules. With probability at least $1-\delta$, ordinary MLE and single-model planning each require only $\softO(rH)$ calls before the final fit is accurate under every policy. The known core lists set a deterministic round limit, while the stopping test adapts to the true reachable rank. Once a reward is specified, one further plan in that fit gives a near-optimal policy.
+\item \textbf{A certificate built from ordinary likelihood.}
+Complete-episode MLE bounds cumulative conditional prediction error on the histories where training tests began. We join the current predictions and the one-step joint predictions in a single feature vector. A cone program uses these features to find directions that are weakly constrained on observed histories. The optimal exploration value certifies trajectory accuracy when it is small.
 
-\item \textbf{An executable certificate from one fitted model.}
-Ordinary MLE on complete episodes controls the cumulative conditional prediction error at the histories where training tests began. At any new history we show that a combination of test predictions attains the local model error while its squared values on stored histories stay within this likelihood budget. A cone program maximizes over all coefficients satisfying the resulting constraints. B-stability makes the resulting exploration reward a certificate of trajectory accuracy when its optimal value is small. When its value is large, the same coefficients specify both a randomized continuation and a bounded score whose expectation measures the selected prediction.
+\item \textbf{An experiment specified by the certificate.}
+The coefficients returned by the cone program determine a randomized continuation and a bounded score. A high exploration value then identifies either a gap in coverage of the true predictive space or a disagreement between fitted and true diagnostic distributions. In the second case, interrupting the diagnostic at a randomly selected stage measures the local predictions that later fits need to get right.
 
-\item \textbf{Counting progress across model updates.}
-We follow each experiment into the fixed predictive space of the true system. If the true support is large along the exploration policy, the training batch expands coverage of reachable states. If the fitted reward is large and the true support is small, the two models must disagree on the distribution of the diagnostic log. Interrupting the diagnostic at a random stage and testing the continuation there constrains later fits on histories visited by earlier diagnostics. Each continuing round thus increases one of two log determinants by a constant. Their combined growth in the true reachable dimension bounds the total number of updates.
+\item \textbf{Progress counted in the true reachable space.}
+One matrix records actual training histories and another records the distributions of histories visited by past diagnostics. Both use the same fixed true coordinates. Every continuing round increases one of their log determinants. The known core dimension gives a computable round limit, and the true reachable rank controls how early the algorithm stops with high probability.
 \end{itemize}
 
+\section{Background and problem setup}\label{sec:method}
 \input{related}
-
-\section{Model and algorithm}\label{sec:method}
 \subsection{Setting and computational access}\label{sec:setting}
 The horizon is $H$. At stage $h$ the environment emits $o_h\in\Obs$ and the learner takes $a_h\in\A$, where both alphabets are finite and $A=|\A|$. Write $\tau_h=(o_1,a_1,\ldots,o_h,a_h)$ and $x=\tau_{h-1}$. A policy specifies $\pi_h(a\mid x,o)$ on all histories. A model $\theta$ and a policy induce a trajectory law $P_\theta^\pi$ and value $V_{\theta,R}^\pi=\E_{\theta,\pi}R(\tau_H)$ for a known observable reward $R\in[0,1]$. A star denotes the true environment.
 
@@ -149,7 +141,9 @@ A proper state has nonnegative test probabilities, but the difference of two sta
 \paragraph{Access model.}
 An episode controller $\nu_i$ is chosen before episode $i$ and may adapt its actions to observations within the episode. Its log $\omega_i$ includes the choices of experimental branches. The ordinary cumulative MLE oracle returns a model in $\Theta$ with total log likelihood within $\xi$ of $\sup_{\theta\in\Theta}\sum_i\log p_\theta^{\nu_i}(\omega_i)$. The planning oracle takes one model, a bounded evaluable history reward, and a tolerance, and returns an executable policy within that tolerance of the optimal value. We assume polynomial-size oracle outputs, efficient execution and simulation, and polynomial-bit evaluation of likelihoods and predictive features to prescribed precision. The learner knows the core lists, horizon and a valid stability bound $\Lambda_B$. The true reachable rank $r$ enters the analysis. Computational costs outside the oracles are measured in the explicit representation, alphabet sizes, data size and accuracy parameters.
 
-\subsection{Algorithm and main result}\label{sec:algorithm}
+\section{Algorithm and main results}\label{sec:algorithm}
+\subsection{Guarantees}
+Our goal is to finish exploration with a fit that can predict trajectories under any policy. This permits the same data and fit to be reused when the reward changes. We give the resource bounds for obtaining a near-optimal policy and then state the stronger property of the model at the stopping round. The relevant resources are the number of real episodes and the calls to each of the two oracles.
 For the finite-class result write
 \begin{equation}
  \begin{gathered}
@@ -179,18 +173,7 @@ To see the consequence of uniformity, let $\pi^\star$ be optimal under the truth
 \]
 Uniformity covers both policies in this inequality.
 
-\paragraph{Sample cost of uniform trajectory accuracy.}
-All-Policy Model-Estimation E2D obtains the guarantee in Corollary~\ref{cor:reward} by solving a minimax problem over distributions of exploration policies and output models each episode \cite[Theorem~H.4]{bstable}. Its episode bound has structural factor $dAU\Lambda_B^2H^2$, where $d$ bounds the rank of every candidate. Our bound depends on the reachable rank $r$ of the true system. At equal ranks, suppressing likelihood and logarithmic factors, our bound costs an extra factor $\Lambda_B^2UH^2$ and uses $\softO(rH)$ calls each to ordinary MLE and single-model planning. Section~\ref{sec:progress} traces the extra factor to the accuracy needed to test a fitted direction.
-
-\paragraph{Comparison with PSR-UCB.}
-PSR-UCB also plans in one fitted model. Its exploration loop alternates a prefix-constrained likelihood fit and a bonus planning step with a batch of $H$ episodes \cite{psrucb}. Our algorithm collects several episodes per stage between ordinary fits. For the signed $\ell_1$ continuation bound $\gamma^{-1}$, we may take $\Lambda_B=\sqrt U/\gamma$ since $\|v\|_1\le\sqrt U\fused v$ \cite[Appendix~D.4]{bstable}. This is the full-trajectory inequality for $m_1$ in \citet[Condition~4.3]{omle}. Our episode bound then becomes $\softO(rAU^4H^4\beta/(\gamma^4\eps^2))$. Under this parameterization, the main Theorem~1 of \citet{psrucb} states an episode bound with polynomial and likelihood factors
-\[
- \left(r+U^2H/\gamma^2\right)
- \frac{rD H^3 A^2 U^4\beta_{\rm UCB}}{\gamma^4\eps^2}.
-\]
-At matched ranks and core dimensions, suppressing logarithms and separating the likelihood budgets, the ratio of our polynomial factor to theirs is $H/[AD(r+U^2H/\gamma^2)]$. This removes the explicit multiplicative core dimension $D$ from our episode bound. It still sets the size of the cone programs, and the model class enters through $\beta$.
-
-\subsubsection{Exploration with ordinary MLE}
+\subsection{Exploration with ordinary MLE}
 Store a data set $\mathcal D$ of complete logged episodes, a multiset $\I_h$ of training prefixes at each stage, and the number $N_0$ of initial-core episodes. The log includes both the physical trajectory and the randomized choices used to collect it. The stage buffers can therefore be reconstructed from $\mathcal D$. The learner reevaluates the predictive features of these same histories whenever the fit changes.
 
 \begin{algorithm}[t]
@@ -199,7 +182,7 @@ Store a data set $\mathcal D$ of complete logged episodes, a multiset $\I_h$ of 
 \raggedright
 \begin{enumerate}[label=\arabic*:,leftmargin=2em,labelsep=.45em,itemsep=2pt,parsep=0pt,topsep=3pt]
 \item \textbf{input} model class $\Theta$, core tests, $\Lambda_B$, $\eps$, $\delta$, and task reward $R$.
-\item \textbf{initialize} $\mathcal D$ and the stage buffers as empty, $N_0=0$, and the round limit $K(D)$ from Appendix~\ref{app:budget}.
+\item \textbf{initialize} $\mathcal D$ and the stage buffers as empty, $N_0=0$, and the round limit $K(D)$ defined in \sect{sec:batchbudget}.
 \item \textbf{for} $k=1,\ldots,K(D)$ \textbf{do}
 \item \quad Fit $\wh\theta_k$ by ordinary MLE on $\mathcal D$ and build the stage programs from the reencoded buffers.
 \item \quad Plan for $\widetilde b_k$ in $\wh\theta_k$ and estimate the policy's bonus value by fitted-model simulation, each to tolerance $\eps/128$.
@@ -218,9 +201,16 @@ Algorithm~\ref{alg:algorithm} gives the decision rule. Only the fitting step opt
 
 \emph{Training batch.} At each $h=1,\ldots,H$, run $m_k$ fresh episodes following $\pi^k$ to $x=\tau_{h-1}$. Flip a fair coin. The first branch draws a uniform stage-$h$ core action string and executes it. The second observes $o_h$, takes a uniform action, and executes a uniform stage-$(h+1)$ core string. The second branch samples the core string in the roll-in and intervention of \citet[Eq.~(10)]{omle}. The two coin outcomes measure the current prediction $q_h$ and the joint prediction $B_h(o,a)q_h$ under the same roll-in distribution. Retain $x$ in the stage buffer $\I_h$. Run $m_k$ additional initial-core experiments from the empty history and increment their count $N_0$. Every experiment uses a common completion rule through the horizon. For a chosen string, one observes which listed observation outcome occurred, or that none occurred.
 
-\emph{Nested diagnostic batch.} The coefficient rule and $\pi^k$ specify the controller $\rho_k$ constructed in \sect{sec:diagnostic}. In each of $n_N$ fresh episodes draw $j$ uniformly from $\{0,\ldots,H-1\}$. The cut $E_0(\rho_k)$ runs an initial uniform-core experiment. For $j\ge1$, $E_j(\rho_k)$ follows $\rho_k$ through stage $j-1$, observes $o_j$, replaces the action by a uniform one, and executes a uniform next-core string. Log the cut, choices already drawn, and new experimental choices. A scheduled choice superseded by the cut receives a null label. The diagnostic data contribute complete likelihoods. Only the designated training histories supply rows to the stage programs.
+\emph{Nested diagnostic batch.} The coefficient rule and $\pi^k$ specify the controller $\rho_k$ constructed in \sect{sec:diagnostic}. In each of $n_N$ fresh episodes draw $j$ uniformly from $\{0,\ldots,H-1\}$. The cut $E_0(\rho_k)$ runs an initial uniform-core experiment. For $j\ge1$, $E_j(\rho_k)$ follows $\rho_k$ through stage $j-1$, observes $o_j$, replaces the action by a uniform one, and executes a uniform next-core string. Log the cut, choices already drawn, and new experimental choices. A scheduled choice superseded by the cut receives a null label. The nested diagnostic episodes enter the complete likelihood. Their role is to constrain later fits on histories visited by past diagnostics. The designated training histories supply the rows of the stage programs.
 
-A frozen round spends $(H+1)m_k+n_N$ real episodes before paying for another MLE call. The $m_k$ episodes at each training stage provide rows at that stage's roll-in distribution. The $n_N$ nested experiments constrain the law induced by the diagnostic as a whole. Appendix~\ref{app:budget} specifies these batch sizes.
+A frozen round spends $(H+1)m_k+n_N$ real episodes between two successive fits. The first budget controls the quality of the realized training coverage. The second resolves disagreements under the diagnostic controller. Their choices and the deterministic limit are given in \sect{sec:batchbudget}.
+
+\subsection{Why the exploration loop terminates}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Small exploration value implies accuracy.} Joint likelihood bounds conditional error at the training histories. This gives a budget for the local error directions in a stage program. The program's support bounds the local trajectory error, so a near-optimal plan with small bonus certifies accuracy under all policies.
+\item \textbf{Large exploration value yields one of two forms of evidence.} The coefficients that attain the bonus can be evaluated by a randomized test. Comparing the expected scores under the fit and the truth shows that either the planned policy visits weakly covered true predictive states or the two models disagree on the law of the logged diagnostic.
+\item \textbf{Both forms of evidence accumulate across refits.} Training histories add rows in the true predictive space. Randomly intervening within a diagnostic supplies likelihood evidence about local predictions at histories reached by that diagnostic. Each continuing round can be charged to one of two growing covariances in fixed true coordinates. A rank bound limits their growth.
+\end{enumerate}
 
 \input{overview}
 \input{certificate}
@@ -236,7 +226,19 @@ The joint likelihood controls conditional predictions at visited histories. A su
 \raggedright
 \bibliography{references}
 \endgroup
+\onecolumn
+\newgeometry{textwidth=6.25in,textheight=8.55in,centering}
 \appendix
-\input{appendix}
-\input{specialcase}
+\fontsize{12}{15}\selectfont
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\input{appendix-guide}
+\input{proof-main}
+\input{proof-likelihood}
+\input{proof-diagnostics}
+\input{proof-progress}
+\input{proof-budgets}
+\input{proof-examples}
+\input{proof-extensions}
 \end{document}

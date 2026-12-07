@@ -1,0 +1,35 @@
+\subsection{Notation and conventions used in the proof}
+A history is a sequence of physical observations and actions. An episode log also contains the controller's discrete choices, including the component of a mixture, a cut index, a test coin, or a sampled action string when appropriate. A cut always acts on a controller that was fixed before the episode. The coefficient rule is part of that controller. Once fixed, it specifies a deterministic coefficient choice at each history, with subsequent randomization prescribed by that coefficient.
+
+We use \(Q_k=\widehat\theta_k\) for the model returned at round \(k\), \(\pi^k\) for the exploration policy computed in \(Q_k\), and \(\rho_k\) for its diagnostic controller. In an expression such as
+\[
+ \mathbb E_{\star,\rho_t}
+   G_{k,h}\big(q_h^\star(\tau_{h-1})\big)^2,
+\]
+the expectation is under the \emph{true} system and the controller from round \(t\). Its integrand measures error of the fit from round \(k\). Both indices matter: all data from round \(t\) retain the experiment actually performed in that round, while all errors in this expectation are evaluated using the \emph{same} present fit.
+
+Write \(\mathcal F_i\) for the information after the \(i\)th real episode, with intermediate algorithmic choices included in the conditioning information before the next episode. A fresh episode is independent of the past conditional on its controller, as in the episode protocol. We use \(x=\tau_{h-1}\) for the history at which the next observation has yet to be emitted. If a policy has internal labels that are not part of \(x\), \(P_\theta^\nu\) denotes the complete logged experiment and the notation \(\mathbb E_{\theta,\nu}f(x)\) refers to its physical-prefix marginal.
+
+For probabilities \(P,Q\) on a common discrete set, define
+\[
+ \operatorname{Aff}(P,Q)=\sum_y\sqrt{P(y)Q(y)},\qquad
+ \Hell^2(P,Q)=1-\operatorname{Aff}(P,Q),\qquad
+ \TV(P,Q)=\tfrac12\sum_y|P(y)-Q(y)|.
+\]
+In particular, \(\sum_y(\sqrt{P(y)}-\sqrt{Q(y)})^2=2\Hell^2(P,Q)\). The conditional laws used below come from the model version at each prefix, including a valid continuation selected on a null prefix. Such a version affects conditional losses evaluated on another model's histories, so the proofs state explicitly where a joint likelihood or a marginal affinity makes the result independent of that convention.
+
+Three distinct uses of a dimension recur:
+\begin{enumerate}[leftmargin=*]
+\item \(D\) bounds the number of entries in a core prediction vector and is available from the test lists. It governs the explicit size of prediction queries and the deterministic cap.
+\item \(U\) bounds the number of different core action strings. Several entries may be observed through one string; the probability of drawing that string governs calibration and the score range.
+\item \(r\) bounds the actual reachable dimension of the true prediction vectors. It enters the potential proof and its high-probability round bound. The algorithm neither constructs the corresponding basis nor inputs its rank.
+\end{enumerate}
+We also use \(L=H+1\), where the extra block counts the scalar initial-state error, \(W=\Lambda_B\sqrt U\), \(Y=\Lambda_B^2AU\), and \(S=8Y\beta\). At an ordinary stage, \(F_h\) denotes the B-error with a fitted roll-in and \(G_{k,h}\) the B-error with a true roll-in. A subscript \(0\) denotes the scalar contribution of the initial vector. For the true support, \(\mathcal E\) in the main text is an energy allowance; in this appendix we denote the probability event by \(\mathscr E\) to keep the two uses separate.
+
+\subsection{The probability event and the pathwise implication}
+It is useful to separate the probability statement from the implication proved on its event. Let \(\mathscr E_{\rm lik}\) impose the likelihood inequality at every refit. Let \(\mathscr E_{\rm sim}\) impose the stated accuracy for the fitted-model value estimate whenever a round is entered. Let \(\mathscr E_{\rm tr}\) impose a sufficient training leverage sum whenever the round is continued and its first alternative in \eqref{eq:either} holds. The last event is evaluated using the data before the fresh training batch and the true system for the leverage. It can be an analysis event without being observable to the learner.
+
+The proof works on \(\mathscr E=\mathscr E_{\rm lik}\cap\mathscr E_{\rm sim}\cap\mathscr E_{\rm tr}\). There is no need to condition the law of any training draw on \(\mathscr E_{\rm lik}\). We bound failures for each experiment given the information available before it, take expectations, and then intersect the resulting events. This order is relevant because the likelihood event includes fits that will be computed after the current training batch has been drawn.
+
+\paragraph{How to read the proof.}
+Appendix~\ref{app:likelihood} gives the event for arbitrary predictable logged designs. Appendix~\ref{app:mass} specializes it to the training measurements. Appendix~\ref{app:certificateproof} turns that information into the stopping certificate. Appendix~\ref{app:C} uses the optimizing coefficients for a different purpose, namely to define the diagnostic and prove the two alternatives. Appendix~\ref{app:D} counts the two types of progress, and Appendix~\ref{app:E} verifies the numerical approximation and the resource budgets needed for the implication.

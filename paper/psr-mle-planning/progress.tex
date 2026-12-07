@@ -1,5 +1,7 @@
-\section{Exploration progress and complexity}\label{sec:progress}
-Fix a diagnostic chosen several rounds ago. A new model can assign different predictive coordinates to all the histories in its log, but the distribution under which those histories were collected is fixed by the true environment and the original controller. We count the training histories actually observed and the diagnostic histories weighted by these fixed distributions. The two alternatives in \eqref{eq:either} imply growth in one of the corresponding covariance matrices at every continuing round on the joint success event.
+\section{Progress across model updates}\label{sec:progress}
+The two alternatives in \eqref{eq:either} call for different kinds of evidence. When the planned policy reaches states with large true support, the training batch records those states. When the diagnostic laws disagree, we need data that constrain the predictions of later fits on the distribution visited by the current diagnostic. The nested batch does this by interrupting the diagnostic and measuring a prediction at the interruption point.
+
+A later fit can assign new predictive features to an old history. The true features of that history are fixed, as is its probability under the controller that generated it. We use these two quantities to count progress. The first covariance records the training histories actually observed. The second adds the covariance of the true histories visited by each frozen diagnostic. The proof below charges every continuing round to one of these two matrices.
 
 \subsection{One coordinate system for the full run}
 At stage $h$ let $\mathcal Q_h$ consist of true predictive states reachable with positive probability. Its span has dimension $r_h\le r$. Fix any orthonormal coordinates for that span and choose $r_h$ elements of $\mathcal Q_h$ whose column matrix $X_h$ has largest absolute determinant in those coordinates. A maximizer exists since the finite horizon and alphabets give finitely many physical histories. Every reachable state can now be expressed as
@@ -25,7 +27,7 @@ At the root use one row per initial-core episode. Let $\ell_{k,h}=\chi_h^\top\Si
 \end{align}
 For the second line use the first if all leverages are at most one, and the range $b_{\st,k}\le LW$ otherwise.
 
-Under the first alternative in \eqref{eq:either}, Jensen's inequality makes the expected sum of clipped leverages at least $\tau_0^2/(4R_a^2)$. Each of the $m_k$ independent roll-ins at a given stage has exactly the required marginal. The batch size in Appendix~\ref{app:budget} makes the realized sum over the batch at least one with the allocated conditional probability. If $C_h$ is the new batch outer-product sum at stage $h$, then
+Under the first alternative in \eqref{eq:either}, Jensen's inequality makes the expected sum of clipped leverages at least $\tau_0^2/(4R_a^2)$. Each of the $m_k$ independent roll-ins at a given stage has exactly the required marginal. The batch size in \sect{sec:batchbudget} and a multiplicative Chernoff bound make the realized sum over the batch at least one with failure probability at most $\delta/[c'(k+1)^2]$ for a suitable constant $c'$. If $C_h$ is the new batch outer-product sum at stage $h$, then
 \begin{equation}
  \sum_h\log\frac{\det(\Sigma_{k,h}+C_h)}{\det\Sigma_{k,h}}
  \ge\log\Big(1+\sum_h\tr(\Sigma_{k,h}^{-1}C_h)\Big)
@@ -130,14 +132,36 @@ Jensen’s inequality gives $\E_{\st,\rho_k}G_{k,h}(\chi_h)\le\sqrt{a_{k,h}d_{k,
 \end{align*}
 It follows that $\sum_h d_{k,h}\ge64$. The trace corresponding to this number is the sum of $\tr(\Xi_{k,h}^{-1}\E_{\st,\rho_k}[\chi_h\chi_h^\top])$. Adding the new population covariances gives log-determinant growth at least $\log(1+\sum_h d_{k,h})\ge\log 65$ by \eqref{eq:detgrowth}. The empirical matrix counts individual observed training prefixes. One update of $\Xi$ adds \emph{one expected outer product per stage} for the current diagnostic. The $n_N$ repetitions have already been used to shrink the error budget in \eqref{eq:nestedenergy}; multiplying this covariance update by $n_N$ would count their effect twice. Both matrices serve only in the analysis.
 
-\subsection{Termination and policy value}
+\subsection{Batch budgets and the computable round limit}\label{sec:batchbudget}
 The training and diagnostic alternatives give increments of at least $\log 2$ and $\log 65$, respectively. Both potentials are nondecreasing over the $K$ completed nonstopping rounds. Since $\|\chi_h\|_2^2\le r$, their total increases from their initial ridges imply
 \begin{equation}
  K\log2\le rL\log(1+Km_Kr/\lambda_a)
               +rL\log(1+Kr/\lambda_b).
  \label{eq:cap}
 \end{equation}
-The right-hand side grows logarithmically in $K$, giving $\softO(rH)$ updates. Appendix~\ref{app:budget} uses the same inequality twice, at the known dimension $D$ to cap the algorithm and at the true rank $r$ to bound its stopping time on the joint success event. The batch cost can now be read off directly. To detect the second alternative we need resolution $\eta$ of order $\eps/(LW)$. Turning a squared-error allowance of order $\eta^2$ into the historical bound \eqref{eq:nestedenergy} requires
+
+Recall $\tau_0=\eps/8$, $\eta=\tau_0/(6HW)$, $R_a^2=\max\{2\cE,L^2W^2\}$ and $\Gamma=24YL$. For a sufficiently large numerical constant $c$ use
+\begin{equation}
+ m_k=\left\lceil \frac{cR_a^2}{\tau_0^2}
+        \log\frac{cL(k+1)^2}{\delta}\right\rceil,\qquad
+ n_N=\left\lceil128\Gamma\beta/\eta^2\right\rceil .
+ \label{eq:batches}
+\end{equation}
+For the bonus simulation, Hoeffding's inequality gives accuracy $\eps/128$ using $O(L^2W^2\eps^{-2}\log(cL(k+1)^2/\delta))$ fitted-model episodes. The simulation and training tails are summable over rounds. With suitable constants they consume at most $2\delta/3$ of the failure budget, in addition to the likelihood event of Lemma~\ref{lem:mle}.
+
+\paragraph{A computable limit and a rank-dependent stopping time.}
+Let $s\ge1$ be an integer. Define $K(s)$ as the first power of two $k=1,2,4,\ldots$ satisfying
+\[
+ k\log 2 > sL\!\left[
+   \log\!\left(1+\frac{k m_k s^2 LW^2}{\cE}\right)
+   +\log\!\left(1+\frac{128k s^2 LW^2}{\eta^2}\right)\right].
+\]
+This is the strict reverse of \eqref{eq:cap} after substituting both ridge parameters with rank $s$. The batch sizes in \eqref{eq:batches} and the simulation and bonus thresholds are independent of $s$. For fixed $k$ the right side increases with $s$, so $K(r)\le K(D)$. Since $m_k$ grows logarithmically with $k$, the right side is at most $O(sL\log(C_s(k+1)^3))$ for $C_s$ polynomial in $s$ and the scalar parameter bounds and their reciprocals. Hence $K(s)=\softO(sL)$.
+
+The learner enforces $K(D)$, computed from the known core lists. On the joint calibration and concentration event, \eqref{eq:cap} holds for every completed sequence of nonstopping rounds with the true rank $r$. Completing $K(r)$ such rounds would contradict the defining strict inequality. The algorithm therefore succeeds by round $K(r)$, even when $K(r)=K(D)$. The extra plan for the specified reward costs one call. If a tighter certified rank upper bound $s\le D$ is available, enforcing $K(s)$ gives the corresponding deterministic limit by the same argument.
+
+\subsection{Episode cost and policy value}
+The batch cost can now be read off directly. To detect the second alternative we need resolution $\eta$ of order $\eps/(LW)$. Turning a squared-error allowance of order $\eta^2$ into the historical bound \eqref{eq:nestedenergy} requires
 \[
  n_N=O(YL\beta/\eta^2)=O(YL^3W^2\beta/\eps^2).
 \]
@@ -149,3 +173,5 @@ At a stopping round, each stage's certified value is within $\zeta=\eps/(256L)$ 
  \le 3\eps/16+2\eps/128+L\zeta=53\eps/256<\eps/4.
 \]
 Proposition~\ref{prop:cert} gives uniform trajectory TV at most $\eps/4$. Transferring the value of a true optimal policy to the fitted model and transferring the output policy back costs at most twice this quantity. The final planning error is at most $\eps/2$. This proves the policy claim in Theorem~\ref{thm:main}. The same stopping event supports any subsequent choice of observable reward in $[0,1]$, with one planning call for that reward.
+
+\input{tradeoffs}

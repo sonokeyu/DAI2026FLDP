@@ -1,0 +1,244 @@
+\section{Progress across model updates}\label{app:D}
+The two alternatives in \eqref{eq:either} involve quantities from the same planning round, but their proofs of progress use different historical data. The first alternative concerns a support in true features, with a constraint on the training histories that were actually observed. Its potential is an empirical covariance. The second alternative concerns a distribution over histories visited by a diagnostic. Its potential is a covariance averaged over that distribution. We begin with the coordinates used for both, then give each argument separately.
+
+\subsection{A fixed basis on the reachable states}\label{app:truecoord}
+For each stage \(h\), let \(\mathcal Q_h\) be the true prediction vectors at histories of positive probability under some policy. It is a finite set because physical observations and actions range over finite alphabets and \(H\) is finite. Let \(r_h=\dim\operatorname{span}(\mathcal Q_h)\le r\). Choose orthonormal coordinates for the span, then choose \(r_h\) vectors from \(\mathcal Q_h\) maximizing the absolute determinant of the resulting square basis matrix in those coordinates. Denote their original-coordinate column matrix by \(X_h\). There is a nonzero attainable determinant by the definition of the span. We treat a zero-dimensional block as absent, with determinant one in all the products below.
+
+For \(q_h^\star(x)\in\mathcal Q_h\), write \(q_h^\star(x)=X_h\chi_h(x)\). The determinant of the basis with column \(j\) replaced by \(q_h^\star(x)\) is the old determinant times \(\chi_{h,j}(x)\), because all other terms in the multilinear expansion have a repeated column. The maximization imposes \(|\chi_{h,j}(x)|\le1\). In particular \(\|\chi_h(x)\|_2^2\le r_h\). The root has \(\chi_0=1\), \(r_0=1\); thus \(\sum_{h=0}^H r_h\le rL\).
+
+Let \(T_h^\star\) be the linear lift \(q\mapsto(q,(B_h^\star(o,a)q)_{o,a})\). Then the lifted true state is \(T_h^\star X_h\chi_h(x)\). Its first block is the original state, so \(T_h^\star\) is injective on the span and the lifted reachable rank equals \(r_h\). For \(v\in\mathcal K_h\), the induced coefficient \(w=(T_h^\star X_h)^\top v\) has entries equal to evaluations on reachable basis states. Each such evaluation is at most \(W\) in magnitude by Appendix~\ref{app:certificateproof}. Thus \(\|w\|_2^2\le r_hW^2\). The root coefficient also has bound \(W\). These entrywise bounds rely on choosing actual reachable columns, not arbitrary orthonormal vectors in the span.
+
+Every stored physical history and every history visited under a fresh diagnostic has a true prediction in this fixed representation whenever it occurs. The matrices below can therefore be compared across rounds even when the fitted coordinates of the same physical history change. The basis and the matrices depend on the environment and are only analysis objects.
+
+\subsection{Two determinant identities used below}\label{app:matrix}
+For positive definite \(M_h\) and positive semidefinite increments \(C_h\), set \(Q_h=M_h^{-1/2}C_hM_h^{-1/2}\). Factoring \(M_h^{1/2}\) out of each side of \(M_h+C_h\) yields
+\[
+ \frac{\det(M_h+C_h)}{\det M_h}=\det(I+Q_h).
+\]
+Multiplying \(1+\lambda\) over the nonnegative eigenvalues \(\lambda\) of the \(Q_h\)'s yields a product at least \(1+\sum_h\tr Q_h\), by expanding it and keeping its constant and linear terms. Thus
+\begin{equation}
+ \sum_h\log\frac{\det(M_h+C_h)}{\det M_h}
+ \ \ge\ \log\!\left(1+\sum_h\tr(M_h^{-1}C_h)\right).
+ \label{eq:appdet}
+\end{equation}
+When \(C_h\) is a sum of \(zz^\top\), the trace is the sum of \(z^\top M_h^{-1}z\); when \(C_h\) is an expectation, it is the expected value of the same quadratic form. The trace is always nonnegative, so the potential is nondecreasing even in rounds where it is not charged. For the upper bound, if \(C_h\) is the sum of \(n_h\) outer products of vectors with squared norm at most \(r\), then its largest eigenvalue is at most \(n_hr\). If \(M_h=\lambda I\), each factor of \(\det(I+C_h/\lambda)\) is at most \(1+n_hr/\lambda\). The same upper bound applies to a sum of \(n_h\) expected outer products.
+
+\subsection{Training branch: empirical determinant growth}\label{app:empirical}
+Let \(x_{t,h,i}\) be the training history of real episode \(i\) from round \(t\) and stage group \(h\); at \(h=0\) use \(m_t\) copies of the scalar root. Form
+\[
+ \Sigma_{k,h}=\lambda_a I+
+ \sum_{t<k}\sum_{i=1}^{m_t}\chi_h(x_{t,h,i})\chi_h(x_{t,h,i})^\top,\qquad
+ \lambda_a=\frac{\mathcal E}{rLW^2}.
+\]
+The updated covariance uses the realized rows, including repeated histories. Define \(\ell_{k,h}(x)=\chi_h(x)^\top\Sigma_{k,h}^{-1}\chi_h(x)\).
+
+\paragraph{Step 1. Bound the true support by clipped leverage.}
+Take any feasible tuple for \(b_{\star,k}\). Write \(w_h\) for its true-coordinate coefficients. The definition of \(\mathcal V_{\star,k}\) bounds the squared evaluations on the historical sample sum by \(\mathcal E\). Appendix~\ref{app:truecoord} gives
+\[
+ \lambda_a\sum_{h=0}^H\|w_h\|_2^2
+ \le\lambda_a rLW^2=\mathcal E .
+\]
+Therefore the total quadratic form in the block covariance is at most \(2\mathcal E\). On a fresh trajectory,
+\[
+ \sum_h w_h^\top\chi_h
+ =\sum_h(\Sigma_{k,h}^{1/2}w_h)^\top
+                (\Sigma_{k,h}^{-1/2}\chi_h)
+ \le \sqrt{2\mathcal E}\sqrt{\sum_h\ell_{k,h}} .
+\]
+All \(b_{\star,k}\) evaluations are in \([0,LW]\): zero is feasible, and each block obeys its range bound. Take the supremum of the last display and square. If each leverage is at most one then the summed leverage already equals the clipped sum. If any exceeds one, the clipped sum is at least one, so \((LW)^2\) bounds the squared support even after multiplying by that sum. With \(R_a^2=\max\{2\mathcal E,L^2W^2\}\) this establishes \eqref{eq:clip}.
+
+\paragraph{Step 2. From large support to observed leverage.}
+Condition on the past before the fresh training batch, including the fit, planned policy and decision to continue. The first alternative and Jensen imply
+\[
+ \sum_{h=0}^H\mathbb E_{\star,\pi^k}\min(1,\ell_{k,h})
+ \ge R_a^{-2}\mathbb E_{\star,\pi^k}b_{\star,k}^2
+ \ge \tau_0^2/(4R_a^2).
+\]
+Here the prefix of a \(\pi^k\)-trajectory at stage \(h\) has precisely the distribution of the \(h\)th training design just before its test coin. The root leverages are deterministic. The future branch of a training episode has no effect on this prefix. The clipped variables across the \(Lm_k\) fresh experiments are independent given the past and lie in \([0,1]\), even though their distributions may depend on the stage group. If \(X\) is their sum and \(\mu\) its conditional mean, then \(\mu\ge m_k\tau_0^2/(4R_a^2)\). For \(\mu\ge2\) a multiplicative lower-tail bound gives
+\[
+ \Pr_\star(X<1\mid\text{past})\le\Pr_\star(X<\mu/2\mid\text{past})
+ \le e^{-\mu/8}.
+\]
+The training budget in Appendix~\ref{app:budget} makes this probability summable over eligible rounds.
+
+\paragraph{Step 3. Add the matrix increment.}
+Put \(C_h=\sum_{i=1}^{m_k}\chi_h(x_{k,h,i})\chi_h(x_{k,h,i})^\top\). Its summed trace against \(\Sigma_{k,h}^{-1}\) is the sum of the untruncated leverages, so it is at least the clipped sum \(X\). By \eqref{eq:appdet}, on the training event the resulting increment in the sum of empirical log determinants is at least \(\log(1+X)\ge\log2\). This is a batch statement. The bound permits each individual training row to have small leverage.
+
+\subsection{Diagnostic branch: the experiments that enter the likelihood}\label{app:cutproof}
+Fix a controller \(\nu\) from an earlier exploration round; the proofs also apply to a fresh frozen controller. Let \(Q_k\) be the fit whose error is evaluated. For \(0\le j<H\), define
+\[
+ J_j(\nu)=\Hell^2(P_\star^{E_j(\nu)},P_{Q_k}^{E_j(\nu)}).
+\]
+The arguments below use fixed laws conditional on the designs and the candidate. The likelihood event will later supply a bound for the data-dependent selection \(Q_k\).
+
+\paragraph{The cut record.}
+Cut \(0\) simply runs the initial uniform-core measurement. Cut \(j\ge1\) follows \(\nu\) until the action after \(o_j\). Its physical observations through \(o_j\) and the previous physical actions are unaltered in law. It draws a fresh uniform \(a_j\) and a fresh stage-\((j+1)\) core string and executes that string, followed by the ordinary completion rule. The log records the controller labels already drawn and the new choices. Choices that would only have occurred after the cut receive the agreed null convention. The prefix factorization of Appendix~\ref{app:logged} holds whether the internal component of \(\nu\) was \(\pi\), \(D_h^u\), or \(D_h^w\). Choices after the cut cannot affect the likelihood of a physical history that precedes it.
+
+For a stage-\(h\) history \(x\), \(c_h(x)\) is the conditional Hellinger loss for the current-core experiment, \(d_h(x)\) the loss for the one-step-plus-core experiment, and \(e_H(x)\) the loss for observing the last observation. These quantities were defined as functions of a conditional prediction, without reference to the policy that reaches \(x\). A cut estimates one or more of them in a distribution over histories.
+
+\paragraph{A joint-to-conditional inequality.}
+Let \(P,Q\) be the laws of \((X,Z)\), and \(a(x)=\Hell^2(P_{Z\mid x},Q_{Z\mid x})\). With the same convention at zeros as in Appendix~\ref{app:likelihood},
+\[
+ \operatorname{Aff}(P,Q)
+ =\sum_x \sqrt{P_X(x)Q_X(x)}(1-a(x)).
+\]
+By Cauchy--Schwarz, its square is at most
+\(\sum_xP_X(x)(1-a(x))^2\), using \(\sum_xQ_X(x)=1\). For \(0\le a(x)\le1\), \((1-a(x))^2\le1-a(x)\). Rearranging gives
+\begin{align}
+ \mathbb E_{P_X}a(X)
+ &\le 1-(1-\Hell^2(P,Q))^2
+ \le 2\Hell^2(P,Q). \label{eq:appconditional}
+\end{align}
+If \(Q_X(x)=0\), the affinity calculation still holds while the right-hand side controls the conditional loss for any selected version. Applying \eqref{eq:appconditional} after a projection of a complete cut log is legitimate by data processing.
+
+\paragraph{Step 1. Recover the one-step-plus-core loss.}
+For \(h<H\), use cut \(h\). Project the log onto the physical prefix, the labels \(o_h,a_h,\alpha\), and the test observations. Here \(\alpha\) is the newly drawn next-core string. Its physical \(x\)-law is that of \(\nu\) through \(h-1\). In either model, conditional on \(x\), the observation is emitted from the model, the action is uniform, and the test executes a fresh uniform core string at \(h+1\). Thus its conditional law is exactly the measurement defining \(d_h(x)\). This identification does not require the earlier private labels to be recoverable from \(x\). The replacement action and string are independent fresh choices and the observation law given physical history is that of the model. It follows from \eqref{eq:appconditional} that
+\[
+ \mathbb E_{\star,\nu}d_h(X)\le 2J_h(\nu).
+\]
+
+\paragraph{Step 2. Recover the current-core loss by cutting one stage earlier.}
+For \(h\ge2\), write \(x=yoa\) with \(y=\tau_{h-2}\). Under \(\nu\), its stage-\(h\) prefix mass is \(d_\nu(y)P_\star(o\mid y)\bar\nu(a\mid y,o)\), with the common marginal action kernel from Appendix~\ref{app:logged}. Under \(E_{h-1}(\nu)\), the mass is \(d_\nu(y)P_\star(o\mid y)/A\). Consequently
+\begin{equation}
+ d_\nu(x)\le A\, d_{E_{h-1}(\nu)}(x).
+ \label{eq:appcutcover}
+\end{equation}
+After this uniform action, the new test string is precisely a stage-\(h\) string. Project the record to \((x,\alpha,\text{test observations})\). Its conditional law at \(x\) defines \(c_h(x)\) in each model. Apply \eqref{eq:appconditional} under the cut prefix law, then multiply by the density-ratio bound \eqref{eq:appcutcover} for the nonnegative loss. This gives
+\[
+ \mathbb E_{\star,\nu}c_h(X)\le 2A J_{h-1}(\nu).
+\]
+It is essential that the uniform action at \(h-1\) be included in the cut law for this comparison: the true prefix distribution for \(\nu\) is allowed to favor one action after \(o\), and the factor \(A\) is the cost of covering it.
+
+\paragraph{Step 3. Initial and last stages.}
+Cut \(0\) has no roll-in. Projecting it to the current-core record gives \(c_1\le J_0\). This is stronger than applying \eqref{eq:appconditional} because the prefix is empty. At \(h=H\ge2\), cut \(H-1\) includes the terminal observation \(o_H\). Its projection onto \((x,o_H)\) has conditional loss \(e_H(x)\). Using the same prefix coverage as in \eqref{eq:appcutcover} gives \(\mathbb E_{\star,\nu}e_H(X)\le2A J_{H-1}\). At \(H=1\), the initial test observes \(o_1\) and there is no intervening action before that observation, so the projection gives \(e_1\le J_0\). These steps prove Lemma~\ref{lem:cutprojection}. Note there is no need for a cut at \(H\); the terminal joint block reduces to the observation probability and is recovered from the preceding cut.
+
+\subsection{From cuts to the squared reverse B-error}\label{app:cutenergy}
+We now prove Lemma~\ref{lem:nested}. Keep \(Q_k\) fixed and use the true-prefix product expansion. The reverse local operator difference at stage \(h\) is evaluated on \(q_h^\star\). For the current \((o,a)\),
+\[
+ (\hat B_h(o,a)-B_h^\star(o,a))q_h^\star
+ =\hat B_h(o,a)(q_h^\star-\hat q_h)
+   +\big(\hat z_h(o,a;x)-z_h^\star(o,a;x)\big).
+\]
+The first term is bounded over the entire fitted continuation by \(\Lambda_B\fused{q_h^\star-\hat q_h}\). The second has fitted suffix norm at most \(\Lambda_B\fused{\Delta z_{oa}}\). Sum over \(o\), maximize over each action distribution and include the factor \(1/2\). For \(h<H\), squaring and applying the two test-law inequalities from Appendix~\ref{app:mass} yields
+\begin{align*}
+ G_{k,h}^2
+ &\le \tfrac{\Lambda_B^2}{2}
+      \left(\fused{\Delta q_h}^2+
+            \left(\sum_o\max_a\fused{\Delta z_{oa}}\right)^2\right)\\
+ &\le 4\Lambda_B^2(Uc_h+AUd_h).
+\end{align*}
+At \(h=H\), the second term, after summation and the outer \(1/2\), is at most
+\[
+ t_H(x)=\tfrac12\sum_o|P_{Q_k}(o_H=o\mid x)-P_\star(o_H=o\mid x)|.
+\]
+The action weights sum to one since the terminal prediction block is scalar and does not depend on \(a\). For probability laws \(p,q\), factoring \(p-q\) as in Appendix~\ref{app:mass} and applying Cauchy--Schwarz gives \(\TV(p,q)\le\sqrt{2\Hell^2(p,q)}\). Explicitly, the squared sum of square-root differences is \(2\Hell^2(p,q)\) and the squared sum of square-root sums is at most four. Thus
+\[
+ G_{k,H}^2\le
+ 2\left(\tfrac{\Lambda_B}{2}\fused{\Delta q_H}\right)^2+2t_H^2
+ \le4\Lambda_B^2Uc_H+4e_H .
+\]
+At the root, the initial difference through the fitted operators is bounded by the same initial core calculation with the roles interchanged. This yields \(G_{k,0}^2\le2YJ_0\).
+
+For \(H\ge2\), substituting the cut bounds into the interior expression produces the following charges. The first line after the root uses \(c_1\le J_0\). The other interior lines use \(\mathbb E_{\star,\nu}c_h\le2AJ_{h-1}\). For the terminal line use \(\mathbb E_{\star,\nu}e_H\le2AJ_{H-1}\) and \(A\le Y\):
+\[
+\begin{array}{c|l}
+ \text{block}&\text{bound under the true diagnostic roll-in}\\ \hline
+ 0 & 2YJ_0\\
+ 1 & 4YJ_0+8YJ_1\\
+ 2\le h<H & 8YJ_{h-1}+8YJ_h\\
+ H & 16YJ_{H-1}.
+\end{array}
+\]
+For the terminal line the current-core term contributes at most \(8YJ_{H-1}\) and the observation term at most \(8AJ_{H-1}\). For an interior cut \(1\le j<H-1\), only stages \(j\) and \(j+1\) contribute, for at most \(16YJ_j\). The last cut contributes at most \(8YJ_{H-1}+16YJ_{H-1}\). The cut \(0\) total is at most \(6YJ_0\). When \(H=1\), there are only root and terminal blocks. The upper bound is \(2YJ_0+4\Lambda_B^2 UJ_0+4J_0\le 10YJ_0\). In every case
+\begin{equation}
+ G_{k,0}^2+\sum_{h=1}^H\mathbb E_{\star,\nu}G_{k,h}^2
+ \le 24Y\sum_{j=0}^{H-1}J_j(\nu).
+ \label{eq:appcutbudget}
+\end{equation}
+
+\subsection{Old diagnostic batches constrain a later fit}\label{app:oldcuts}
+The previous subsection is a population inequality for a fixed design \(\nu\) and fixed fit. We now explain exactly how the empirical joint likelihood supplies its right-hand side for the designs actually used. For each completed earlier round \(t<k\), choose \(\nu=\rho_t\). Draw the cut uniformly and record its label. By \eqref{eq:applabelhell}, the squared Hellinger distance between the two logged episode laws is
+\[
+ a_t(Q_k)=\frac1H\sum_{j=0}^{H-1}
+ \Hell^2(P_\star^{E_j(\rho_t)},P_{Q_k}^{E_j(\rho_t)}).
+\]
+The empty split guarantees that this term has no observed-prefix dependence. Its expression uses the whole uniform mixture, not the term \(J_j\) of just the realized cut. There are \(n_N\) episodes with the same frozen design in batch \(t\). Evaluating their likelihood bound at the current refit and discarding the nonnegative contributions of other episode types yields
+\[
+ n_N\sum_{t<k}a_t(Q_k)\le\beta .
+\]
+Combining with \eqref{eq:appcutbudget} and \(\Gamma=24YL\ge24YH\) gives
+\begin{align*}
+ \sum_{t<k}
+ \left[G_{k,0}^2+\sum_{h=1}^H
+       \mathbb E_{\star,\rho_t}G_{k,h}\big(q_h^\star(X)\big)^2\right]
+ &\le 24YH\sum_{t<k}a_t(Q_k)\\
+ &\le \Gamma\beta/n_N\le \eta^2/128 .
+\end{align*}
+This is \eqref{eq:nestedenergy}. The root term is included for every older design with the same present \(G_{k,0}\). The probability distribution used in each expectation is the rollout of \(\rho_t\), before its hypothetical truncation. The change from a sampled cut law back to this rollout law was paid for in Appendix~\ref{app:cutproof}. This distinction is what allows one population covariance per older design to measure the accumulation of progress.
+
+\subsection{Diagnostic branch: population determinant growth}\label{app:population}
+We pull \(G_{k,h}\) back to the fixed true coordinates by \(z\mapsto G_{k,h}(X_hz)\), and use the same notation for the pulled-back function. At the root use \(G_{k,0}|z|\). The function at each stage is a seminorm. Indeed, at fixed action rule the weighted sum of suffix norms is a seminorm, and a supremum of seminorms is again a seminorm. Its value at each coordinate vector \(e_j\) is at most \(W\): the input \(X_he_j\) is a valid reachable state, and each of the two pieces defining \(G\) has continuation norm at most \(W\) before the \(1/2\) factor. To see the latter fact in the term using the true one-step operator, express it as \(P_\star(o\mid x)q_{h+1}^\star(xoa)\). Apply fitted suffix stability to the valid next state and sum over observations and actions. The fitted one-step term uses the full fitted stability bound. For the scalar root the bound follows from applying the fitted continuation to the difference of two initial states.
+
+For each stage and any query \(z\), pick a linear support \(w\) with \(w^\top z=G_{k,h}(z)\) and \(|w^\top y|\le G_{k,h}(y)\) for all \(y\). The same suffix-sign construction as in Appendix~\ref{app:certificateproof} gives this support: choose the action rule and each absolute-sum witness that attains the current value, freeze them in a row and observe that flipping its signs stays admissible. The root case uses the sign of the scalar query. In particular the supporting functional can vary with the query. We will bound each such support by a common per-stage allowance.
+
+\paragraph{Step 1. Common bound on its quadratic energy.}
+Use
+\[
+ \lambda_b=\frac{\eta^2}{128rLW^2},\qquad
+ \Xi_{k,h}=\lambda_b I+\sum_{t<k}
+                   \mathbb E_{\star,\rho_t}[\chi_h\chi_h^\top].
+\]
+Set \(a_{k,h}=\lambda_b\sum_jG_{k,h}(e_j)^2+
+\sum_{t<k}\mathbb E_{\star,\rho_t}G_{k,h}(\chi_h)^2\), with the scalar convention at the root. The old-batch inequality controls the sum of the second terms by \(\eta^2/128\). The basis bound and rank sum control the first terms by \(\lambda_b rLW^2=\eta^2/128\). Thus \(\sum_h a_{k,h}\le\eta^2/64\). For any selected support \(w\),
+\begin{align*}
+ w^\top\Xi_{k,h}w
+ &=\lambda_b\sum_j(w^\top e_j)^2+
+                  \sum_{t<k}\mathbb E_{\star,\rho_t}(w^\top\chi_h)^2\\
+ &\le a_{k,h}.
+\end{align*}
+The inequality applies to a support selected at any query because the pointwise domination applies to every historical input and every basis vector.
+
+\paragraph{Step 2. Turn a large TV into expected leverage.}
+Apply matrix Cauchy--Schwarz to \(w^\top z\), obtaining
+\[
+ G_{k,h}(z)\le\sqrt{a_{k,h}}\sqrt{z^\top\Xi_{k,h}^{-1}z}.
+\]
+Under the current design \(\rho_k\), define \(d_{k,h}=\mathbb E_{\star,\rho_k}[\chi_h^\top\Xi_{k,h}^{-1}\chi_h]\). Taking expectations, followed by Jensen for the square root, gives \(\mathbb E_{\star,\rho_k}G_{k,h}(\chi_h)\le\sqrt{a_{k,h}d_{k,h}}\). If the second alternative in \eqref{eq:either} holds, its lower bound \(\eta\) on the logged diagnostic TV and the reverse expansion give
+\begin{align*}
+ \eta
+ &\le G_{k,0}+\sum_{h=1}^H\mathbb E_{\star,\rho_k}G_{k,h}(\chi_h)\\
+ &\le \sum_{h=0}^H\sqrt{a_{k,h}d_{k,h}}
+ \le \sqrt{\sum_h a_{k,h}}\sqrt{\sum_h d_{k,h}}
+ \le \frac{\eta}{8}\sqrt{\sum_h d_{k,h}}.
+\end{align*}
+The scalar root here has \(d_{k,0}=\Xi_{k,0}^{-1}\). Hence the sum of the expected leverages is at least \(64\).
+
+\paragraph{Step 3. Add one expected outer product per stage.}
+The update from \(\Xi_{k,h}\) to \(\Xi_{k+1,h}\) adds \(C_h=\mathbb E_{\star,\rho_k}[\chi_h\chi_h^\top]\) once. Its trace against the inverse of \(\Xi_{k,h}\) is \(d_{k,h}\). Applying \eqref{eq:appdet} gives summed growth at least \(\log(1+64)=\log65\). The \(n_N\) actual diagnostic episodes have already reduced the allowable historical loss in Appendix~\ref{app:oldcuts}. The potential sums expected outer products of the designs, each with unit weight, including designs from rounds charged to training. Its definition does not add a separate population covariance per repetition or depend on which case is charged.
+
+\subsection{Combined potential and rank-adaptive termination}\label{app:potentialcap}
+Let \(K\) be the number of consecutively completed continuing rounds at any point. On the simultaneous event, each such round satisfies the alternative in \eqref{eq:either}. Both matrices are updated because the algorithm runs both batches. The first alternative gives a gain \(\log 2\) in the empirical potential, and the second gives a gain \(\log65\) in the population potential. If both hold, both gains can be present, but for a lower bound one suffices. Nondecrease of each potential and telescoping the determinant ratios give total gain at least \(K\log2\).
+
+For the upper bound, the eigenvalue estimate of Appendix~\ref{app:matrix} yields at each stage
+\begin{align*}
+ \log\frac{\det\Sigma_{K+1,h}}{\det(\lambda_a I)}
+ &\le r_h\log(1+Km_Kr/\lambda_a),\\
+ \log\frac{\det\Xi_{K+1,h}}{\det(\lambda_b I)}
+ &\le r_h\log(1+Kr/\lambda_b).
+\end{align*}
+The first inequality uses the monotonicity of \(m_k\) and \(\sum_{t\le K}m_t\le Km_K\). The second uses unit expected weight per design. Both use \(\|\chi_h\|_2^2\le r\). Summing, and using \(\sum_h r_h\le rL\), gives \eqref{eq:cap}.
+
+For any analysis rank bound \(s\ge1\), the two ridges written at rank \(s\) give the right-hand side
+\[
+ R_s(k)=sL\left[
+ \log\left(1+\frac{k m_k s^2 LW^2}{\mathcal E}\right)
+ +\log\left(1+\frac{128 k s^2 LW^2}{\eta^2}\right)\right].
+\]
+All quantities in \(R_s\) except \(s\) are known before running the algorithm for a given round index. In particular \(m_k\), \(n_N\) and the stopping threshold do not use \(s\). Define \(K(s)\) as in \sect{sec:batchbudget}. For any fixed \(k\), \(R_s(k)\) is nondecreasing in \(s\). Every candidate round bound admissible at \(D\) is admissible at \(r\) since \(r\le D\), so \(K(r)\le K(D)\) when taking the first admissible power of two.
+
+Here are details of the growth rate. The explicit budget in \eqref{eq:batches} implies \(m_k\le C_0(1+\log(k+1))\), where \(C_0\ge1\) can depend on the problem and precision parameters but not on \(k\). Bound \(1+\log(k+1)\le c_0(k+1)\). Both logarithms in \(R_s(k)\) are therefore at most \(\log(C_s(k+1)^2)\) for an explicit \(C_s\ge2\) obtained by taking the maximum of their coefficients times \(C_0c_0\) and one. Write \(u=sL\), \(B=\log(C_s(u+1)^2)\), and take \(k\) a power of two in \([c u B,2c u B]\). Then \(k\log2\ge c u B\log2\), whereas
+\[
+ R_s(k)\le 2u\log(C_s(2c u B+1)^2)
+       \le 2u\big(B+2\log(2cB+1)\big).
+\]
+Here \(B\) is bounded below by a positive universal value, and \(\log B\le B\) when \(B\ge1\). A sufficiently large universal \(c\) makes \(cB\log2>2(B+2\log(2cB+1))\) for all such \(B\). Thus the tested set is nonempty and \(K(s)=\softO(sL)\). The algorithm uses the known rank bound \(s=D\) for the deterministic cap. On the simultaneous event \(K(r)\) completed continuing rounds would violate \eqref{eq:cap}; hence successful stopping occurs by round \(K(r)\), including the case when it equals \(K(D)\).
