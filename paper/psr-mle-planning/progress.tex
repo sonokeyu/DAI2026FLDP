@@ -1,7 +1,5 @@
 \section{Progress across model updates}\label{sec:progress}
-The two alternatives in \eqref{eq:either} call for different kinds of evidence. When the planned policy reaches states with large true support, the training batch records those states. When the diagnostic laws disagree, we need data that constrain the predictions of later fits on the distribution visited by the current diagnostic. The nested batch does this by interrupting the diagnostic and measuring a prediction at the interruption point.
-
-A later fit can assign new predictive features to an old history. The true features of that history are fixed, as is its probability under the controller that generated it. We use these two quantities to count progress. The first covariance records the training histories actually observed. The second adds the covariance of the true histories visited by each frozen diagnostic. The proof below charges every continuing round to one of these two matrices.
+The two alternatives in \eqref{eq:either} require different forms of evidence: when $\pi^k$ reaches histories with large true support, the training batch records those states directly; when the fitted and true diagnostic laws disagree, the nested batch interrupts $\rho_k$ at a random stage to constrain future fits along the diagnostic's trajectories. Although subsequent refits can reassign the learned features of every past history, both the true predictive state of a history and its visitation law under the frozen controller remain fixed. We therefore count progress using two covariance matrices in true coordinates—an empirical matrix for observed training histories and a population matrix for past diagnostic distributions (full proofs appear in Appendices~\ref{app:D} and \ref{app:E}).
 
 \subsection{One coordinate system for the full run}
 At stage $h$ let $\mathcal Q_h$ consist of true predictive states reachable with positive probability. Its span has dimension $r_h\le r$. Fix any orthonormal coordinates for that span and choose $r_h$ elements of $\mathcal Q_h$ whose column matrix $X_h$ has largest absolute determinant in those coordinates. A maximizer exists since the finite horizon and alphabets give finitely many physical histories. Every reachable state can now be expressed as
@@ -61,15 +59,15 @@ For joint laws $P,Q$ of $(X,Z)$ put $a(x)=\Hell^2(P_{Z\mid x},Q_{Z\mid x})$. Cau
 \]
 Thus $\E_{P_X}a(X)\le2\Hell^2(P,Q)$, including for any proper conditional version on a $Q_X$-null prefix. Project the log of $E_h$ to the physical prefix $x$, the current observation, uniform action, fresh next-core string and its observed outcomes. Under each model the conditional law of this suffix is precisely the experiment defining $d_h$. The true prefix law is the roll-in law of $\nu$. Hellinger distance decreases under projection, proving the first claim.
 
-To recover the current-core experiment for $h>1$, use the preceding cut. Write $x=yoa$ with $y=\tau_{h-2}$. The joint probability of a physical prefix and compatible past controller labels factors into the environment's observation probabilities and a controller factor common to both models. Summing over labels gives the marginal action kernel $\bar\nu(a\mid y,o)$, including when $\nu$ retains a private random choice across stages. The true physical prefix masses under the two designs satisfy
+To recover the current-core experiment for $h>1$, use the preceding cut and write $x=yoa$ with $y=\tau_{h-2}$. Because the joint probability of a physical prefix and compatible past controller labels factors into environment observation probabilities and a model-independent controller factor, summing over labels yields a common marginal action kernel $\bar\nu(a\mid y,o)$. The true physical prefix laws under $\nu$ and $E_{h-1}(\nu)$ therefore satisfy
 \begin{align*}
- d_\nu(yoa)&=d_\nu(y)p_\st(o\mid y)\bar\nu(a\mid y,o),\\
- d_{\rm cut}(yoa)&=d_\nu(y)p_\st(o\mid y)/A .
+ \mu_\nu(yoa)&=\mu_\nu(y)p_\st(o\mid y)\bar\nu(a\mid y,o),\\
+ \mu_{\rm cut}(yoa)&=\mu_\nu(y)p_\st(o\mid y)/A ,
 \end{align*}
-In particular $d_\nu(x)\le A d_{\rm cut}(x)$ at every prefix. After the replaced action, cut $h-1$ draws its own core string independently. Project to $(x,\text{fresh string},\text{test observations})$. The conditional squared distance equals $c_h(x)$, giving
+so $\mu_\nu(x)\le A\,\mu_{\rm cut}(x)$ at every prefix. After the uniform replacement action, cut $h-1$ draws a fresh stage-$h$ core string independently; projecting to $(x,\text{fresh string},\text{test observations})$ yields conditional loss $c_h(x)$ and hence
 \[
- \sum_x d_\nu(x)c_h(x)
- \le A\sum_x d_{\rm cut}(x)c_h(x)\le2A J_{h-1}.
+ \sum_x \mu_\nu(x)c_h(x)
+ \le A\sum_x \mu_{\rm cut}(x)c_h(x)\le2A J_{h-1}.
 \]
 At the last stage the same log contains $o_H$, so projecting to $(x,o_H)$ proves the bound for $e_H$. At the empty prefix the initial cut measures the core directly and, for $H=1$, records $o_1$ directly. These projections give the root bounds without a change of prefix law.
 \end{proof}
@@ -101,36 +99,28 @@ Take $\Gamma=24YL$. Each previous nested batch supplies $n_N$ copies of the same
 In the $t$th summand of \eqref{eq:nestedenergy}, the controller $\rho_t$ is the one that actually collected the data, while $G_{k,h}$ measures the error of today's fit. The empty designated prefix integrates this error over the full roll-in law of $\rho_t$. This is the distribution whose covariance we retain across fits.
 
 \subsection{From predictive disagreement to determinant growth}
-For clarity, first consider a scalar true coordinate and a linear error $G(\chi)=|w\chi|$. If the current fit has squared error at most $b$ on the old distributions, then
-\[
- w^2\sum_{t<k}\E_{\st,\rho_t}\chi^2\le b .
-\]
-A current distribution with large $\E_{\st,\rho_k}|w\chi|$ must have appreciable second moment compared with that old coverage. For a general PSR two details change: the error is a seminorm, whose supporting coefficient may vary with the query, and the error budget is shared across stages. The domination argument below handles both while keeping the covariance fixed.
+For intuition, consider a scalar true coordinate with linear error $G(\chi)=|w\chi|$. If the current fit has squared error at most $B$ across past diagnostic distributions, then $w^2\sum_{t<k}\E_{\st,\rho_t}\chi^2\le B$, so a new distribution with large $\E_{\st,\rho_k}|w\chi|$ must carry substantial second moment relative to prior coverage. For a general PSR, the error is a seminorm whose supporting functional varies with the query and whose budget is shared across stages; the domination argument below handles both while keeping the covariance matrices fixed (Appendix~\ref{app:population}).
 
-Use $G_{k,h}(\chi)$ also for its pullback to the coordinate space, including the root seminorm $G_{k,0}|\chi_0|$. Its value at each basis vector $e_j$ is at most $W$: the fitted full continuation of the true basis state and the true one-step update followed by a fitted continuation each have norm at most $W$ before the factor $1/2$. With $\lambda_b=\eta^2/(128rLW^2)$, put
+Write $G_{k,h}(\chi)$ for its pullback to the coordinate space (with root seminorm $G_{k,0}|\chi_0|$), noting that $G_{k,h}(e_j)\le W$ at every basis vector $e_j$. With $\lambda_b=\eta^2/(128rLW^2)$, define
 \begin{align*}
  \Xi_{k,h}&=\lambda_b I+\sum_{t<k}\E_{\st,\rho_t}\chi_h\chi_h^\top,
  \\
  a_{k,h}&=\lambda_b\sum_j G_{k,h}(e_j)^2+
        \sum_{t<k}\E_{\st,\rho_t}G_{k,h}(\chi_h)^2 .
 \end{align*}
-By \eqref{eq:nestedenergy}, $\sum_h a_{k,h}\le\eta^2/64$. For each current $\chi$, take a linear functional $w$ supporting the seminorm there. Global domination $|w^\top y|\le G_{k,h}(y)$ gives $w^\top\Xi_{k,h}w\le a_{k,h}$. In particular,
+By \eqref{eq:nestedenergy}, $\sum_h a_{k,h}\le\eta^2/64$. For any current $\chi$, choosing a supporting linear functional $w$ with $|w^\top y|\le G_{k,h}(y)$ gives $w^\top\Xi_{k,h}w\le a_{k,h}$, and hence $G_{k,h}(\chi)^2\le a_{k,h}\,\chi^\top\Xi_{k,h}^{-1}\chi$. Defining the expected leverage of the current diagnostic,
 \[
- G_{k,h}(\chi)^2\le a_{k,h}\,\chi^\top\Xi_{k,h}^{-1}\chi.
+ \bar\ell_{k,h}=\E_{\st,\rho_k}\big[\chi_h^\top\Xi_{k,h}^{-1}\chi_h\big],
 \]
-To compare old and current coverage, define the expected leverage of the current diagnostic,
-\[
- d_{k,h}=\E_{\st,\rho_k}\big[\chi_h^\top\Xi_{k,h}^{-1}\chi_h\big].
-\]
-Jensen’s inequality gives $\E_{\st,\rho_k}G_{k,h}(\chi_h)\le\sqrt{a_{k,h}d_{k,h}}$. In the second case of \eqref{eq:either}, the reverse telescope then forces
+Jensen's inequality yields $\E_{\st,\rho_k}G_{k,h}(\chi_h)\le\sqrt{a_{k,h}\bar\ell_{k,h}}$. Under the second alternative in \eqref{eq:either}, the reverse telescope \eqref{eq:reverse} then forces
 \begin{align*}
  \eta
- &\le \sum_h\sqrt{a_{k,h}d_{k,h}}\\
+ &\le \sum_h\sqrt{a_{k,h}\bar\ell_{k,h}}\\
  &\le\Big(\sum_h a_{k,h}\Big)^{1/2}
-      \Big(\sum_h d_{k,h}\Big)^{1/2}
- \le \tfrac{\eta}{8}\Big(\sum_h d_{k,h}\Big)^{1/2}.
+      \Big(\sum_h \bar\ell_{k,h}\Big)^{1/2}
+ \le \tfrac{\eta}{8}\Big(\sum_h \bar\ell_{k,h}\Big)^{1/2}.
 \end{align*}
-It follows that $\sum_h d_{k,h}\ge64$. The trace corresponding to this number is the sum of $\tr(\Xi_{k,h}^{-1}\E_{\st,\rho_k}[\chi_h\chi_h^\top])$. Adding the new population covariances gives log-determinant growth at least $\log(1+\sum_h d_{k,h})\ge\log 65$ by \eqref{eq:detgrowth}. The empirical matrix counts individual observed training prefixes. One update of $\Xi$ adds \emph{one expected outer product per stage} for the current diagnostic. The $n_N$ repetitions have already been used to shrink the error budget in \eqref{eq:nestedenergy}; multiplying this covariance update by $n_N$ would count their effect twice. Both matrices serve only in the analysis.
+Thus $\sum_h \bar\ell_{k,h}\ge64$. Since $\bar\ell_{k,h}=\tr(\Xi_{k,h}^{-1}\E_{\st,\rho_k}[\chi_h\chi_h^\top])$, adding the new population covariances increases the log determinant by at least $\log(1+\sum_h \bar\ell_{k,h})\ge\log 65$ via \eqref{eq:detgrowth}. The empirical matrix counts individual observed training prefixes. One update of $\Xi$ adds \emph{one expected outer product per stage} for the current diagnostic. The $n_N$ repetitions have already been used to shrink the error budget in \eqref{eq:nestedenergy}; multiplying this covariance update by $n_N$ would count their effect twice. Both matrices serve only in the analysis.
 
 \subsection{Batch budgets and the computable round limit}\label{sec:batchbudget}
 The training and diagnostic alternatives give increments of at least $\log 2$ and $\log 65$, respectively. Both potentials are nondecreasing over the $K$ completed nonstopping rounds. Since $\|\chi_h\|_2^2\le r$, their total increases from their initial ridges imply
@@ -158,20 +148,20 @@ Let $s\ge1$ be an integer. Define $K(s)$ as the first power of two $k=1,2,4,\ldo
 \]
 This is the strict reverse of \eqref{eq:cap} after substituting both ridge parameters with rank $s$. The batch sizes in \eqref{eq:batches} and the simulation and bonus thresholds are independent of $s$. For fixed $k$ the right side increases with $s$, so $K(r)\le K(D)$. Since $m_k$ grows logarithmically with $k$, the right side is at most $O(sL\log(C_s(k+1)^3))$ for $C_s$ polynomial in $s$ and the scalar parameter bounds and their reciprocals. Hence $K(s)=\softO(sL)$.
 
-The learner enforces $K(D)$, computed from the known core lists. On the joint calibration and concentration event, \eqref{eq:cap} holds for every completed sequence of nonstopping rounds with the true rank $r$. Completing $K(r)$ such rounds would contradict the defining strict inequality. The algorithm therefore succeeds by round $K(r)$, even when $K(r)=K(D)$. The extra plan for the specified reward costs one call. If a tighter certified rank upper bound $s\le D$ is available, enforcing $K(s)$ gives the corresponding deterministic limit by the same argument.
+The learner enforces the computable cap $K(D)$ from the known core lists. On the joint calibration and concentration event, \eqref{eq:cap} holds with the true rank $r$ for every completed sequence of continuing rounds, so completing $K(r)$ such rounds contradicts the strict inequality defining $K(r)$. Consequently, Algorithm~\ref{alg:algorithm} terminates by round $K(r)$ even when $r$ is unknown (Appendix~\ref{app:potentialcap}). If a tighter certified upper bound $s\le D$ is available, enforcing $K(s)$ yields the corresponding deterministic cap.
 
 \subsection{Episode cost and policy value}
-The batch cost can now be read off directly. To detect the second alternative we need resolution $\eta$ of order $\eps/(LW)$. Turning a squared-error allowance of order $\eta^2$ into the historical bound \eqref{eq:nestedenergy} requires
+The episode complexity follows directly from the batch budgets (Appendix~\ref{app:budget}). Detecting the second alternative requires resolution $\eta=\Theta(\eps/(LW))$, so achieving the historical squared-error bound \eqref{eq:nestedenergy} takes
 \[
- n_N=O(YL\beta/\eta^2)=O(YL^3W^2\beta/\eps^2).
+ n_N=O(YL\beta/\eta^2)=O(YL^3W^2\beta/\eps^2)
 \]
-Here $YL$ comes from summing the adjacent-cut local-error bounds and uniform mixing over the cut; $L^2W^2$ comes from the diagnostic transfer. The training batch uses $\softO((YL^2\beta+L^3W^2)/\eps^2)$ episodes per round. Multiplying the larger scale by $\softO(rL)$ rounds gives the episode count in Theorem~\ref{thm:main}. Expanding $YW^2=\Lambda_B^4 AU^2$ identifies where the stability and action-string factors enter. Increasing the precision of each frozen batch affects this episode count while leaving the growth per charged round at $\log 2$.
+episodes per round, where $YL$ comes from summing adjacent-cut bounds over a uniform cut and $L^2W^2$ comes from diagnostic transfer. The training batch requires $\softO((YL^2\beta+L^3W^2)/\eps^2)$ episodes per round. Multiplying the dominant per-round cost by $\softO(rL)$ rounds and expanding $YW^2=\Lambda_B^4 AU^2$ yields the episode bound in Theorem~\ref{thm:main}; tightening $\eps$ scales only the frozen batch sizes while keeping the potential gain per continuing round at least $\log 2$.
 
-At a stopping round, each stage's certified value is within $\zeta=\eps/(256L)$ of its exact support. With the planning and simulation tolerances of \sect{sec:algorithm}, we obtain
+At a stopping round, each stage's numerical bonus is within $\zeta=\eps/(256L)$ of its exact support, so the planning and simulation tolerances of \sect{sec:algorithm} imply
 \[
  \sup_\pi\E_{\wh\theta_k,\pi}b_k
  \le 3\eps/16+2\eps/128+L\zeta=53\eps/256<\eps/4.
 \]
-Proposition~\ref{prop:cert} gives uniform trajectory TV at most $\eps/4$. Transferring the value of a true optimal policy to the fitted model and transferring the output policy back costs at most twice this quantity. The final planning error is at most $\eps/2$. This proves the policy claim in Theorem~\ref{thm:main}. The same stopping event supports any subsequent choice of observable reward in $[0,1]$, with one planning call for that reward.
+Proposition~\ref{prop:cert} then gives uniform trajectory TV at most $\eps/4$, proving Theorem~\ref{thm:main}. For any subsequent observable reward $R\in[0,1]$, transferring an optimal policy's value into $\wh\theta_k$, planning to tolerance $\eps/2$, and transferring the returned policy's value back yields Corollary~\ref{cor:reward}. Extensions to infinite classes and an observable-state specialization appear in Appendices~\ref{app:F} and \ref{app:G}.
 
 \input{tradeoffs}

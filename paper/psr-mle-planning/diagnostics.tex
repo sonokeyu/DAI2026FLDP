@@ -1,27 +1,25 @@
 \subsection{From certificates to experiments}\label{sec:diagnostic}
-The scalar maximum in \eqref{eq:program} determines whether to continue. Its optimizer determines what to observe. We derive the sampling rule from the same variables that implement the dual norm in the cone program.
+While the optimal value of \eqref{eq:program} determines whether exploration continues, its maximizing dual coefficient specifies what to test next. We extract the sampling rule directly from the conic variables that represent the dual norm (complete derivations appear in Appendix~\ref{app:C}).
 
 \subsubsection{Implementing the maximizer}
-For a single core action string the observation outcomes are disjoint. A signed coefficient on those outcomes can therefore be measured simply by executing the string and reporting a lookup-table score. An adaptive continuation creates a second possibility. A policy can prescribe one string after one observation and a different string after another. To sample such a policy it suffices to know how much action probability reaches each node of its test tree. The key convex step is that a coefficient in the dual ball can be split between these two kinds of experiments.
+Because core tests sharing a single action string have disjoint observation outcomes, any signed coefficient on them can be estimated by executing that string and returning a lookup-table score. An adaptive continuation can instead branch on intermediate observations, which is parameterized by the action-realization probability reaching each node of the test prefix tree. The key convex step is that any coefficient in the dual ball decomposes into a mixture of these two experiment types.
 
 \begin{lemma}[A dual coefficient is an experiment]\label{lem:score}
-At any stage, $\dual c\le b$ has a polynomial-size conic representation. A feasible representation yields an executable controller $K_c$, a mass $M_c\le\sqrt{U_h}\,b$ and an observable score $|f_c|\le1$ such that, for every valid state $q$,
+At any stage, the constraint $\dual c\le \kappa$ admits a polynomial-size conic representation. Any feasible representation yields an executable controller $K_c$, a mass $M_c\le\sqrt{U_h}\,\kappa$, and an observable score $|f_c|\le1$ such that, for every valid state $q$,
 \begin{equation}
  c^\top q=M_c\,\E_q^{K_c}f_c .
  \label{eq:scored}
 \end{equation}
 \end{lemma}
 \begin{proof}
-Suppress the stage index. Split $c=s+t$ with cost $b_1+b_2\le b$. For the group part impose $|s_j|\le d_{\alpha(j)}$, $d\ge0$, $\|d\|_2\le b_1$. For the second part place a nonnegative realization weight $p$ on the test-prefix tree, with root mass $b_2$. At an observation branch copy the incoming weight to each possible observation. At an action decision split it over actions:
+Suppress the stage index and split $c=s+t$ with budget $\kappa_1+\kappa_2\le \kappa$. For the group part, impose $|s_j|\le d_{\alpha(j)}$, $d\ge0$, and $\|d\|_2\le \kappa_1$. For the adaptive part, place a nonnegative realization flow $p$ on the test-prefix tree with root mass $\kappa_2$, copying weight across observation branches and splitting it over actions:
 \[
  p(\ell o)=p(\ell),\qquad
- \textstyle\sum_a p(\ell oa)=p(\ell o).
+ \textstyle\sum_a p(\ell oa)=p(\ell o),
 \]
-Include each action at a decision node, allowing exits from the tree. Require $|t_j|\le p(j)$ on maximal leaves, and $t_j=0$ elsewhere. At a positive-mass decision the ratio $p(\ell oa)/p(\ell o)$ implements its policy, so $p(j)=b_2\pi(j)$.
+including exits for actions outside the tree, with $|t_j|\le p(j)$ on maximal leaves and $t_j=0$ elsewhere. At positive-mass nodes the ratio $p(\ell oa)/p(\ell o)$ defines a valid policy with $p(j)=\kappa_2\pi(j)$.
 
-To see exactness, the group body's support, for unit cost, is $N_{12}$ by groupwise maximization and Cauchy--Schwarz. The signed flow body's support is $N_\Pi$: choose a maximizing policy and leaf signs. Splitting a unit cost between the two bodies forms their convex hull, whose support is the maximum of the two support functions. By \eqref{eq:fused} this is precisely the fused-dual unit ball. There are $O(AHD)$ flow variables per coefficient block. The remaining history constraint in \eqref{eq:program} is one Euclidean norm bound on a vector of linear evaluations.
-
-For the group experiment take $M_s=\sum_\alpha d_\alpha$. Draw string $\alpha$ with probability $d_\alpha/M_s$, apply it and return $s_j/d_\alpha$ on listed outcome $j$, or zero on an unlisted outcome. Its expected score times $M_s$ is $s^\top q$. For the flow experiment run the realization policy. On reaching a maximal leaf $j$, return $t_j/p(j)$, and return zero on exit. The probability of leaf $j$ is $\pi(j)q_j$, so this experiment has mean $t^\top q/b_2$. Mix the experiments in proportions $M_s:b_2$. Their total mass satisfies $M_s+b_2\le\sqrt{U_h}\,b_1+b_2$. Omit zero-weight branches and use the constant zero score when the total mass vanishes.
+At unit budget, the support of the group body is $N_{12}$ by Cauchy--Schwarz and the support of the flow body is $N_\Pi$; taking their convex hull via $\kappa_1+\kappa_2\le 1$ therefore yields the fused-dual unit ball of \eqref{eq:fused} with $O(AHD)$ flow variables per block (Appendix~\ref{app:conic}). For the group experiment, set $M_s=\sum_\alpha d_\alpha$, draw string $\alpha$ with probability $d_\alpha/M_s$, and return $s_j/d_\alpha$ on listed outcome $j$ (zero otherwise), giving mean $s^\top q / M_s$. For the flow experiment, run the realization policy and return $t_j/p(j)$ at maximal leaf $j$ (zero on exit), giving mean $t^\top q / \kappa_2$. Mixing the two in proportions $M_s:\kappa_2$ (omitting zero-weight branches) gives total mass $M_s+\kappa_2\le\sqrt{U_h}\,\kappa_1+\kappa_2\le\sqrt{U_h}\,\kappa$ and satisfies \eqref{eq:scored} (Appendix~\ref{app:score}).
 \end{proof}
 
 \paragraph{Two diagnostic continuations.}
@@ -42,7 +40,7 @@ Write $D_h^u,D_h^w$ for following $\pi$ up to stage $h$ and then using the indic
 Each diagnostic follows $\pi$ to its selected stage, so its complete log records both the history reached and the outcome of the selected test. The full-policy component also records the unmodified trajectory.
 
 \subsubsection{Transferring the fitted bonus to the real system}
-Fix the data and a policy $\pi$. Even with identical physical core coordinates, replacing the fit by the truth changes two mathematical objects. The sampling measure on prefixes changes. At any prefix reached by both models, the values of the lifted coordinates can also change. There is a third issue specific to a data-dependent support: its historical constraint was imposed with fitted feature rows. We first transport that constraint on the stored prefixes. Then we bound the discrepancy of the selected scores on the current policy's prefixes.
+Replacing the fitted model by the true system alters both the prefix distribution and the lifted feature values at every history, while also shifting the historical constraint of \eqref{eq:program} from fitted rows to true rows. We first transport the historical constraint into true coordinates (Appendix~\ref{app:transport}) and then bound the score discrepancy via the diagnostic mixture $\rho$ (Appendix~\ref{app:transferproof}).
 
 \paragraph{Historical feasibility in true coordinates.}
 To compare support functions, use the same stored prefixes in the true representation. Let $\cE=2LS+16Y\beta$. Define $\mathcal V_{\st,k}$ by $|v_0|\le W$, $v_h\in\K_h$, and the single constraint

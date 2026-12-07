@@ -98,9 +98,9 @@ For \(h<H\), use cut \(h\). Project the log onto the physical prefix, the labels
 \]
 
 \paragraph{Step 2. Recover the current-core loss by cutting one stage earlier.}
-For \(h\ge2\), write \(x=yoa\) with \(y=\tau_{h-2}\). Under \(\nu\), its stage-\(h\) prefix mass is \(d_\nu(y)P_\star(o\mid y)\bar\nu(a\mid y,o)\), with the common marginal action kernel from Appendix~\ref{app:logged}. Under \(E_{h-1}(\nu)\), the mass is \(d_\nu(y)P_\star(o\mid y)/A\). Consequently
+For \(h\ge2\), write \(x=yoa\) with \(y=\tau_{h-2}\). Under \(\nu\), its stage-\(h\) prefix mass is \(\mu_\nu(y)P_\star(o\mid y)\bar\nu(a\mid y,o)\), with the common marginal action kernel from Appendix~\ref{app:logged}. Under \(E_{h-1}(\nu)\), the mass is \(\mu_\nu(y)P_\star(o\mid y)/A\). Consequently
 \begin{equation}
- d_\nu(x)\le A\, d_{E_{h-1}(\nu)}(x).
+ \mu_\nu(x)\le A\, \mu_{E_{h-1}(\nu)}(x).
  \label{eq:appcutcover}
 \end{equation}
 After this uniform action, the new test string is precisely a stage-\(h\) string. Project the record to \((x,\alpha,\text{test observations})\). Its conditional law at \(x\) defines \(c_h(x)\) in each model. Apply \eqref{eq:appconditional} under the cut prefix law, then multiply by the density-ratio bound \eqref{eq:appcutcover} for the nonnegative loss. This gives
@@ -203,18 +203,18 @@ Apply matrix Cauchy--Schwarz to \(w^\top z\), obtaining
 \[
  G_{k,h}(z)\le\sqrt{a_{k,h}}\sqrt{z^\top\Xi_{k,h}^{-1}z}.
 \]
-Under the current design \(\rho_k\), define \(d_{k,h}=\mathbb E_{\star,\rho_k}[\chi_h^\top\Xi_{k,h}^{-1}\chi_h]\). Taking expectations, followed by Jensen for the square root, gives \(\mathbb E_{\star,\rho_k}G_{k,h}(\chi_h)\le\sqrt{a_{k,h}d_{k,h}}\). If the second alternative in \eqref{eq:either} holds, its lower bound \(\eta\) on the logged diagnostic TV and the reverse expansion give
+Under the current design \(\rho_k\), define \(\bar\ell_{k,h}=\mathbb E_{\star,\rho_k}[\chi_h^\top\Xi_{k,h}^{-1}\chi_h]\). Taking expectations, followed by Jensen for the square root, gives \(\mathbb E_{\star,\rho_k}G_{k,h}(\chi_h)\le\sqrt{a_{k,h}\bar\ell_{k,h}}\). If the second alternative in \eqref{eq:either} holds, its lower bound \(\eta\) on the logged diagnostic TV and the reverse expansion give
 \begin{align*}
  \eta
  &\le G_{k,0}+\sum_{h=1}^H\mathbb E_{\star,\rho_k}G_{k,h}(\chi_h)\\
- &\le \sum_{h=0}^H\sqrt{a_{k,h}d_{k,h}}
- \le \sqrt{\sum_h a_{k,h}}\sqrt{\sum_h d_{k,h}}
- \le \frac{\eta}{8}\sqrt{\sum_h d_{k,h}}.
+ &\le \sum_{h=0}^H\sqrt{a_{k,h}\bar\ell_{k,h}}
+ \le \sqrt{\sum_h a_{k,h}}\sqrt{\sum_h \bar\ell_{k,h}}
+ \le \frac{\eta}{8}\sqrt{\sum_h \bar\ell_{k,h}}.
 \end{align*}
-The scalar root here has \(d_{k,0}=\Xi_{k,0}^{-1}\). Hence the sum of the expected leverages is at least \(64\).
+The scalar root here has \(\bar\ell_{k,0}=\Xi_{k,0}^{-1}\). Hence the sum of the expected leverages is at least \(64\).
 
 \paragraph{Step 3. Add one expected outer product per stage.}
-The update from \(\Xi_{k,h}\) to \(\Xi_{k+1,h}\) adds \(C_h=\mathbb E_{\star,\rho_k}[\chi_h\chi_h^\top]\) once. Its trace against the inverse of \(\Xi_{k,h}\) is \(d_{k,h}\). Applying \eqref{eq:appdet} gives summed growth at least \(\log(1+64)=\log65\). The \(n_N\) actual diagnostic episodes have already reduced the allowable historical loss in Appendix~\ref{app:oldcuts}. The potential sums expected outer products of the designs, each with unit weight, including designs from rounds charged to training. Its definition does not add a separate population covariance per repetition or depend on which case is charged.
+The update from \(\Xi_{k,h}\) to \(\Xi_{k+1,h}\) adds \(C_h=\mathbb E_{\star,\rho_k}[\chi_h\chi_h^\top]\) once. Its trace against the inverse of \(\Xi_{k,h}\) is \(\bar\ell_{k,h}\). Applying \eqref{eq:appdet} gives summed growth at least \(\log(1+64)=\log65\). The \(n_N\) actual diagnostic episodes have already reduced the allowable historical loss in Appendix~\ref{app:oldcuts}. The potential sums expected outer products of the designs, each with unit weight, including designs from rounds charged to training. Its definition does not add a separate population covariance per repetition or depend on which case is charged.
 
 \subsection{Combined potential and rank-adaptive termination}\label{app:potentialcap}
 Let \(K\) be the number of consecutively completed continuing rounds at any point. On the simultaneous event, each such round satisfies the alternative in \eqref{eq:either}. Both matrices are updated because the algorithm runs both batches. The first alternative gives a gain \(\log 2\) in the empirical potential, and the second gives a gain \(\log65\) in the population potential. If both hold, both gains can be present, but for a lower bound one suffices. Nondecrease of each potential and telescoping the determinant ratios give total gain at least \(K\log2\).

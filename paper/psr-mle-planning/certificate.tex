@@ -1,5 +1,5 @@
 \subsection{Constructing the stopping certificate}\label{sec:certificate}
-The planner needs a reward that can be evaluated in the current fit and whose expectation dominates trajectory error. We construct it by representing each local model error as a linear functional of predictions available in that fit. An error direction at a new history is feasible whenever it has sufficiently small squared evaluations on the old histories. The likelihood inequality supplies that historical budget.
+To certify accuracy without searching over model pairs, the planner needs an evaluable reward in the current fit whose expectation dominates trajectory error. We obtain it by representing each local model error as a linear functional of lifted predictions in the current fit, constrained by a historical squared-error budget supplied by ordinary MLE (full derivations appear in Appendix~\ref{app:B}).
 Fix a round and abbreviate $\wh\theta_k$ by a hat. We first identify a local error whose expectation is taken under the fitted model. The direction of this expansion determines which features the planner needs. For a continuation operator at $H+1$, use the identity. Define
 \begin{align}
  F_0 &= \tfrac12\pn{\B^\st_{H:1}(q_1^\st-\wh q_1)},\nonumber\\
@@ -10,13 +10,13 @@ Fix a round and abbreviate $\wh\theta_k$ by a hat. We first identify a local err
 Here $\alpha$ is an action rule following the current observation. Each suffix norm can choose its own continuation, as a history policy can branch after $(o,a)$.
 
 \paragraph{The direction of expansion.}
-Subtract the two products for a trajectory by replacing one factor at a time. The summand for stage $h$ has true operators to its left (the future), the difference $B_h^\st-\wh B_h$ in the middle, and fitted operators to its right (the prefix). Acting on the fitted initial vector, the prefix product gives its fitted observation probability times $\wh q_h(x)$. Multiply by the policy's action probabilities and sum absolute errors over trajectories. Summation over the prefix now gives the fitted expectation. Thus
+Subtracting the two operator products along a trajectory one factor at a time yields, at stage $h$, true future operators on the left, $B_h^\st-\wh B_h$ in the middle, and fitted prefix operators on the right. Applying the prefix product to $\wh q_1$ produces the fitted observation probability times $\wh q_h(x)$; weighting by the policy's action probabilities and summing absolute errors over trajectories turns the prefix sum into a fitted expectation (Appendix~\ref{app:product}):
 \begin{equation}
  \TV(P_\st^\pi,P_{\wh\theta}^\pi)
  \le F_0+\sum_{h=1}^H\E_{\wh\theta,\pi} F_h(\wh q_h(x)).
  \label{eq:telescope}
 \end{equation}
-The term $F_0$ accounts for replacing the fitted initial vector by the true one. The future operators in $F_h$ are unknown. We next construct an observable upper bound on this seminorm.
+Here $F_0$ accounts for replacing the fitted initial vector by the true one. Because the future operators in $F_h$ are unknown, we next construct an observable upper bound on this seminorm.
 
 \paragraph{The features seen by an error direction.}
 For either model define
@@ -43,12 +43,12 @@ Fix the query and a maximizing action rule in \eqref{eq:F}. For each $(o,a)$ cho
 \end{align*}
 The first row is a single signed full continuation: at observation $o$ pick $a$ with probability $\alpha(a\mid o)$, and continue with the policy already chosen for that branch. Even though the number of observations can be large, it follows that $|u^\top y|\le\pn{\B^\st_{H:h}y}/2$. The second row has dual norm at most $\alpha(a\mid o)\Lambda_B/2$. Summing over actions at fixed $o$ proves both constraints in \eqref{eq:geometry}.
 
-At the query this choice gives $g_v(\wh\phi_h(x))=F_h(\wh q_h(x))$. At another input the chosen policy and signs are still available to the maximization defining $F_h$. Reversing all signs also remains feasible. Hence
+At the query $x$, this choice achieves $g_v(\wh\phi_h(x))=F_h(\wh q_h(x))$, while at any other prefix $x'$ the same policy and signs (or their negations) remain admissible in the maximization defining $F_h$. Hence
 \begin{equation}
  |g_v(\wh\phi_h(x'))|\le F_h(\wh q_h(x'))\quad\text{for every }x'.
  \label{eq:global}
 \end{equation}
-Equality at the query and domination on the training set do different work. Equality makes the objective large enough to certify the error of interest. Domination implies that the same witness passes a constraint on its accumulated historical energy. The unknown continuation coefficients can now be replaced by the whole structured ball, provided we can estimate how large that energy may be.
+Equality at the query ensures the optimization objective is large enough to certify $F_h(\wh q_h(x))$, while global domination guarantees that this witness satisfies any historical energy constraint obeyed by $F_h$. Consequently, the unknown true witness can be replaced by maximizing over the entire known set $\K_h$ once we bound that historical energy.
 
 \subsubsection{What the likelihood of a complete episode controls}
 A training episode reaches a random prefix and only then chooses the experiment that produces its remaining data. At its observed prefix $X$ the desired error is a discrepancy between suffix laws. The oracle, however, maximizes the joint log likelihood of $(X,Z)$. An observed suffix may favor a candidate that assigned little probability to its prefix, or conversely. The following inequality accounts for both factors in the same likelihood ratio.
@@ -59,7 +59,7 @@ In each episode select a predictable rule for splitting its recorded data into a
  \sum_{i\le n} a_{\wh\theta,i}(X_i)\le\beta .
 \]
 \end{lemma}
-For comparison, the prefix-constrained estimator of \citet[Appendix~C.1, Lemma~1]{psrucb} controls the sum of squared conditional TV errors on empirical histories. Here the ordinary joint likelihood bounds the sum of squared conditional Hellinger errors at the realized prefixes, simultaneously over refitting times. A prefix visited repeatedly contributes on every visit.
+For comparison, the prefix-constrained estimator of \citet[Appendix~C.1, Lemma~1]{psrucb} controls the sum of squared conditional TV errors on empirical histories, whereas Lemma~\ref{lem:mle} (proved in full in Appendix~\ref{app:likelihood}) shows that ordinary joint MLE directly bounds the sum of squared conditional Hellinger errors at the realized prefixes simultaneously over all refitting times, with repeated visits counted on every occurrence.
 
 Training episodes split immediately before the test coin, so their conditional risk is evaluated at the observed history. Initial-core and nested episodes split at the empty prefix, giving a population risk for the whole experiment.
 
@@ -71,7 +71,7 @@ For a fixed candidate write $p,q$ for the true and candidate joint laws and $a(x
 Multiply by $e^{a(x)}$. Since $e^t(1-t)\le1$ on $[0,1]$, summing over $x$ gives at most one, even as the experiment changes with past data. The product of these factors over episodes is a nonnegative supermartingale for each candidate. Ville's inequality and a union bound over $\Theta$ keep its log below $\log(3|\Theta|/\delta)$ simultaneously over candidates and sample sizes. For the selected fit, the cumulative log likelihood ratio against the true model is at least $-\xi$. Its half-log contribution therefore leaves at most $\log(3|\Theta|/\delta)+\xi/2$ for the sum of conditional errors. Uniformity over candidates permits evaluating today's fit on every earlier experimental design.
 
 \paragraph{Local calibration.}
-At a training prefix let $c_h(x)$ and $d_h(x)$ be the squared Hellinger distances between the two models for the following two test records. The current-core record contains the fresh uniform string and its observations. The one-step-plus-core record additionally includes the current observation and uniform action preceding the string. Each record is a projection of the complete logged suffix. Marginalization and the logged fair coin give $c_h+d_h\le2a_{\wh\theta,i}(x)$. With $\Delta q=\wh q-q^\st$ and $\Delta z=\wh z-z^\st$, the bounds obtained by factoring each mass difference into a product of a square-root difference and a square-root sum give
+At a training prefix $x$, let $c_h(x)$ and $d_h(x)$ be the conditional squared Hellinger distances between the two models for the current-core record (the uniform stage-$h$ string and its observations) and the one-step-plus-core record (also including $o_h$ and the uniform action $a_h$). Because each record is a projection of the logged suffix selected by the fair coin, marginalization gives $c_h+d_h\le2a_{\wh\theta,i}(x)$. Writing $\Delta q=\wh q-q^\st$ and $\Delta z=\wh z-z^\st$, factoring each probability difference into a square-root difference and sum yields (Appendix~\ref{app:mass})
 \begin{align}
  \fused{\Delta q}^2&\le 8U c_h,\nonumber\\[-1pt]
  \Big(\sum_o\max_a\fused{\Delta z_{oa}}\Big)^2&\le 8AU d_h.
@@ -88,15 +88,14 @@ To apply these bounds, insert $B_h^\st q_h^\st$ between $B_h^\st\wh q_h$ and $\w
 The same right-hand side bounds $|g_v(\wh\phi_h-\phi_h^\st)|$ for every $v\in\K_h$. Consequently each squared quantity is at most $8Y a_{\wh\theta,i}(x)$. The initial-core experiment similarly gives $F_0^2\le2Y a_{\wh\theta,i}(\varnothing)$ and $F_0\le W$.
 
 \subsubsection{The program given to the planner}
-There are now three quantities at a prefix. The local operator error $F_h$ is defined using the truth. Its upper bound in terms of test-law discrepancies is also unknown, but Lemma~\ref{lem:mle} bounds the \emph{sum} of those discrepancies on past training data. The lifted rows and the set $\K_h$ are evaluable in the fit. The algorithm uses the known budget on the former quantities to constrain only the latter ones.
-Set $S=8Y\beta$. At each refit, evaluate the histories in $\I_h$ using the current $\wh\theta$ and solve
+Although the local operator error $F_h$ and its test-law upper bound are unknown, Lemma~\ref{lem:mle} bounds their \emph{sum} over past training prefixes by $S=8Y\beta$, while the lifted features $\wh\phi_h$ and coefficient set $\K_h$ are fully known in the current fit. At each refit, the learner reevaluates all histories in the multiset $\I_h$ under $\wh\theta$ and defines the stage bonus
 \begin{align}
  b_h(x)&=\max_{v\in\K_h}g_v(\wh\phi_h(x)) \nonumber\\[-2pt]
  &\quad\text{subject to }\
  \sum_{x_i\in\I_h}g_v(\wh\phi_h(x_i))^2\le S .
  \label{eq:program}
 \end{align}
-Within a round only the objective changes with the query. The historical rows form one matrix whose thin QR factor can be reused for every query at that stage. Refitting reencodes the histories and rebuilds this factor. The numerical program returns a feasible coefficient and a lower value within $\zeta=\eps/(256L)$ of the exact support. Summing over stages and the root gives $0\le\widetilde b_k\le b_k\le\widetilde b_k+L\zeta$. The buffers are multisets. The initial scalar support is $b_0=\max\{s:|s|\le W,\ N_0s^2\le S\}$. Define the exact reward $b=b_0+\sum_{h=1}^H b_h(\tau_{h-1})$. Each stage selects its coefficient with only the prefix available at that stage.
+Within a round only the query objective changes, so a single thin QR factorization of the historical feature matrix can be reused across all queries at stage $h$ (explicit SOCP sizes, QR cost, and finite-precision tolerances are analyzed in Appendix~\ref{app:numeric}). The numerical solver returns a feasible coefficient and a lower bound within $\zeta=\eps/(256L)$ of the exact support, giving $0\le\widetilde b_k\le b_k\le\widetilde b_k+L\zeta$ after summing over all stages and the root scalar support $b_0=\max\{s:|s|\le W,\ N_0s^2\le S\}$, where $b=b_0+\sum_{h=1}^H b_h(\tau_{h-1})$.
 
 \begin{proposition}[Stopping certificate]\label{prop:cert}
 The reward satisfies $0\le b\le LW$. On the event of Lemma~\ref{lem:mle}, every policy satisfies

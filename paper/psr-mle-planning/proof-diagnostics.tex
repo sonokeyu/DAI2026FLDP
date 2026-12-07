@@ -14,37 +14,37 @@ Let \(C_{12}\) consist of signed vectors \(s\) for which there are \(d_\alpha\ge
    =\Big(\sum_\alpha\big(\sum_{j\in I_\alpha}|v_j|\big)^2\Big)^{1/2}
    =N_{12}(v).
 \]
-Cauchy--Schwarz gives the upper bound, and \(d\) proportional to the nonnegative vector of within-group absolute sums attains it. When all group sums vanish, any feasible \(d\) attains zero. A budget \(b_1\ge0\) scales this body by \(b_1\), including the zero body when \(b_1=0\).
+Cauchy--Schwarz gives the upper bound, and \(d\) proportional to the nonnegative vector of within-group absolute sums attains it. When all group sums vanish, any feasible \(d\) attains zero. A budget \(\kappa_1\ge0\) scales this body by \(\kappa_1\), including the zero body when \(\kappa_1=0\).
 
 \paragraph{Step 2. Tree realization weights.}
-At the root put unit weight. At each represented observation node copy the weight at the parent to each child observation, since the environment samples the observation. At each action node split the weight among all action children, since the controller chooses their probabilities. For a flow \(p\) with root weight \(b_2\), the constraints are
+At the root put unit weight. At each represented observation node copy the weight at the parent to each child observation, since the environment samples the observation. At each action node split the weight among all action children, since the controller chooses their probabilities. For a flow \(p\) with root weight \(\kappa_2\), the constraints are
 \[
- p(\varnothing)=b_2,\qquad
+ p(\varnothing)=\kappa_2,\qquad
  p(\ell o)=p(\ell),\qquad
  \sum_a p(\ell oa)=p(\ell o),\qquad p\ge0.
 \]
-In the sum include exits for unavailable test extensions. The flow has no chance factors for observations. Multiplying their environment likelihood separately is what turns a leaf's realization weight into an actual sampling probability. Where \(p(\ell o)>0\), define the action probability to be \(p(\ell oa)/p(\ell o)\). The nonnegativity and the splitting equality make this a distribution. If the parent weight is zero, all child action weights are zero and the action can be fixed arbitrarily. Induction along a path proves that \(p(j)/b_2\) for \(b_2>0\) equals the action weight \(\pi(j)\) on every maximal test. Conversely any policy gives these flows by multiplying its action weights along the prefixes. Thus the flow set represents exactly the action weights used in \(N_\Pi\).
+In the sum include exits for unavailable test extensions. The flow has no chance factors for observations. Multiplying their environment likelihood separately is what turns a leaf's realization weight into an actual sampling probability. Where \(p(\ell o)>0\), define the action probability to be \(p(\ell oa)/p(\ell o)\). The nonnegativity and the splitting equality make this a distribution. If the parent weight is zero, all child action weights are zero and the action can be fixed arbitrarily. Induction along a path proves that \(p(j)/\kappa_2\) for \(\kappa_2>0\) equals the action weight \(\pi(j)\) on every maximal test. Conversely any policy gives these flows by multiplying its action weights along the prefixes. Thus the flow set represents exactly the action weights used in \(N_\Pi\).
 
-With \(b_2=1\) let \(C_\Pi\) be the set of signed vectors \(t\) satisfying \(|t_j|\le p(j)\) at maximal tests and \(t_j=0\) at other coordinates for some such flow. Maximization over \(t\) at fixed \(p\) chooses \(t_j=p(j)\operatorname{sgn}(v_j)\). Maximizing over \(p\) then gives \(h_{C_\Pi}(v)=N_\Pi(v)\) by the two directions just proved. \(C_\Pi\) is compact and convex, and a budget \(b_2\) scales the set by \(b_2\). All weights in a flow of root budget \(b_2\) are bounded by \(b_2\), because observation edges copy and action edges split a nonnegative weight.
+With \(\kappa_2=1\) let \(C_\Pi\) be the set of signed vectors \(t\) satisfying \(|t_j|\le p(j)\) at maximal tests and \(t_j=0\) at other coordinates for some such flow. Maximization over \(t\) at fixed \(p\) chooses \(t_j=p(j)\operatorname{sgn}(v_j)\). Maximizing over \(p\) then gives \(h_{C_\Pi}(v)=N_\Pi(v)\) by the two directions just proved. \(C_\Pi\) is compact and convex, and a budget \(\kappa_2\) scales the set by \(\kappa_2\). All weights in a flow of root budget \(\kappa_2\) are bounded by \(\kappa_2\), because observation edges copy and action edges split a nonnegative weight.
 
 \paragraph{Step 3. Combine the two balls.}
-The set of vectors \(c=s+t\) with \(s\in b_1C_{12}\), \(t\in b_2C_\Pi\) and \(b_1,b_2\ge0\), \(b_1+b_2\le1\), is the convex hull of \(C_{12}\cup C_\Pi\). Indeed any such decomposition is a convex combination of one point in each body and zero. Conversely an arbitrary convex combination groups its weights from each body and averages points within that body. This yields one point in each body, including the zero-weight case. Its support is consequently \(\max\{N_{12}(v),N_\Pi(v)\}=\fused v\). The unit ball of the dual norm also has support \(\fused v\), by the finite-dimensional bidual identity. Two compact convex sets with the same support coincide by separation. Scaling by \(b\) gives the following equivalence:
+The set of vectors \(c=s+t\) with \(s\in \kappa_1C_{12}\), \(t\in \kappa_2C_\Pi\) and \(\kappa_1,\kappa_2\ge0\), \(\kappa_1+\kappa_2\le1\), is the convex hull of \(C_{12}\cup C_\Pi\). Indeed any such decomposition is a convex combination of one point in each body and zero. Conversely an arbitrary convex combination groups its weights from each body and averages points within that body. This yields one point in each body, including the zero-weight case. Its support is consequently \(\max\{N_{12}(v),N_\Pi(v)\}=\fused v\). The unit ball of the dual norm also has support \(\fused v\), by the finite-dimensional bidual identity. Two compact convex sets with the same support coincide by separation. Scaling by \(\kappa\) gives the following equivalence:
 \begin{equation}
- \dual c\le b
+ \dual c\le \kappa
  \quad\Longleftrightarrow\quad
  \begin{gathered}
-  \exists\,s,t,b_1,b_2,d,p:\quad c=s+t,\quad b_1+b_2\le b,\\
+  \exists\,s,t,\kappa_1,\kappa_2,d,p:\quad c=s+t,\quad \kappa_1+\kappa_2\le \kappa,\\
   \text{with the group and flow constraints above.}
  \end{gathered}
  \label{eq:appconicdual}
 \end{equation}
-When \(b=0\), nonnegativity forces all variables to zero. This case uses the same constraints.
+When \(\kappa=0\), nonnegativity forces all variables to zero. This case uses the same constraints.
 
 \paragraph{Step 4. Assemble one stage program.}
 Introduce one such block for \(u\) and one for each \(w_{oa}\). Bound the total budget of the \(u\) block by \(\Lambda_B/2\); for each \(o\), constrain the sum of the budgets of the \(w_{oa}\) blocks to be at most \(\Lambda_B/2\). By \eqref{eq:appconicdual}, every extended feasible point projects into \(\mathcal K_h\), and every \(v\in\mathcal K_h\) has an extended representation using the corresponding block norms as budgets. With fitted historical matrix \(F\), the squared energy constraint is equivalent to \(\|Fv\|_2\le\sqrt S\). We optimize the same linear fitted query evaluation in this extended set. The only nonlinear constraints are Euclidean norm upper bounds. The test tree has at most order \(HD\) represented nodes and order \(AHD\) edges after exits are included. Hence the representation has polynomial size, including when a packed stage program has many observation--action blocks. Appendix~\ref{app:numeric} analyzes approximate data and solver output.
 
 \subsection{From the extended variables to a bounded score}\label{app:score}
-We now prove the experiment claim of Lemma~\ref{lem:score} for any feasible certificate of \(\dual c\le b\). The calculations use a valid prediction \(q\) at the point the experiment starts. Neither the randomization nor the score is computed from the unknown value of \(q\).
+We now prove the experiment claim of Lemma~\ref{lem:score} for any feasible certificate of \(\dual c\le \kappa\). The calculations use a valid prediction \(q\) at the point the experiment starts. Neither the randomization nor the score is computed from the unknown value of \(q\).
 
 \paragraph{Group part.}
 Let \(m_s=\sum_\alpha d_\alpha\). If it is positive, choose \(\alpha\) with probability \(d_\alpha/m_s\) and execute the action string. For a listed outcome \(j\) in that group give score \(s_j/d_\alpha\), otherwise give zero. A group with \(d_\alpha=0\) is never drawn and has all its entries of \(s\) equal to zero. The listed outcomes within one group are disjoint. The sum of the score means, multiplied by \(m_s\), is
@@ -53,16 +53,16 @@ Let \(m_s=\sum_\alpha d_\alpha\). If it is positive, choose \(\alpha\) with prob
        \sum_{j\in I_\alpha}q_j\,\frac{s_j}{d_\alpha}
   =\sum_j s_jq_j .
 \]
-Each score has absolute value at most one. If \(m_s=0\), the contribution and the mixing weight are zero. By Cauchy--Schwarz \(m_s\le\sqrt{U_h}\,\|d\|_2\le\sqrt{U_h}\,b_1\).
+Each score has absolute value at most one. If \(m_s=0\), the contribution and the mixing weight are zero. By Cauchy--Schwarz \(m_s\le\sqrt{U_h}\,\|d\|_2\le\sqrt{U_h}\,\kappa_1\).
 
 \paragraph{Flow part.}
-If \(b_2>0\), run the policy given by its flow. At a maximal leaf \(j\) with positive weight, return \(t_j/p(j)\). At an exit or a zero-weight leaf return zero. Its score magnitude is at most one. The probability of reaching a scoring leaf is \(p(j)q_j/b_2\): the observation probability is exactly the test prediction under its imposed actions, and the action product is \(p(j)/b_2\). Therefore the mean multiplied by \(b_2\) is \(t^\top q\). Zero-weight leaves have \(t_j=0\) and make no contribution. When \(b_2=0\), the whole flow and signed contribution are zero.
+If \(\kappa_2>0\), run the policy given by its flow. At a maximal leaf \(j\) with positive weight, return \(t_j/p(j)\). At an exit or a zero-weight leaf return zero. Its score magnitude is at most one. The probability of reaching a scoring leaf is \(p(j)q_j/\kappa_2\): the observation probability is exactly the test prediction under its imposed actions, and the action product is \(p(j)/\kappa_2\). Therefore the mean multiplied by \(\kappa_2\) is \(t^\top q\). Zero-weight leaves have \(t_j=0\) and make no contribution. When \(\kappa_2=0\), the whole flow and signed contribution are zero.
 
 \paragraph{Combined block.}
-If \(M_c=m_s+b_2>0\), choose between the two experiments with probabilities \(m_s/M_c\) and \(b_2/M_c\), omitting zero terms. Let \(f_c\) be the score of the selected experiment. Its mean and magnitude obey
+If \(M_c=m_s+\kappa_2>0\), choose between the two experiments with probabilities \(m_s/M_c\) and \(\kappa_2/M_c\), omitting zero terms. Let \(f_c\) be the score of the selected experiment. Its mean and magnitude obey
 \[
  M_c\,\mathbb E_q^{K_c}f_c=c^\top q,\qquad |f_c|\le1,\qquad
- M_c\le\sqrt{U_h}\,b_1+b_2\le\sqrt{U_h}\,b .
+ M_c\le\sqrt{U_h}\,\kappa_1+\kappa_2\le\sqrt{U_h}\,\kappa .
 \]
 If \(M_c=0\), use score zero and any fixed completion, for the same identity. A query's random and terminal choices can be logged, and the generated score is a measurable function of that complete log. The same controller may be used for every model sharing its test list. The identity holds also with a valid predictive version at a zero-probability history; it is integrated only over histories reached by the particular model when forming a full experiment.
 
@@ -78,7 +78,7 @@ Run \(K_u\) immediately after reaching \(x\) and return \(Z_h^u=M_u f_u\). By th
 \paragraph{Transition branch.}
 Observe \(o\), and put \(m_{oa}=M_{w_{oa}}\). For every \(o\), the block budget gives
 \[
- \sum_a m_{oa}\le\sqrt U\sum_a (b_{1,oa}+b_{2,oa})\le W/2.
+ \sum_a m_{oa}\le\sqrt U\sum_a (\kappa_{1,oa}+\kappa_{2,oa})\le W/2.
 \]
 This bound uses the budgets of the actual returned representation. Choose
 \(\alpha(a\mid o,x)\ge m_{oa}/(W/2)\) by putting the spare mass on a fixed action. Execute \(K_{w_{oa}}\) after sampling \(a\), and report
