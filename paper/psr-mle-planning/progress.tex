@@ -51,25 +51,8 @@ Write $J_j(\nu)=\Hell^2(P_\st^{E_j(\nu)},P_{\wh\theta_k}^{E_j(\nu)})$. Condition
 \begin{lemma}[Which cut measures a test]\label{lem:cutprojection}
 Let $c_h(x),d_h(x)$ be the current-core and one-step-plus-core conditional squared distances from \sect{sec:certificate}, and $e_H(x)$ the conditional squared Hellinger distance for the final observation. Expectations below use physical histories under the true system and $\nu$. For $h<H$, $\E d_h\le2J_h$. At the root $c_1\le J_0$. For $2\le h\le H$, $\E c_h\le2A J_{h-1}$. The same last bound holds for $\E e_H$ at $h=H\ge2$, and $e_1\le J_0$ when $H=1$.
 \end{lemma}
-\begin{proof}
-For joint laws $P,Q$ of $(X,Z)$ put $a(x)=\Hell^2(P_{Z\mid x},Q_{Z\mid x})$. Cauchy--Schwarz gives
-\[
- \big(1-\Hell^2(P,Q)\big)^2
- \le \E_{P_X}(1-a(X))^2 \le 1-\E_{P_X}a(X).
-\]
-Thus $\E_{P_X}a(X)\le2\Hell^2(P,Q)$, including for any proper conditional version on a $Q_X$-null prefix. Project the log of $E_h$ to the physical prefix $x$, the current observation, uniform action, fresh next-core string and its observed outcomes. Under each model the conditional law of this suffix is precisely the experiment defining $d_h$. The true prefix law is the roll-in law of $\nu$. Hellinger distance decreases under projection, proving the first claim.
-
-To recover the current-core experiment for $h>1$, use the preceding cut and write $x=yoa$ with $y=\tau_{h-2}$. Because the joint probability of a physical prefix and compatible past controller labels factors into environment observation probabilities and a model-independent controller factor, summing over labels yields a common marginal action kernel $\bar\nu(a\mid y,o)$. The true physical prefix laws under $\nu$ and $E_{h-1}(\nu)$ therefore satisfy
-\begin{align*}
- \mu_\nu(yoa)&=\mu_\nu(y)p_\st(o\mid y)\bar\nu(a\mid y,o),\\
- \mu_{\rm cut}(yoa)&=\mu_\nu(y)p_\st(o\mid y)/A ,
-\end{align*}
-so $\mu_\nu(x)\le A\,\mu_{\rm cut}(x)$ at every prefix. After the uniform replacement action, cut $h-1$ draws a fresh stage-$h$ core string independently; projecting to $(x,\text{fresh string},\text{test observations})$ yields conditional loss $c_h(x)$ and hence
-\[
- \sum_x \mu_\nu(x)c_h(x)
- \le A\sum_x \mu_{\rm cut}(x)c_h(x)\le2A J_{h-1}.
-\]
-At the last stage the same log contains $o_H$, so projecting to $(x,o_H)$ proves the bound for $e_H$. At the empty prefix the initial cut measures the core directly and, for $H=1$, records $o_1$ directly. These projections give the root bounds without a change of prefix law.
+\begin{proof}[Proof sketch]
+For any joint laws $P,Q$ of $(X,Z)$ with conditional squared Hellinger error $a(x)=\Hell^2(P_{Z\mid x},Q_{Z\mid x})$, Cauchy--Schwarz yields $\E_{P_X}a(X)\le 2\Hell^2(P,Q)$. Projecting the log of cut $E_h(\nu)$ onto $(x,o_h,a_h,\text{next-core record})$ directly matches the one-step-plus-core law $d_h(x)$ under the roll-in law of $\nu$, giving $\E d_h\le 2J_h$. To recover the current-core law $c_h(x)$ for $h\ge2$, step back to cut $E_{h-1}(\nu)$ and write $x=yoa$: because $\nu$ and $E_{h-1}(\nu)$ share the same prefix law through $(y,o)$ while $E_{h-1}(\nu)$ replaces $a$ by a uniform action, their true physical prefix laws satisfy the density-ratio bound $\mu_\nu(x)\le A\,\mu_{\rm cut}(x)$. Applying the joint-to-conditional inequality to the projected stage-$h$ core record then gives $\E c_h\le 2A J_{h-1}$. Root and terminal ($h=H$, $H=1$) cases follow by the same projections and are detailed in Appendix~\ref{app:cutproof}.
 \end{proof}
 
 \begin{lemma}[Error measured by a random cut]\label{lem:nested}
@@ -79,14 +62,8 @@ For each frozen controller $\nu$,
  \le 24Y\sum_{j=0}^{H-1}J_j(\nu).
 \]
 \end{lemma}
-\begin{proof}
-We apply the local B-error decomposition of \citet[Propositions F.1--F.2]{bstable} in the reverse direction. Insert $\wh B_h\wh q_h$ between $\wh B_h q_h^\st$ and $B_h^\st q_h^\st$. The first difference propagates $\Delta q$ through a fitted continuation. The second gives $\Delta z$. Stability, \eqref{eq:drift}, and $(s+t)^2\le2s^2+2t^2$ imply at $h<H$
-\[
- G_{k,h}^2\le4\Lambda_B^2\big(Uc_h+AUd_h\big).
-\]
-At $h=H$, the joint block is a scalar observation probability, common across actions. Writing $t_H$ for the conditional TV of $o_H$ gives $G_{k,H}\le\Lambda_B\fused{\Delta q}/2+t_H$. Since $t_H^2\le2e_H$, this yields $G_{k,H}^2\le4\Lambda_B^2 U c_H+4e_H$. The root contributes at most $2\Lambda_B^2 U J_0$.
-
-For $H\ge2$, Lemma~\ref{lem:cutprojection} bounds the stage-one expectation by $4YJ_0+8YJ_1$ and each later interior expectation by $8Y(J_{h-1}+J_h)$. The terminal expectation is at most $16YJ_{H-1}$. Summing charges costs at most $24Y$ per cut. For $H=1$, the root costs at most $2YJ_0$ and the terminal stage at most $8YJ_0$.
+\begin{proof}[Proof sketch]
+Applying the local B-error decomposition \cite[Propositions~F.1--F.2]{bstable} in the reverse direction (inserting $\wh B_h\wh q_h$ between $\wh B_h q_h^\st$ and $B_h^\st q_h^\st$) together with \eqref{eq:drift} bounds each interior stage by $G_{k,h}^2\le 4\Lambda_B^2(Uc_h+AUd_h)$. Substituting the adjacent-cut bounds of Lemma~\ref{lem:cutprojection} charges each cut $J_j(\nu)$ only from stages $j$ and $j+1$ (plus the root/terminal blocks), yielding total weight at most $24Y$ per cut (complete per-stage accounting and the $H=1$ case appear in Appendix~\ref{app:cutenergy}).
 \end{proof}
 
 Take $\Gamma=24YL$. Each previous nested batch supplies $n_N$ copies of the same empty-prefix risk for the current fit, with $j$ integrated uniformly in its logged law. Its squared Hellinger distance is $H^{-1}\sum_j J_j(\rho_t)$. By Lemmas~\ref{lem:mle} and \ref{lem:nested},

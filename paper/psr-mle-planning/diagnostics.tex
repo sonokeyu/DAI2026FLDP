@@ -11,15 +11,8 @@ At any stage, the constraint $\dual c\le \kappa$ admits a polynomial-size conic 
  \label{eq:scored}
 \end{equation}
 \end{lemma}
-\begin{proof}
-Suppress the stage index and split $c=s+t$ with budget $\kappa_1+\kappa_2\le \kappa$. For the group part, impose $|s_j|\le d_{\alpha(j)}$, $d\ge0$, and $\|d\|_2\le \kappa_1$. For the adaptive part, place a nonnegative realization flow $p$ on the test-prefix tree with root mass $\kappa_2$, copying weight across observation branches and splitting it over actions:
-\[
- p(\ell o)=p(\ell),\qquad
- \textstyle\sum_a p(\ell oa)=p(\ell o),
-\]
-including exits for actions outside the tree, with $|t_j|\le p(j)$ on maximal leaves and $t_j=0$ elsewhere. At positive-mass nodes the ratio $p(\ell oa)/p(\ell o)$ defines a valid policy with $p(j)=\kappa_2\pi(j)$.
-
-At unit budget, the support of the group body is $N_{12}$ by Cauchy--Schwarz and the support of the flow body is $N_\Pi$; taking their convex hull via $\kappa_1+\kappa_2\le 1$ therefore yields the fused-dual unit ball of \eqref{eq:fused} with $O(AHD)$ flow variables per block (Appendix~\ref{app:conic}). For the group experiment, set $M_s=\sum_\alpha d_\alpha$, draw string $\alpha$ with probability $d_\alpha/M_s$, and return $s_j/d_\alpha$ on listed outcome $j$ (zero otherwise), giving mean $s^\top q / M_s$. For the flow experiment, run the realization policy and return $t_j/p(j)$ at maximal leaf $j$ (zero on exit), giving mean $t^\top q / \kappa_2$. Mixing the two in proportions $M_s:\kappa_2$ (omitting zero-weight branches) gives total mass $M_s+\kappa_2\le\sqrt{U_h}\,\kappa_1+\kappa_2\le\sqrt{U_h}\,\kappa$ and satisfies \eqref{eq:scored} (Appendix~\ref{app:score}).
+\begin{proof}[Proof sketch]
+Split $c=s+t$ with budget $\kappa_1+\kappa_2\le \kappa$. For the group component, impose $|s_j|\le d_{\alpha(j)}$ with $d\ge0$ and $\|d\|_2\le\kappa_1$, whose unit-budget support is $N_{12}$ by Cauchy--Schwarz. For the adaptive component, place a nonnegative realization flow $p$ on the test-prefix tree with root mass $\kappa_2$—copying mass across observation branches and splitting it over actions—with $|t_j|\le p(j)$ on maximal leaves; its unit-budget support is $N_\Pi$. Taking the convex hull via $\kappa_1+\kappa_2\le 1$ recovers the fused-dual unit ball of \eqref{eq:fused} using $O(AHD)$ flow variables per block. Sampling string $\alpha$ proportionally to $d_\alpha$ with score $s_j/d_\alpha$ realizes $s^\top q$ with mass $M_s=\sum_\alpha d_\alpha\le\sqrt{U_h}\,\kappa_1$, while executing the flow policy with leaf score $t_j/p(j)$ realizes $t^\top q$ with mass $\kappa_2$. Mixing the two in proportions $M_s:\kappa_2$ yields \eqref{eq:scored} with total mass at most $\sqrt{U_h}\,\kappa$. Full conic constraints, exit edges, and zero-weight edge cases are proved in Appendices~\ref{app:conic} and \ref{app:score}.
 \end{proof}
 
 \paragraph{Two diagnostic continuations.}
