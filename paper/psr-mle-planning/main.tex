@@ -1,17 +1,88 @@
-\documentclass[sigconf,nonacm]{acmart}
-\setkeys{acmart.cls}{balance=false}
-\AtBeginDocument{\raggedbottom}
-\usepackage{amsmath,mathtools}
+%%%%%%%% ICML 2027 SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{enumitem}
-\usepackage{graphicx,tabularx}
-\floatstyle{ruled}
-\newfloat{algorithm}{t}{loa}
-\floatname{algorithm}{Algorithm}
-\captionsetup[algorithm]{justification=raggedright,singlelinecheck=false}
-\settopmatter{printfolios=true,printacmref=false}
-\setcopyright{none}
-\renewcommand{\shortauthors}{}
+
+% hyperref makes hyperlinks in the resulting PDF.
+\usepackage{hyperref}
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% For initial blind submission, comment out [preprint] below and use:
+% \usepackage{icml2027}
+\usepackage[preprint]{icml2027}
+% For camera-ready submission, use:
+% \usepackage[accepted]{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage{xurl}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TYPOGRAPHY & SPACING POLISH
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\definecolor{pubblue}{HTML}{1F4E79}
+\hypersetup{linkcolor=pubblue,citecolor=pubblue,urlcolor=pubblue}
+\captionsetup{font=small,labelfont=it,skip=5pt}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=2pt,parsep=0pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 0.5pt}
 \setlength{\emergencystretch}{0.7em}
+\AtBeginDocument{%
+  \raggedbottom
+  \setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}%
+}
+\expandafter\def\expandafter\normalsize\expandafter{%
+  \normalsize
+  \setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}%
+}
+
+% Draft mode: show clean author names and hide bottom-left affiliation/notice footnote.
+% Comment out the next 7 lines (and switch to \usepackage{icml2027}) for official blind submission.
+\makeatletter
+\renewcommand{\icmlauthor}[2]{\ificmlshowauthors\mbox{\bf #1}\quad\addtofullauthorlist{#1}\else\ifdefined\@icmlfirsttime\else\gdef\@icmlfirsttime{1}\mbox{\bf Anonymous Authors}\addtofullauthorlist{Anonymous Authors}\fi\fi}
+\renewcommand{\icmlaffiliation}[2]{}
+\renewcommand{\icmlcorrespondingauthor}[2]{}
+\renewcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue}
+\makeatother
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% MACROS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\E}{\mathbb E}
 \newcommand{\R}{\mathbb R}
 \newcommand{\TV}{\operatorname{TV}}
@@ -27,7 +98,6 @@
 \newcommand{\eps}{\varepsilon}
 \newcommand{\rank}{\operatorname{rank}}
 \newcommand{\tr}{\operatorname{tr}}
-\newcommand{\diag}{\operatorname{diag}}
 \newcommand{\softO}{\widetilde O}
 \newcommand{\st}{\star}
 \newcommand{\fused}[1]{\lVert #1\rVert_{\mathrm F}}
@@ -35,17 +105,42 @@
 \newcommand{\pn}[1]{\lVert #1\rVert_{\Pi}}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 \newcommand{\sect}[1]{Section~\ref{#1}}
+
+\icmltitlerunning{Learning PSRs with Ordinary MLE and Model Planning}
+
 \begin{document}
-\title[Learning PSRs with Ordinary MLE]{Learning Predictive State Representations with Ordinary Maximum Likelihood and Model Planning}
+
+\twocolumn[
+  \icmltitle{Learning Predictive State Representations with\\
+    Ordinary Maximum Likelihood and Model Planning}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Keyu Chen}{aff}
+    \icmlauthor{Junwei Liao}{aff}
+    \icmlauthor{Yucong Huang}{aff}
+    \icmlauthor{Xin Wang}{aff}
+    \icmlauthor{Ying Wen}{aff}
+    \icmlauthor{Muning Wen}{aff}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{aff}{Affiliation to be added}
+  \icmlcorrespondingauthor{Keyu Chen}{email@domain.com}
+
+  \icmlkeywords{Predictive State Representations, Partially Observable Reinforcement Learning, Reward-Free Exploration, Maximum Likelihood Estimation, ICML}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
 \begin{abstract}
-Learning a predictive state representation (PSR) that predicts trajectory distributions accurately under every policy enables planning for any bounded observable reward specified after exploration. While statistically tractable under B-stability, existing reward-free methods rely on joint confidence-set optimization over model pairs, per-episode minimax solvers, or prefix-constrained fits repeated every $H$ episodes. We show that uniform trajectory accuracy can instead be achieved using only two standard, separated routines: ordinary cumulative maximum likelihood estimation (MLE) on complete episode logs, and single-model planning for a given trajectory reward. Although ordinary MLE scores full episodes, we prove that it controls cumulative conditional Hellinger error at the visited histories. This yields a cone-program exploration bonus that bounds every policy's trajectory error, while its maximizing dual coefficients specify executable randomized diagnostics. Because refitting alters the learned feature space and terminal diagnostic scores alone do not constrain local prediction errors, we combine nested random-stage cuts with two log-determinant potentials in the fixed true predictive space. For finite realizable classes of uniformly B-stable PSRs with shared known core tests, the learner achieves uniform trajectory accuracy $\varepsilon/4$ with high probability using $\widetilde O(rH)$ calls to each oracle and $\widetilde O(r\Lambda_B^4 A U^2 H^4 \beta / \varepsilon^2)$ episodes, even when the true reachable rank $r$ is unknown. Higher accuracy increases the episode budget quadratically in $1/\varepsilon$ while increasing the oracle budget only logarithmically.
+Learning a predictive state representation (PSR) that predicts trajectory distributions accurately under every policy enables planning for any bounded observable reward specified after exploration. While statistically tractable under B-stability, existing reward-free methods rely on joint confidence-set optimization over model pairs, per-episode minimax solvers, or prefix-constrained fits repeated every $H$ episodes. We show that uniform trajectory accuracy can instead be achieved using only two standard, separated routines: ordinary cumulative maximum likelihood estimation (MLE) on complete episode logs, and single-model planning for a given trajectory reward. Although ordinary MLE scores full episodes, we prove that it controls cumulative conditional Hellinger error at the visited histories. This yields a cone-program exploration bonus that bounds every policy's trajectory error, while its maximizing dual coefficients specify executable randomized diagnostics. Because refitting alters the learned feature space and terminal diagnostic scores alone do not constrain local prediction errors, we combine nested random-stage cuts with two log-determinant potentials in the fixed true predictive space. For finite realizable classes of uniformly B-stable PSRs with shared known core tests, the learner achieves uniform trajectory accuracy $\eps/4$ with high probability using $\softO(rH)$ calls to each oracle and $\softO(r\Lambda_B^4 A U^2 H^4 \beta / \eps^2)$ episodes, even when the true reachable rank $r$ is unknown. Higher accuracy increases the episode budget quadratically in $1/\eps$ while increasing the oracle budget only logarithmically.
 \end{abstract}
-\maketitle
 
 \section{Introduction}
 In partially observed decision problems—such as a robot navigating an unfamiliar building from local sensor readings before being told its destination \cite{kaelbling1998planning,jin2020rewardfree}—an agent must explore histories without knowing the eventual reward and learn a model that supports planning for any subsequent task. Two models can agree on the trajectories observed during exploration yet disagree sharply under an untested policy. A model whose trajectory distribution is accurate under every policy—which we call \emph{uniform trajectory accuracy}—directly supports near-optimal planning for any bounded observable reward supplied after exploration.
 
-We study predictive state representations (PSRs), which summarize each history by the probabilities of a fixed set of future tests \cite{littman,singh}, under the signed B-stability condition that controls how local coordinate errors propagate into full trajectory laws \cite{bstable}. Although B-stable PSRs are known to be statistically learnable, statistical tractability does not automatically translate into a clean computational interface. Reward-free Optimistic Maximum Likelihood Estimation (OMLE) searches a likelihood confidence set jointly over two candidate models and a disagreement-maximizing policy \cite[Algorithm~2]{omle}. All-Policy Model-Estimation E2D achieves uniform trajectory accuracy via a per-episode minimax optimization over distributions of policies and output models \cite{bstable}. PSR-UCB plans in a single fitted model using an exploration bonus, but it requires a prefix-constrained likelihood fit and refits after every batch of $H$ episodes, where $H$ is the horizon \cite{psrucb}. We instead ask whether exploration can be decoupled into two standard routines—\emph{ordinary cumulative MLE} on complete episode logs and \emph{single-model planning} for an evaluable reward—with far fewer oracle calls in terms of the true reachable rank $r$ and horizon $H$ (Table~\ref{tab:comparison}).
+We study predictive state representations (PSRs), which summarize each history by the probabilities of a fixed set of future tests \cite{littman,singh}, under the signed B-stability condition that controls how local coordinate errors propagate into full trajectory laws \cite{bstable}. Although B-stable PSRs are known to be statistically learnable, statistical tractability does not automatically translate into a clean computational interface. Reward-free Optimistic Maximum Likelihood Estimation (OMLE) searches a likelihood confidence set jointly over two candidate models and a disagreement-maximizing policy \citep[Algorithm~2]{omle}. All-Policy Model-Estimation E2D achieves uniform trajectory accuracy via a per-episode minimax optimization over distributions of policies and output models \cite{bstable}. PSR-UCB plans in a single fitted model using an exploration bonus, but it requires a prefix-constrained likelihood fit and refits after every batch of $H$ episodes, where $H$ is the horizon \cite{psrucb}. We instead ask whether exploration can be decoupled into two standard routines—\emph{ordinary cumulative MLE} on complete episode logs and \emph{single-model planning} for an evaluable reward—with far fewer oracle calls in terms of the true reachable rank $r$ and horizon $H$ (Table~\ref{tab:comparison}).
 
 \begin{center}
 \itshape Can ordinary MLE and single-model planning learn an all-policy accurate PSR with polynomial samples and computation in only $\softO(rH)$ oracle calls?
@@ -54,7 +149,9 @@ We study predictive state representations (PSRs), which summarize each history b
 \begin{table*}[t]
 \caption{Exploration computations and total oracle-call schedules for uniform trajectory accuracy over $T$ episodes.}
 \label{tab:comparison}
-\small
+\begin{center}
+\begin{small}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}X p{0.28\textwidth}@{}}
 \toprule
 Method & Exploration computation & Update / total call schedule \\
@@ -65,34 +162,37 @@ PSR-UCB \cite{psrucb} & Prefix-constrained model fit and bonus planning in one m
 This work & Ordinary MLE on complete episode logs and bonus planning in one fitted model & $\softO(rH)$ calls to each oracle in total (logarithmic in $1/\eps$) \\
 \bottomrule
 \end{tabularx}
+\end{small}
+\end{center}
+\vskip -0.1in
 \end{table*}
 
 \subsection{Overview of results}
-We answer this question affirmatively for finite realizable classes of uniformly B-stable PSRs with shared known core tests. Let $r$ denote the true reachable rank—the maximum over stages of the dimension spanned by reachable predictive states in the true system—and let $H$ be the horizon. Our algorithm uses only the known core dimension $D$ to set a deterministic round cap, yet its stopping rule adapts automatically to the unknown true rank $r$ (Theorem~\ref{thm:main}). With probability at least $1-\delta$, the returned fit $\widehat\theta$ satisfies
+We answer this question affirmatively for finite realizable classes of uniformly B-stable PSRs with shared known core tests. Let $r$ denote the true reachable rank—the maximum over stages of the dimension spanned by reachable predictive states in the true system—and let $H$ be the horizon. Our algorithm uses only the known core dimension $D$ to set a deterministic round cap, yet its stopping rule adapts automatically to the unknown true rank $r$ (Theorem~\ref{thm:main}). With probability at least $1-\delta$, the returned fit $\wh\theta$ satisfies
 \[
-             \sup_\pi\TV(P_\st^\pi,P_{\widehat\theta}^\pi)\le\eps/4,
+             \sup_\pi\TV(P_\st^\pi,P_{\wh\theta}^\pi)\le\eps/4,
 \]
 using $\softO(rH)$ calls each to ordinary MLE and single-model planning and at most
 \[
        \softO\!\left(r A U^2\Lambda_B^4 H^4\beta/\eps^2\right)
 \]
-episodes in the environment. Here $A$ is the number of actions, $U$ is the largest number of distinct core action strings at any stage, $\Lambda_B$ is the B-stability bound, and $\beta$ is the likelihood budget in \eqref{eq:params}. Given any subsequent observable reward $R\in[0,1]$, one additional planning call in $\widehat\theta$ returns an $\eps$-optimal policy (Corollary~\ref{cor:reward}). Because each fit is reused across larger batches as $\eps$ shrinks, the oracle budget depends on $1/\eps$ only logarithmically.
+episodes in the environment. Here $A$ is the number of actions, $U$ is the largest number of distinct core action strings at any stage, $\Lambda_B$ is the B-stability bound, and $\beta$ is the likelihood budget in \eqref{eq:params}. Given any subsequent observable reward $R\in[0,1]$, one additional planning call in $\wh\theta$ returns an $\eps$-optimal policy (Corollary~\ref{cor:reward}). Because each fit is reused across larger batches as $\eps$ shrinks, the oracle budget depends on $1/\eps$ only logarithmically.
 
 \paragraph{Trade-offs with prior guarantees.}
 Compared to All-Policy E2D \cite{bstable} at matched ranks (up to likelihood and logarithmic factors), our episode bound incurs an extra factor of $\Lambda_B^2 U H^2$ in exchange for replacing per-episode minimax optimization over model and policy distributions with $\softO(rH)$ calls to ordinary MLE and single-model planning. Compared to PSR-UCB \cite{psrucb}—the closest single-model planning baseline—our algorithm removes prefix-probability constraints from the MLE objective, reduces oracle calls from $\mathrm{poly}(1/\eps)$ to $\softO(rH)$, and eliminates the explicit multiplicative core-test dimension $D$ from the episode complexity (\sect{sec:comparison}).
 
 \subsection{Technical barriers and contributions}
-Decoupling model fitting from single-model planning introduces two structural obstacles that standard optimistic or linear-bandit analyses do not face. First, refitting can change the predicted feature vector at every history—including previously visited ones—so an uncertainty direction exposed by one fit can disappear after the next update. Second, even if a planned policy triggers a large fitted exploration bonus, agreeing on that bonus's terminal score alone does not constrain the squared local prediction errors of future fits along the diagnostic's trajectories. Our analysis resolves both obstacles through three ingredients:
+Decoupling model fitting from single-model planning introduces two structural obstacles that standard optimistic or linear-bandit analyses do not face. First, refitting can change the predicted feature vector at every history—including previously visited ones—so an uncertainty direction exposed by one fit can disappear after the next update. Second, even if a planned policy triggers a large fitted exploration bonus, agreeing on that bonus's terminal score alone does not constrain the squared local prediction errors of future fits along the diagnostic's trajectories. Our analysis resolves both obstacles through three ingredients (see Figure~\ref{fig:mechanism} for an overview):
 
 \begin{itemize}
 \item \textbf{Conditional calibration and a single-model certificate from ordinary MLE.}
-We show that ordinary complete-episode MLE directly controls the cumulative conditional squared Hellinger error at visited histories without prefix-probability constraints (Lemma~\ref{lem:mle}). Joining current predictions and one-step joint predictions into a lifted feature vector turns this historical budget into a polynomial-size second-order cone program whose support function bounds every policy's trajectory error (Proposition~\ref{prop:cert}).
+We show that ordinary complete-episode MLE directly controls the cumulative conditional squared Hellinger error at visited histories without prefix-probability constraints. Joining current predictions and one-step joint predictions into a lifted feature vector turns this historical budget into a polynomial-size second-order cone program whose support function bounds every policy's trajectory error (Lemma~\ref{lem:mle}, Proposition~\ref{prop:cert}).
 
 \item \textbf{Executable diagnostics with nested random cuts.}
-The dual coefficients attaining the cone-program bonus directly define a randomized continuation and bounded observable score (Lemma~\ref{lem:score}). A high fitted bonus therefore implies either weak coverage of the true predictive space or a total-variation gap between the fitted and true laws of the logged diagnostic (Proposition~\ref{prop:transfer}). Interrupting the diagnostic at a uniformly random stage—a \emph{nested cut}—measures the local coordinates needed to constrain all future fits (Lemmas~\ref{lem:cutprojection} and \ref{lem:nested}).
+The dual coefficients attaining the cone-program bonus directly define a randomized continuation and bounded observable score, so a high fitted bonus implies either weak coverage of the true predictive space or a total-variation gap on the logged diagnostic. Interrupting that diagnostic at a uniformly random stage—a \emph{nested cut}—measures the local coordinates needed to constrain all future fits (Lemma~\ref{lem:score}, Proposition~\ref{prop:transfer}, Lemma~\ref{lem:nested}).
 
 \item \textbf{Rank-adaptive progress in fixed true coordinates.}
-To track progress across changing fitted representations, we maintain two covariance matrices in a fixed basis of the true reachable space: an empirical covariance of observed training histories and a population covariance of histories visited by past diagnostics. Every continuing round increases the log determinant of one of these matrices by a constant, yielding a computable round cap $K(D)$ and high-probability termination within $\softO(rH)$ rounds even when $r$ is unknown.
+To track progress across changing fitted representations, we maintain an empirical covariance of observed training histories and a population covariance of histories visited by past diagnostics in a fixed basis of the true reachable space. Every continuing round increases the log determinant of one of these matrices by a constant, yielding a computable round cap $K(D)$ and high-probability termination within $\softO(rH)$ rounds even when $r$ is unknown (\sect{sec:progress}, Theorem~\ref{thm:main}).
 \end{itemize}
 
 \section{Problem setup and computational access}\label{sec:setting}
@@ -111,12 +211,13 @@ at every positive-probability history. Products of these operators reproduce the
 Core tests sharing the same action string $\alpha$ have disjoint observation outcomes and can be measured in a single experiment by executing $\alpha$ and recording the observations. For example, all single-observation tests use the empty action string: with $|\Obs|$ possible observations, this produces $|\Obs|$ coordinates measurable by one experimental design. Thus $D$ governs the explicit representation size, $U$ counts how many action-string groups share the sampling budget, and the true reachable rank $r$ measures how many predictive vectors are linearly independent across histories.
 
 \paragraph{Reachable rank and stability.}
-The finite model class $\Theta$ is realizable ($\theta^\st\in\Theta$) and consists of proper B-representations on the shared core lists. At every stage $h$, the true reachable states $\{q_h^\st(x): P_\st(x)>0\}$ span a subspace of dimension at most $r$ ($r\ge1$); fitted candidates need not obey this rank bound. To control how signed coordinate errors propagate, let $\mathcal J_h$ be the core tests maximal under the prefix order. For any signed vector $v\in\R^{d_h}$, define
+The finite model class $\Theta$ is realizable ($\theta^\st\in\Theta$) and consists of proper B-representations on the shared core lists. At each stage $h$, let $\mathcal Q_h^\st=\{q_h^\st(x):\exists\pi,\ P_\st^\pi(x)>0\}$ be the set of true reachable predictive states, let $r_h=\dim\operatorname{span}(\mathcal Q_h^\st)$, and define the true reachable rank $r=\max_{1\le h\le H}r_h$ (so $1\le r\le D$); fitted candidates need not obey this rank bound. To control how signed coordinate errors propagate, let $\mathcal J_h$ be the core tests maximal under the prefix order. For any signed vector $v\in\R^{d_h}$, define
 \begin{align}
  N_{12}(v)&=\Big(\sum_\alpha\big(\sum_{j:\alpha(j)=\alpha}|v_j|\big)^2\Big)^{1/2},
  \nonumber\\
  N_{\Pi}(v)&=\max_\pi\sum_{j\in\mathcal J_h}\pi(j)|v_j|,
- &\fused{v}&=\max\{N_{12}(v),N_\Pi(v)\},
+ \nonumber\\
+ \fused{v}&=\max\{N_{12}(v),N_\Pi(v)\},
  \label{eq:fused}
 \end{align}
 where $\pi(j)$ is the product of action probabilities along test $j$. For an array of full suffixes, $\pn{\cdot}$ denotes the maximum policy-weighted absolute sum over those suffixes, and $\B^\theta_{H:h}$ maps $v$ to the array obtained by applying all full suffix products $B^\theta_H\cdots B^\theta_h$. Every candidate $\theta\in\Theta$ satisfies the signed-input B-stability inequality \cite{bstable}
@@ -132,7 +233,7 @@ Although a proper predictive state is nonnegative, both the state difference $\w
 \paragraph{Access model.}
 Before each episode $i$, the learner selects an episode controller $\nu_i$ whose actions may depend on observations within the episode; its complete log $\omega_i$ records both physical trajectories and internal experimental choices. We assume access to two separated oracles:
 \begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt,topsep=3pt]
-\item \emph{Ordinary cumulative MLE:} given the full log dataset $\{\omega_i\}$, returns $\wh\theta\in\Theta$ with total log-likelihood within $\xi$ of $\sup_{\theta\in\Theta}\sum_i\log p_\theta^{\nu_i}(\omega_i)$.
+\item \emph{Ordinary cumulative MLE:} given the full log dataset $\{\omega_i\}$, returns $\wh\theta\in\Theta$ whose total log-likelihood is within $\xi$ of the maximum $\sup_{\theta\in\Theta}\sum_i\log p_\theta^{\nu_i}(\omega_i)$.
 \item \emph{Single-model planning:} given one model $\theta\in\Theta$, a bounded evaluable history reward, and a tolerance, returns an executable policy within that tolerance of the optimal value in $\theta$.
 \end{enumerate}
 We assume polynomial-size oracle outputs, efficient execution and simulation, and polynomial-bit evaluation of likelihoods and predictive features to prescribed precision. The learner knows the core lists $\U_h$, horizon $H$, and a valid stability bound $\Lambda_B$, but does \emph{not} need to know the true reachable rank $r$. Additional computation outside the oracles is measured in the explicit representation size, alphabet sizes, data size, and accuracy parameters (analyzed in Appendix~\ref{app:numeric}).
@@ -144,10 +245,10 @@ Although the exploration bonus passed to the planning oracle is a history-depend
 \subsection{Guarantees}
 Our primary objective is to terminate exploration with a fitted model whose trajectory distribution is accurate under every policy, enabling reuse across arbitrary downstream rewards. For the finite-class bounds, set
 \begin{equation}
- \begin{gathered}
- L=H+1,\qquad W=\Lambda_B\sqrt U,\qquad Y=\Lambda_B^2 A U,\\
+\begin{gathered}
+ W=\Lambda_B\sqrt U,\qquad Y=\Lambda_B^2 A U,\\
  \beta=\max\{1,\log(3|\Theta|/\delta)+\xi/2\}.
- \end{gathered}
+\end{gathered}
  \label{eq:params}
 \end{equation}
 Here $W$ bounds each stage's diagnostic score, and $Y$ converts the squared Hellinger error of a randomized test into squared local prediction error.
@@ -162,53 +263,61 @@ using a number of real episodes $T$ and a number of calls $K_{\rm oracle}$ to ea
  T=\softO\!\left(\frac{r\Lambda_B^4 A U^2 H^4\beta}{\eps^2}\right),
  \qquad K_{\rm oracle}=\softO(rH).
 \]
-On every sample path (including the failure event), the same bounds hold with $D$ in place of $r$. All computation outside the oracles is polynomial under the stated access model.
+On every sample path (including the failure event), the episode and oracle-call bounds hold with $D$ in place of $r$. All computation outside the oracles runs in expected polynomial time under the stated access model.
 \end{theorem}
 
 \begin{corollary}[Reward-free planning after exploration]\label{cor:reward}
 On the success event of Theorem~\ref{thm:main}, for any observable reward $R(\tau_H)\in[0,1]$ specified after exploration, one additional planning call in $\wh\theta$ to tolerance $\eps/2$ returns a policy $\wh\pi$ satisfying $\sup_\pi V_{\st,R}^\pi-V_{\st,R}^{\wh\pi}\le\eps$.
 \end{corollary}
-Indeed, letting $\pi^\star$ be optimal under $P_\st$ and $\Delta=\sup_\pi\TV(P_\st^\pi,P_{\wh\theta}^\pi)\le\eps/4$, transferring the value of $\pi^\star$ into $\wh\theta$, planning to tolerance $\eps/2$, and transferring the value of $\wh\pi$ back gives $V_{\st,R}^{\pi^\star}-V_{\st,R}^{\wh\pi}\le \Delta+\eps/2+\Delta\le\eps$. The complete proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:reward} is assembled in Appendix~\ref{app:main}.
+Indeed, with $\pi^\st$ optimal under $P_\st$ and $\Delta=\sup_\pi\TV(P_\st^\pi,P_{\wh\theta}^\pi)\le\eps/4$, transferring the value of $\pi^\st$ into $\wh\theta$, planning to tolerance $\eps/2$, and transferring the value of $\wh\pi$ back gives $V_{\st,R}^{\pi^\st}-V_{\st,R}^{\wh\pi}\le \Delta+\eps/2+\Delta\le\eps$. The complete proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:reward} is assembled in Appendix~\ref{app:main}.
 
 \subsection{Exploration with ordinary MLE}
 Algorithm~\ref{alg:algorithm} maintains a dataset $\mathcal D$ of complete logged episodes, a multiset $\I_h$ of training prefixes at each stage $h$, and the count $N_0$ of initial-core episodes. Because each log records both the physical trajectory and the randomized experimental choices, the stage buffers can be reconstructed directly from $\mathcal D$, and the learner reencodes their predictive features whenever the fit updates.
 
-\begin{algorithm}[t]
-\caption{\textsc{Reward-Free Exploration with a Fitted PSR}}
+\begin{algorithm}[tb]
+\caption{Reward-Free Exploration with a Fitted PSR}
 \label{alg:algorithm}
-\raggedright
-\begin{enumerate}[label=\arabic*:,leftmargin=2em,labelsep=.45em,itemsep=2pt,parsep=0pt,topsep=3pt]
-\item \textbf{input} model class $\Theta$, core tests $\{\U_h\}$, $\Lambda_B$, $\eps$, $\delta$.
-\item \textbf{initialize} $\mathcal D\leftarrow\emptyset$, $\I_h\leftarrow\emptyset$, $N_0\leftarrow 0$, and round cap $K(D)$ (\sect{sec:batchbudget}).
-\item \textbf{for} $k=1,\ldots,K(D)$ \textbf{do}
-\item \quad Fit $\wh\theta_k$ by ordinary MLE on $\mathcal D$; build stage programs \eqref{eq:program} from reencoded buffers (\sect{sec:certificate}).
-\item \quad Plan for exploration bonus $\widetilde b_k$ in $\wh\theta_k$ to get $\pi^k$ and simulate its value in $\wh\theta_k$, each to tolerance $\eps/128$.
-\item \quad \textbf{if} the simulated bonus value is at most $3\eps/16$ \textbf{then}
-\item \qquad \textbf{return} $\wh\theta_k$
-\item \quad \textbf{end if}
-\item \quad Freeze $\wh\theta_k$, $\pi^k$, and the score-selection rule (\sect{sec:diagnostic}); collect the training and nested diagnostic batches.
-\item \quad Append all new episodes to $\mathcal D$; update $\{\I_h\}$ and $N_0$.
-\item \textbf{end for}
-\item \textbf{return failure}
-\end{enumerate}
-\Description{Pseudocode for fitting a model by ordinary MLE, planning to maximize its uncertainty bonus, and either returning the fitted model or collecting training and nested diagnostic batches.}
+\small
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} model class $\Theta$, core tests $\{\U_h\}$, $\Lambda_B$, MLE accuracy $\xi$, $\eps$, $\delta$.
+\STATE {\bfseries Initialize:} $\mathcal D\leftarrow\emptyset$, $\I_h\leftarrow\emptyset$ ($h=1,\ldots,H$), $N_0\leftarrow 0$, round cap $K(D)$.
+\FOR{$k=1,\ldots,K(D)$}
+  \STATE Fit $\wh\theta_k$ by ordinary cumulative MLE on all complete logs in $\mathcal D$.
+  \STATE Reencode $\{\I_h\}$ under $\wh\theta_k$ to form the cone-program bonus $\widetilde b_k$.
+  \STATE Plan in $\wh\theta_k$ for reward $\widetilde b_k$ to obtain $\pi^k$, and simulate its mean value $\bar v_k$ in $\wh\theta_k$ (tolerance $\eps/128$ each).
+  \STATE {\bfseries if} $\bar v_k\le 3\eps/16$ {\bfseries then return} $\wh\theta_k$
+  \STATE Freeze $\wh\theta_k$, $\pi^k$, and the coefficient selection rule for $\widetilde b_k$.
+  \STATE Collect $(H+1)m_k$ training episodes using $\pi^k$ for roll-in; update $\{\I_h\}$ and $N_0$.
+  \STATE Form $\rho_k$ from $\pi^k$ and the frozen selection rule; collect $n_N$ cut episodes $E_j(\rho_k)$ with $j\sim\mathrm{Unif}\{0,\ldots,H-1\}$.
+  \STATE Append all complete logs to $\mathcal D$.
+\ENDFOR
+\STATE {\bfseries return} failure
+\end{algorithmic}
 \end{algorithm}
 
-Only Step~4 optimizes over $\Theta$; Step~5 plans inside the single fitted model $\wh\theta_k$ for the additive exploration bonus $\widetilde b_k$ obtained from the stage cone programs of \sect{sec:certificate}. A fixed tie-breaking convention ensures that revisiting a history within a round produces the same maximizing coefficient and diagnostic experiment. Whenever exploration continues, the learner freezes $\wh\theta_k$, $\pi^k$, and this selection rule before collecting two fresh batches of $(H+1)m_k+n_N$ episodes (with batch sizes defined in \sect{sec:batchbudget}):
+Only Step~4 optimizes over $\Theta$; Step~6 plans inside the single fitted model $\wh\theta_k$. Exact definitions of the stage cone programs \eqref{eq:program} defining $\widetilde b_k$, the diagnostic controller $\rho_k$, and the schedules $(m_k, n_N, K(D))$ appear in Sections~\ref{sec:certificate}, \ref{sec:diagnostic}, and \ref{sec:batchbudget}, respectively. A fixed tie-breaking convention ensures that revisiting a history within a round produces the same feasible dual coefficient and diagnostic test. Both batches in Steps~9--10 obey the following protocols:
 
 \begin{itemize}[leftmargin=1.4em,itemsep=3pt,topsep=3pt]
-\item \textbf{Training batch ($(H+1)m_k$ episodes).}
-First run $m_k$ initial-core experiments from the empty history (drawing a uniform stage-$1$ core action string) and increment $N_0$ by $m_k$. Then, for each stage $h=1,\ldots,H$, run $m_k$ episodes that follow $\pi^k$ to $x=\tau_{h-1}$ and flip a fair coin: on heads, execute a uniform stage-$h$ core action string (measuring $q_h$); on tails, observe $o_h$, take a uniform action, and execute a uniform stage-$(h+1)$ core string (measuring $B_h(o,a)q_h$, as in \citet[Eq.~(10)]{omle}). Append $x$ to $\I_h$ in both branches. Every episode finishes via a common completion rule through horizon $H$.
+\item \textbf{Training batch (Step~9).}
+First run $m_k$ initial-core episodes from the empty history (drawing a uniform stage-$1$ core action string) and increment $N_0$ by $m_k$. Then, for each stage $h=1,\ldots,H$, run $m_k$ episodes rolling $\pi^k$ to $x=\tau_{h-1}$, append $x$ to $\I_h$, and flip a fair coin: heads executes a uniform stage-$h$ core action string (measuring $q_h$), whereas tails observes $o_h$, takes a uniform action, and executes a uniform stage-$(h+1)$ core string (measuring $B_h(o,a)q_h$, as in \citet[Eq.~(10)]{omle}). Every episode finishes via a common completion rule through horizon $H$.
 
-\item \textbf{Nested diagnostic batch ($n_N$ episodes).}
-Let $\rho_k$ be the logged diagnostic controller induced by $\pi^k$ and the frozen score rule (\sect{sec:diagnostic}). In each of $n_N$ episodes, draw a cut stage $j\in\{0,\ldots,H-1\}$ uniformly. For $j=0$, run an initial uniform-core experiment $E_0(\rho_k)$. For $j\ge1$, $E_j(\rho_k)$ follows $\rho_k$ through stage $j-1$, observes $o_j$, replaces the action by a uniform one, and executes a uniform stage-$(j+1)$ core string. Log the cut $j$, all choices already drawn, and the new experimental choices (marking superseded scheduled choices with a null label). All nested episodes enter the cumulative MLE dataset $\mathcal D$ to constrain future fits on histories visited by past diagnostics, while only the training prefixes populate $\{\I_h\}$.
+\item \textbf{Nested diagnostic batch (Step~10).}
+For cut $j=0$, $E_0(\rho_k)$ runs an initial uniform-core experiment. For $j\ge1$, $E_j(\rho_k)$ follows $\rho_k$ through stage $j-1$, observes $o_j$, replaces the action by a uniform one, and executes a uniform stage-$(j+1)$ core string. The log records the cut $j$, all choices already drawn, and the new experimental choices (marking superseded scheduled choices with a null label). All nested episodes enter $\mathcal D$ to constrain future fits on histories visited by past diagnostics, while only the training prefixes populate $\{\I_h\}$.
 \end{itemize}
 
+\begin{figure*}[t]
+\begin{center}
+\includegraphics[width=\textwidth]{fig-mechanism}
+\caption{Overview of the decoupled exploration loop and rank-adaptive termination mechanism. \emph{Top left (Algorithm~\ref{alg:algorithm}):} Each round separates ordinary cumulative MLE on complete logs $\mathcal{D}$ from single-model planning for the lifted SOCP bonus \eqref{eq:program}. Continuing rounds collect \emph{both} a training batch (updating $\mathcal{D}$ and $\{\I_h\},N_0$) and a nested random-cut diagnostic batch $E_j(\rho_k)$ induced by the selected feasible duals $(u,w)$ (appended only to $\mathcal{D}$). \emph{Top right (Certified output):} Stopping when the estimated bonus is at most $3\eps/16$ certifies uniform trajectory accuracy $\sup_\pi\TV(P_\st^\pi,P_{\wh\theta_k}^\pi)\le\eps/4$ (Proposition~\ref{prop:cert}), supporting one-call downstream planning (Corollary~\ref{cor:reward}). \emph{Bottom (Analysis only):} In a fixed basis of the unknown $r$-dimensional true reachable space, diagnostic transfer (Proposition~\ref{prop:transfer}) charges every continuing round to either empirical training coverage (block-diagonal $\Sigma_k$, $+\log 2$) or population diagnostic coverage (block-diagonal $\Xi_k$, $+\log 65$), forcing termination within $K(r)=\softO(rH)$ oracle calls (Theorem~\ref{thm:main}).}
+\label{fig:mechanism}
+\end{center}
+\end{figure*}
+
 \subsection{Why the exploration loop terminates}
-The proof of Theorem~\ref{thm:main} rests on a three-part chain developed in Sections~\ref{sec:tests} and \ref{sec:progress}:
+The proof of Theorem~\ref{thm:main} rests on a three-part chain developed in Sections~\ref{sec:tests} and \ref{sec:progress} (Figure~\ref{fig:mechanism}):
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
 \item \textbf{Small fitted bonus certifies uniform accuracy (\sect{sec:certificate}).} Ordinary joint MLE bounds cumulative conditional Hellinger error on the stored training prefixes, which supplies a historical energy budget for the stage cone programs. Their optimal support bounds each policy's trajectory error, so stopping with a small bonus certifies $\sup_\pi\TV(P_\st^\pi,P_{\wh\theta_k}^\pi)\le\eps/4$.
-\item \textbf{Large fitted bonus yields concrete evidence (\sect{sec:diagnostic}).} The dual coefficients attaining the bonus specify an executable randomized test and bounded score. Comparing its expectations under $\wh\theta_k$ and $\theta^\st$ shows that either $\pi^k$ visits weakly covered true predictive states or the two models disagree in TV on the logged diagnostic $\rho_k$.
+\item \textbf{Large fitted bonus yields concrete evidence (\sect{sec:diagnostic}).} The feasible dual coefficients supporting the numerical bonus specify an executable randomized test and bounded score. Comparing its expectations under $\wh\theta_k$ and $\theta^\st$ shows that either $\pi^k$ visits weakly covered true predictive states or the two models disagree in TV on the logged diagnostic $\rho_k$.
 \item \textbf{Evidence accumulates across refits in true coordinates (\sect{sec:progress}).} Training prefixes add rows to an empirical covariance, while nested random cuts supply likelihood evidence about local predictions along $\rho_k$, adding an expected outer product to a population covariance. Both matrices live in the same fixed true predictive space, so every continuing round increases one of their log determinants and a rank bound forces termination.
 \end{enumerate}
 
@@ -222,18 +331,21 @@ For finite realizable B-stable PSR classes with shared known core tests, ordinar
 
 Technically, ordinary joint likelihood controls conditional predictions at visited histories, a cone-program support bonus converts remaining uncertainty into an executable diagnostic test, and two log-determinant potentials in the fixed true predictive space track progress across model updates. Because the diagnostic batch size scales with the squared range of the signed diagnostic scores, variance-sensitive control of those scores is a natural direction for tightening the episode complexity while preserving the $\softO(rH)$ oracle schedule.
 
-\bibliographystyle{ACM-Reference-Format}
-\begingroup
-\raggedright
+% \section*{AI Disclosure Statement}
+% Authors are required by ICML 2027 to disclose any substantive use of generative AI tools here.
+
+\section*{Impact Statement}
+This paper presents work whose goal is to advance the field of machine learning. There are many potential societal consequences of our work, none of which we feel must be specifically highlighted here.
+
 \bibliography{references}
-\endgroup
-\onecolumn
-\newgeometry{textwidth=6.25in,textheight=8.55in,centering}
+\bibliographystyle{icml2027}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
 \appendix
-\fontsize{12}{15}\selectfont
-\setlength{\parskip}{3pt}
-\setlength{\emergencystretch}{1em}
-\raggedbottom
+\onecolumn
 \input{appendix-guide}
 \input{proof-main}
 \input{proof-likelihood}

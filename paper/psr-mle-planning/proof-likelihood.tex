@@ -49,7 +49,7 @@ The first statement follows by summing the affinities and using \(\sum_j\mu(j)=1
 \subsection{Ordinary likelihood under adaptive tests}\label{app:likelihood}
 We prove Lemma~\ref{lem:mle}. For the \(i\)th episode condition on \(\mathcal F_{i-1}\), which fixes its controller and the convention determining the observed split. Let \(p_i(x,z)\) and \(q_{\theta,i}(x,z)\) be the true and candidate joint masses of that split. Both include the probabilities of the logged choices. For a fixed candidate \(\theta\), suppress the index \(\theta\) on \(q\) and write
 \[
- a_i(x)=\Hell^2(p_i(\,\cdot\,\mid x),q_i(\,\cdot\,\mid x)).
+ \Hell_i^2(x)=\Hell^2(p_i(\,\cdot\,\mid x),q_i(\,\cdot\,\mid x)).
 \]
 These losses are predictable functions of \(x\) before the episode. Their evaluation at \(X_i\) is in general random even conditionally on the past.
 
@@ -60,21 +60,21 @@ Fix \(x\) with \(p_{i,X}(x)>0\). If \(q_{i,X}(x)>0\), then summing over suffix o
  &=\sum_z\sqrt{p_i(x,z)q_i(x,z)}\\
  &=\sqrt{p_{i,X}(x)q_{i,X}(x)}
       \sum_z\sqrt{p_i(z\mid x)q_i(z\mid x)}\\
- &=\sqrt{p_{i,X}(x)q_{i,X}(x)}(1-a_i(x)).
+ &=\sqrt{p_{i,X}(x)q_{i,X}(x)}(1-\Hell_i^2(x)).
 \end{align*}
 If \(q_{i,X}(x)=0\), every numerator on the left is zero. The expression on the right is also zero for every chosen conditional version since it is multiplied by \(\sqrt{q_{i,X}(x)}=0\). For \(p_{i,X}(x)=0\) the prefix contributes no term to the conditional expectation. Thus no lower bound on a candidate prefix mass is needed in this step.
 
-Since \(0\le a_i(x)\le1\), the function \(t\mapsto e^t(1-t)\) has derivative \(-te^t\le0\) and takes value one at zero. Hence
+Since \(0\le \Hell_i^2(x)\le1\), the function \(t\mapsto e^t(1-t)\) has derivative \(-te^t\le0\) and takes value one at zero. Hence
 \begin{align}
  &\mathbb E_\star\!\left[
- e^{a_i(X_i)}\sqrt{\frac{q_i(X_i,Z_i)}{p_i(X_i,Z_i)}}\,
+ e^{\Hell_i^2(X_i)}\sqrt{\frac{q_i(X_i,Z_i)}{p_i(X_i,Z_i)}}\,
  \middle|\,\mathcal F_{i-1}\right]\nonumber\\
  &\qquad=\sum_x \sqrt{p_{i,X}(x)q_{i,X}(x)}
-             e^{a_i(x)}(1-a_i(x))\nonumber\\
+             e^{\Hell_i^2(x)}(1-\Hell_i^2(x))\nonumber\\
  &\qquad\le\sum_x\sqrt{p_{i,X}(x)q_{i,X}(x)}\le1 .
  \label{eq:appcompensate}
 \end{align}
-The final inequality uses Cauchy--Schwarz and both marginal normalizations. The compensation \(e^{a_i(X_i)}\) is on the \emph{observed} prefix. Taking a mean of \(a_i(X_i)\) first would give a different quantity and would not directly bound the rows used by the stage program.
+The final inequality uses Cauchy--Schwarz and both marginal normalizations. The compensation \(e^{\Hell_i^2(X_i)}\) is on the \emph{observed} prefix. Taking a mean of \(\Hell_i^2(X_i)\) first would give a different quantity and would not directly bound the rows used by the stage program.
 
 \paragraph{Step 2. Simultaneity in refits and candidates.}
 For each fixed \(\theta\), start \(M_{\theta,0}=1\), and let \(M_{\theta,n}\) be the product of the factors in \eqref{eq:appcompensate} for \(i\le n\). All denominators are positive on the realized true support almost surely. Each product is nonnegative, adapted and has conditional mean at most the preceding product. If the product has a zero factor it stays zero. Applying Ville's inequality gives
@@ -87,7 +87,7 @@ If exploration stops, the process can be held constant after its last real episo
 \paragraph{Step 3. Substitute the ordinary MLE inequality.}
 At refit \(k\) on \(n\) episodes, the log likelihood of the selected fit is at least that of the true model minus \(\xi\). As the true likelihood on the observed sample is finite almost surely, this implies \(q_{\wh\theta_k,i}(X_i,Z_i)>0\) for all \(i\le n\). Therefore at that fit the log of the product is finite and
 \begin{align*}
- \sum_{i=1}^n a_{\wh\theta_k,i}(X_i)
+ \sum_{i=1}^n \Hell_{\wh\theta_k,i}^2(X_i)
  &=\log M_{\wh\theta_k,n}
     -\frac12\sum_{i=1}^n
         \log \frac{q_{\wh\theta_k,i}(X_i,Z_i)}{p_i(X_i,Z_i)}\\
@@ -129,40 +129,40 @@ The last step uses the scaled maximal-leaf mass and \(\pi(j)\le1\). Maximization
 The two proofs use different disjoint collections. Grouping uses equal action strings, and the policy-weighted bound uses the maximal leaves. It does not sum the probabilities of nested tests as though they were disjoint.
 
 \paragraph{First branch: a current-core experiment.}
-Let \(C_h^\theta(\cdot\mid x)\) be the projected record formed by choosing one of the \(U_h\) stage-\(h\) strings uniformly and recording the corresponding observation string through the end of that test. For each listed test \(j\) the record with label \(\alpha(j)\) and outcome \(j\) has mass \(q_h^\theta(x)_j/U_h\). Outcomes missing from the list still occur in the record. Put \(c_h=\Hell^2(C_h^\star,C_h^{Q_k})\). Summing squared-root discrepancies on just the listed records gives
+Let \(C_h^\theta(\cdot\mid x)\) be the projected record formed by choosing one of the \(U_h\) stage-\(h\) strings uniformly and recording the corresponding observation string through the end of that test. For each listed test \(j\) the record with label \(\alpha(j)\) and outcome \(j\) has mass \(q_h^\theta(x)_j/U_h\). Outcomes missing from the list still occur in the record. Put \(\Hell_{\mathrm{cur},h}^2=\Hell^2(C_h^\star,C_h^{\wh\theta_k})\). Summing squared-root discrepancies on just the listed records gives
 \begin{align*}
  \frac1{U_h}\sum_j
- \big(\sqrt{q_h^\star(x)_j}-\sqrt{q_h^{Q_k}(x)_j}\big)^2
+ \big(\sqrt{q_h^\star(x)_j}-\sqrt{q_h^{\wh\theta_k}(x)_j}\big)^2
  &\le \sum_{\omega}
-  \big(\sqrt{C_h^\star(\omega\mid x)}-\sqrt{C_h^{Q_k}(\omega\mid x)}\big)^2\\
- &=2c_h .
+  \big(\sqrt{C_h^\star(\omega\mid x)}-\sqrt{C_h^{\wh\theta_k}(\omega\mid x)}\big)^2\\
+ &=2\Hell_{\mathrm{cur},h}^2 .
 \end{align*}
-Apply \eqref{eq:appmass} at scales one. This proves \(\fused{\Delta q}^2\le8U_h c_h\).
+Apply \eqref{eq:appmass} at scales one. This proves \(\fused{\Delta q}^2\le8U_h \Hell_{\mathrm{cur},h}^2\).
 
 \paragraph{Second branch: a joint one-step-plus-core experiment.}
-Let \(D_h^\theta(\cdot\mid x)\) be the record that observes \(o\), samples \(a\) uniformly, then samples a uniform next-stage string. At a record containing \(o,a,\alpha\) and a listed next outcome \(j\) with \(\alpha(j)=\alpha\), its probability is
+Let \(C_{h,\mathrm{step}}^\theta(\cdot\mid x)\) be the record that observes \(o\), samples \(a\) uniformly, then samples a uniform next-stage string. At a record containing \(o,a,\alpha\) and a listed next outcome \(j\) with \(\alpha(j)=\alpha\), its probability is
 \[
  \frac{P_\theta(o\mid x)q_{h+1}^\theta(xoa)_j}{AU_{h+1}}
  =\frac{z_h^\theta(o,a;x)_j}{AU_{h+1}} .
 \]
-At \(h=H\) the terminal core contributes the single value one and \(U_{H+1}=1\). Here the record only needs \(o_H,a_H\). Put \(d_h=\Hell^2(D_h^\star,D_h^{Q_k})\). Define \(R_{oa}\) as the sum over \(j\) of squared differences of the square roots of the two joint blocks \(z_{oa}\). Then
+At \(h=H\) the terminal core contributes the single value one and \(U_{H+1}=1\). Here the record only needs \(o_H,a_H\). Put \(\Hell_{\mathrm{step},h}^2=\Hell^2(C_{h,\mathrm{step}}^\star,C_{h,\mathrm{step}}^{\wh\theta_k})\). Define \(R_{oa}\) as the sum over \(j\) of squared differences of the square roots of the two joint blocks \(z_{oa}\). Then
 \[
- \sum_{o,a}R_{oa}\le2AU_{h+1}d_h .
+ \sum_{o,a}R_{oa}\le2AU_{h+1}\Hell_{\mathrm{step},h}^2 .
 \]
 For any particular \((o,a)\), apply \eqref{eq:appmass} at scales \(p(o)\) and \(q(o)\). This gives \(\fused{\Delta z_{oa}}^2\le2(p(o)+q(o))R_{oa}\), with a square-root difference of zero when both scales vanish. Hence
 \begin{align*}
  \left(\sum_o\max_a\fused{\Delta z_{oa}}\right)^2
  &\le \left(\sum_o\sqrt{2(p(o)+q(o))}\sqrt{\max_aR_{oa}}\right)^2\\
  &\le 2\left(\sum_o(p(o)+q(o))\right)\sum_o\max_a R_{oa}\\
- &\le 4\sum_{o,a}R_{oa}\le 8AU_{h+1}d_h .
+ &\le 4\sum_{o,a}R_{oa}\le 8AU_{h+1}\Hell_{\mathrm{step},h}^2 .
 \end{align*}
 In particular there is no factor equal to the number of observations. The probabilities \(p(o),q(o)\) are used before summation, and their total is two. The single factor \(A\) is the label probability of the uniformly chosen intervention action.
 
 \paragraph{Assembling the conditional risk.}
-Given the training prefix the fresh fair coin has the same law in both models. Project its two suffix records as above, keeping the coin label. By \eqref{eq:applabelhell} and data processing, \(c_h+d_h\le 2a_{\wh\theta_k,i}(X_i)\). For an initial-core training episode there is no coin and no roll-in. Its whole log projects to \(C_1^\theta(\cdot\mid\varnothing)\), so \(c_1\le a_{\wh\theta_k,i}(\varnothing)\). This distinguishes the root budget from a sum over stage-one rows even though both concern the empty history.
+Given the training prefix the fresh fair coin has the same law in both models. Project its two suffix records as above, keeping the coin label. By \eqref{eq:applabelhell} and data processing, \(\Hell_{\mathrm{cur},h}^2+\Hell_{\mathrm{step},h}^2\le 2\Hell_{\wh\theta_k,i}^2(X_i)\). For an initial-core training episode there is no coin and no roll-in. Its whole log projects to \(C_1^\theta(\cdot\mid\varnothing)\), so \(\Hell_{\mathrm{cur},1}^2\le \Hell_{\wh\theta_k,i}^2(\varnothing)\). This distinguishes the root budget from a sum over stage-one rows even though both concern the empty history.
 
 \subsection{Two expansions of a trajectory-law difference}\label{app:product}
-Fix a physical trajectory. Write \(T_h=B_h^\star(o_h,a_h)\), \(S_h=B_h^{Q_k}(o_h,a_h)\), \(q=q_1^\star\), \(\hat q=q_1^{Q_k}\), and \(T_{j:i}=T_j\cdots T_i\) for \(j\ge i\), with empty products interpreted as the appropriate identity. Define \(S_{j:i}\) likewise. To derive the expansion with fitted prefixes, compare the products \(T_{H:h+1}S_{h:1}\) and \(T_{H:h}S_{h-1:1}\). Their difference is \(T_{H:h+1}(T_h-S_h)S_{h-1:1}\) in the order true minus fitted. Summation over \(h\) cancels the intermediate products. Add the initial-vector difference through \(T_{H:1}\). For the other direction interchange which product is used before the difference and add the initial-vector difference through \(S_{H:1}\). This gives the two identities
+Fix a physical trajectory. Write \(T_h=B_h^\star(o_h,a_h)\), \(S_h=B_h^{\wh\theta_k}(o_h,a_h)\), \(q=q_1^\star\), \(\hat q=q_1^{\wh\theta_k}\), and \(T_{j:i}=T_j\cdots T_i\) for \(j\ge i\), with empty products interpreted as the appropriate identity. Define \(S_{j:i}\) likewise. To derive the expansion with fitted prefixes, compare the products \(T_{H:h+1}S_{h:1}\) and \(T_{H:h}S_{h-1:1}\). Their difference is \(T_{H:h+1}(T_h-S_h)S_{h-1:1}\) in the order true minus fitted. Summation over \(h\) cancels the intermediate products. Add the initial-vector difference through \(T_{H:1}\). For the other direction interchange which product is used before the difference and add the initial-vector difference through \(S_{H:1}\). This gives the two identities
 \begin{align}
  T_{H:1}q-S_{H:1}\hat q
  &=T_{H:1}(q-\hat q)+\sum_{h=1}^H
@@ -172,14 +172,14 @@ Fix a physical trajectory. Write \(T_h=B_h^\star(o_h,a_h)\), \(S_h=B_h^{Q_k}(o_h
        S_{H:h+1}(T_h-S_h)T_{h-1:1}q .\label{eq:appbackward}
 \end{align}
 
-To sum the first identity, multiply each scalar summand by the probability of that action sequence under the policy along the displayed trajectory. By the observable-operator identity, \(S_{h-1:1}\hat q\) is \(\hat q_h(x)\) multiplied by the fitted likelihood of the observations in \(x\) under its imposed actions. It is zero if that likelihood vanishes. The action weights up to \(h-1\) turn the likelihood into \(P_{Q_k}^\pi(x)\). At stage \(h\) the action weight is \(\pi_h(a\mid x,o)\). The remaining action weights, with the history held fixed, form one of the policies over which the suffix norm is maximized. Thus writing \(\alpha_x(a\mid o)=\pi_h(a\mid x,o)\), the half absolute mass of the \(h\)th summand is bounded by
+To sum the first identity, multiply each scalar summand by the probability of that action sequence under the policy along the displayed trajectory. By the observable-operator identity, \(S_{h-1:1}\hat q\) is \(\hat q_h(x)\) multiplied by the fitted likelihood of the observations in \(x\) under its imposed actions. It is zero if that likelihood vanishes. The action weights up to \(h-1\) turn the likelihood into \(P_{\wh\theta_k}^\pi(x)\). At stage \(h\) the action weight is \(\pi_h(a\mid x,o)\). The remaining action weights, with the history held fixed, form one of the policies over which the suffix norm is maximized. Thus writing \(\sigma_x(a\mid o)=\pi_h(a\mid x,o)\), the half absolute mass of the \(h\)th summand is bounded by
 \[
- \sum_x P_{Q_k}^\pi(x)
-  \tfrac12\sum_{o,a}\alpha_x(a\mid o)
+ \sum_x P_{\wh\theta_k}^\pi(x)
+  \tfrac12\sum_{o,a}\sigma_x(a\mid o)
     \pn{\mathcal B_{H:h+1}^\star
-             (B_h^\star(o,a)-B_h^{Q_k}(o,a))\hat q_h(x)}.
+             (B_h^\star(o,a)-B_h^{\wh\theta_k}(o,a))\hat q_h(x)}.
 \]
-Maximizing over the current action rule gives \(\mathbb E_{Q_k,\pi}F_h(\hat q_h(x))\). The initial term similarly gives \(F_0\), because the weights are now those of one complete policy. This is \eqref{eq:telescope}. Applying the same steps to \eqref{eq:appbackward} gives \eqref{eq:reverse}, with fitted suffix operators and a true prefix distribution. Its use for a logged controller follows from \eqref{eq:applogtv} and the common marginal action kernel in Appendix~\ref{app:logged}.
+Maximizing over the current action rule gives \(\mathbb E_{\wh\theta_k,\pi}F_h(\hat q_h(x))\). The initial term similarly gives \(F_0\), because the weights are now those of one complete policy. This is \eqref{eq:telescope}. Applying the same steps to \eqref{eq:appbackward} gives \eqref{eq:reverse}, with fitted suffix operators and a true prefix distribution. Its use for a logged controller follows from \eqref{eq:applogtv} and the common marginal action kernel in Appendix~\ref{app:logged}.
 
 In particular, the forward expansion evaluates errors under the same model used for exploration planning. The reverse expansion evaluates them at true histories under the diagnostic, where the covariance used for counting rounds is defined.
 
@@ -187,17 +187,17 @@ In particular, the forward expansion evaluates errors under the same model used 
 For clarity we first describe the direction chosen at a query history, then bound its evaluations at historical histories. These steps prove Proposition~\ref{prop:cert}.
 
 \paragraph{Step 1. Represent a local error in lifted coordinates.}
-Fix \(h\) and \(x\) and pick a maximizing current action rule \(\alpha(a\mid o)\) in \eqref{eq:F}. For each branch choose a suffix policy and signs attaining the suffix norm at the vector \((B_h^\star(o,a)-\hat B_h(o,a))\hat q_h(x)\). Existence follows from the finite set of suffix trajectories and the compact product of policy simplices; signs can be taken from \(\{-1,1\}\) at each suffix, with arbitrary choice at zeros. These selections define a row \(d_{oa}\) by summing the true suffix operators with the selected signs and policy weights. Its value agrees with the suffix norm at the query vector, and \(|d_{oa}^\top y|\le\pn{\mathcal B_{H:h+1}^\star y}\) for every signed \(y\).
+Fix \(h\) and \(x\) and pick a maximizing current action rule \(\sigma(a\mid o)\) in \eqref{eq:F}. For each branch choose a suffix policy and signs attaining the suffix norm at the vector \((B_h^\star(o,a)-\hat B_h(o,a))\hat q_h(x)\). Existence follows from the finite set of suffix trajectories and the compact product of policy simplices; signs can be taken from \(\{-1,1\}\) at each suffix, with arbitrary choice at zeros. These selections define a row \(r_{oa}^\top\) by summing the true suffix operators with the selected signs and policy weights. Its value agrees with the suffix norm at the query vector, and \(|r_{oa}^\top y|\le\pn{\mathcal B_{H:h+1}^\star y}\) for every signed \(y\).
 
 Set
 \[
- u^\top=\tfrac12\sum_{o,a}\alpha(a\mid o)d_{oa}^\top B_h^\star(o,a),
+ u^\top=\tfrac12\sum_{o,a}\sigma(a\mid o)r_{oa}^\top B_h^\star(o,a),
  \qquad
- w_{oa}^\top=-\tfrac12\alpha(a\mid o)d_{oa}^\top.
+ w_{oa}^\top=-\tfrac12\sigma(a\mid o)r_{oa}^\top.
 \]
-The value of \(g_v\) on \(\hat\phi_h(x)\) equals \(F_h(\hat q_h(x))\), because \(\hat z_{oa}=\hat B_h(o,a)\hat q_h(x)\). The row \(2u^\top\) is the signed row of a single full continuation: after observing \(o\), choose \(a\) according to \(\alpha\), then run the selected policy for that branch. Thus \(|2u^\top y|\le\pn{\mathcal B_{H:h}^\star y}\) for all \(y\). This gives \(\dual u\le\Lambda_B/2\). The suffix bound yields \(\dual{w_{oa}}\le\alpha(a\mid o)\Lambda_B/2\), using the scalar identity norm for a terminal block. Summing over \(a\) proves the second constraint of \eqref{eq:geometry}. Thus \(v\in\mathcal K_h\).
+The inner product \(\ip{v}{\hat\phi_h(x)}\) equals \(F_h(\hat q_h(x))\), because \(\hat z_{oa}=\hat B_h(o,a)\hat q_h(x)\). The row \(2u^\top\) is the signed row of a single full continuation: after observing \(o\), choose \(a\) according to \(\sigma\), then run the selected policy for that branch. Thus \(|2u^\top y|\le\pn{\mathcal B_{H:h}^\star y}\) for all \(y\). This gives \(\dual u\le\Lambda_B/2\). The suffix bound yields \(\dual{w_{oa}}\le\sigma(a\mid o)\Lambda_B/2\), using the scalar identity norm for a terminal block. Summing over \(a\) proves the second constraint of \eqref{eq:geometry}. Thus \(v\in\mathcal K_h\).
 
-Fix this same \(v\) as the query varies to \(x'\). Its retained action rule and suffix policies are admissible in the definition of \(F_h(\hat q_h(x'))\). Flipping all signs shows that the negative of the evaluation is also dominated. Therefore \(|g_v(\hat\phi_h(x'))|\le F_h(\hat q_h(x'))\) for every \(x'\). Only the query used to select the direction has an equality. The domination at all histories makes it possible to check this one selected direction on an entire historical buffer.
+Fix this same \(v\) as the query varies to \(x'\). Its retained action rule and suffix policies are admissible in the definition of \(F_h(\hat q_h(x'))\). Flipping all signs shows that the negative of the evaluation is also dominated. Therefore \(|\ip{v}{\hat\phi_h(x')}|\le F_h(\hat q_h(x'))\) for every \(x'\). Only the query used to select the direction has an equality. The domination at all histories makes it possible to check this one selected direction on an entire historical buffer.
 
 \paragraph{Step 2. Calibrate the local error and the drift.}
 At any designated training history write \(\Delta q=\hat q-q^\star\) and \(\Delta z_{oa}=\hat z_{oa}-z_{oa}^\star\). The input to each true suffix in \(F_h\) can be split as
@@ -205,14 +205,14 @@ At any designated training history write \(\Delta q=\hat q-q^\star\) and \(\Delt
   (B_h^\star(o,a)-\hat B_h(o,a))\hat q
    = B_h^\star(o,a)\Delta q-\Delta z_{oa}.
 \]
-In the first term, sum the suffix norms over \((o,a)\) with weights \(\alpha(a\mid o)\). This is bounded by the full true continuation norm on \(\Delta q\): the maximizing suffix policies can be chosen separately after each branch and joined into a stage-\(h\) policy. In the second term the suffix stability bound applies separately and \(\sum_a\alpha(a\mid o)=1\) yields the maximum over actions. Consequently
+In the first term, sum the suffix norms over \((o,a)\) with weights \(\sigma(a\mid o)\). This is bounded by the full true continuation norm on \(\Delta q\): the maximizing suffix policies can be chosen separately after each branch and joined into a stage-\(h\) policy. In the second term the suffix stability bound applies separately and \(\sum_a\sigma(a\mid o)=1\) yields the maximum over actions. Consequently
 \[
  F_h(\hat q)\le \tfrac{\Lambda_B}{2}
  \left(\fused{\Delta q}+\sum_o\max_a\fused{\Delta z_{oa}}\right).
 \]
 For any feasible \(v\in\mathcal K_h\), the triangle inequality and duality give
 \begin{align*}
- |g_v(\hat\phi_h-\phi_h^\star)|
+ |\ip{v}{\hat\phi_h-\phi_h^\star}|
  &\le \dual u\fused{\Delta q}
     +\sum_o\left(\sum_a\dual{w_{oa}}\right)
                  \max_a\fused{\Delta z_{oa}}\\
@@ -221,13 +221,13 @@ For any feasible \(v\in\mathcal K_h\), the triangle inequality and duality give
 \end{align*}
 Both squared quantities are at most
 \[
-  \frac{\Lambda_B^2}{2}\big(8U_h c_h+8AU_{h+1}d_h\big)
-  \le 4Y(c_h+d_h)
-  \le 8Y a_{\wh\theta_k,i}(X_i).
+  \frac{\Lambda_B^2}{2}\big(8U_h \Hell_{\mathrm{cur},h}^2+8AU_{h+1}\Hell_{\mathrm{step},h}^2\big)
+  \le 4Y(\Hell_{\mathrm{cur},h}^2+\Hell_{\mathrm{step},h}^2)
+  \le 8Y \Hell_{\wh\theta_k,i}^2(X_i).
 \]
 The drift bound is uniform over the structured coefficient ball. In particular it remains valid for a coefficient selected after seeing the whole buffer.
 
-For the root, \(F_0\le \Lambda_B\fused{\Delta q_1}/2\). The initial experiment and \eqref{eq:appmass} yield \(\fused{\Delta q_1}^2\le8U c_1\), so \(F_0^2\le2Y a_{\wh\theta_k,i}(\varnothing)\) in each initial episode. Also \(F_0\le W\) since each initial state has fused norm at most \(\sqrt U\). Thus the root obtains its own feasible scalar direction.
+For the root, \(F_0\le \Lambda_B\fused{\Delta q_1}/2\). The initial experiment and \eqref{eq:appmass} yield \(\fused{\Delta q_1}^2\le8U \Hell_{\mathrm{cur},1}^2\), so \(F_0^2\le2Y \Hell_{\wh\theta_k,i}^2(\varnothing)\) in each initial episode. Also \(F_0\le W\) since each initial state has fused norm at most \(\sqrt U\). Thus the root obtains its own feasible scalar direction.
 
 \paragraph{Step 3. Sum over the partition of the logged data.}
 Let \(\mathcal T_h\) be the episode indices generating \(\mathcal I_h\), with multiplicity, and \(\mathcal T_0\) the indices of the \(N_0\) initial episodes. These sets are disjoint. Step 2 and the likelihood event give
@@ -235,16 +235,16 @@ Let \(\mathcal T_h\) be the episode indices generating \(\mathcal I_h\), with mu
  N_0F_0^2+\sum_{h=1}^H\sum_{x_i\in\mathcal I_h}F_h(\hat q_h(x_i))^2
  &\le
  8Y\sum_{h=0}^H\sum_{i\in\mathcal T_h}
-     a_{\wh\theta_k,i}(X_i)
+     \Hell_{\wh\theta_k,i}^2(X_i)
  \le S .
 \end{align*}
-For any stage \(h\), the query direction in Step 1 has squared historical energy at most the corresponding summand on the left, hence at most \(S\). Thus it is feasible in \eqref{eq:program} and \(F_h(\hat q_h(x))\le b_h(x)\). The scalar direction \(F_0\) is feasible in its root program. The summed inequality with a single \(S\) does not mean that the implementable programs share one constraint; each stage uses the same upper bound, which is available before solving the query. When transporting all fitted feasible coefficients at once in Appendix~\ref{app:C}, the fitted energy can consequently be as large as \(LS\).
+For any stage \(h\), the query direction in Step 1 has squared historical energy at most the corresponding summand on the left, hence at most \(S\). Thus it is feasible in \eqref{eq:program} and \(F_h(\hat q_h(x))\le b_{k,h}(x)\). The scalar direction \(F_0\) is feasible in its root program, so \(F_0\le b_{k,0}\). The summed inequality with a single \(S\) does not mean that the implementable programs share one constraint; each stage uses the same upper bound, which is available before solving the query. When transporting all fitted feasible coefficients at once in Appendix~\ref{app:C}, the fitted energy can consequently be as large as \((H+1)S\).
 
 Finally each valid lift satisfies
 \[
-  |g_v(\phi_h^\theta(x))|
+  |\ip{v}{\phi_h^\theta(x)}|
   \le \tfrac{\Lambda_B}{2}\sqrt U
        +\tfrac{\Lambda_B}{2}\sum_oP_\theta(o\mid x)\sqrt U
   =W.
 \]
-This uses \(\fused{z_{oa}^\theta}\le P_\theta(o\mid x)\sqrt U\) and the action-summed norm constraint. The zero coefficient is feasible, so the exact reward is nonnegative and at most \(LW\) over the entire trajectory, including the root. Substituting the stagewise error domination into \eqref{eq:telescope} proves the stopping certificate.
+This uses \(\fused{z_{oa}^\theta}\le P_\theta(o\mid x)\sqrt U\) and the action-summed norm constraint. The zero coefficient is feasible, so the exact reward is nonnegative and at most \((H+1)W\) over the entire trajectory, including the root. Substituting the stagewise error domination into \eqref{eq:telescope} proves the stopping certificate.

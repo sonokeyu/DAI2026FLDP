@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" width="1440" height="810">
+  <defs>
+    <!-- Sleek V-arrowhead with refX inside solid body so flow lines never poke through -->
+    <marker id="arrow" viewBox="0 0 16 14" refX="6" refY="7" markerWidth="16" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 15 7 L 1 12.5 L 5 7 Z" fill="#111111"/>
+    </marker>
+
+    <style>
+      .title-text {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 21px;
+        font-weight: 700;
+        font-style: italic;
+        fill: #111111;
+      }
+      .label-lg {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        font-style: italic;
+        fill: #111111;
+      }
+      .label-md {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 18.5px;
+        font-weight: 700;
+        font-style: italic;
+        fill: #111111;
+      }
+      .label-sub {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        font-style: normal;
+        fill: #222222;
+      }
+      .sub {
+        font-size: 72%;
+        baseline-shift: sub;
+      }
+      .sup {
+        font-size: 72%;
+        baseline-shift: super;
+      }
+      .dashed-box {
+        stroke: #111111;
+        stroke-width: 3.2;
+        stroke-dasharray: 11 7;
+      }
+      .pill-header {
+        stroke: #111111;
+        stroke-width: 2.8;
+      }
+      .highlight-card {
+        fill: #E2F0DA;
+        stroke: #8DA884;
+        stroke-width: 2.3;
+        stroke-dasharray: 3.5 3.5;
+      }
+      .flow-line {
+        fill: none;
+        stroke: #111111;
+        stroke-width: 3.1;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect x="0" y="0" width="1440" height="810" fill="#FFFFFF"/>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP-LEFT DASHED CONTAINER: Decoupled Exploration Loop (Alg. 1)     -->
+  <!-- ===================================================================== -->
+  <rect x="56" y="54" width="902" height="354" rx="22" fill="#FFFFFF" class="dashed-box"/>
+  <rect x="279" y="34" width="456" height="40" rx="8" fill="#E2F0DA" class="pill-header"/>
+  <text x="507" y="61" text-anchor="middle" class="title-text">Decoupled Exploration Loop (Alg. 1<tspan dx="1.5">)</tspan></text>
+
+  <!-- Icon 1: Logs D, {I_h} (Stacked Database Cylinder + Document Sheet) -->
+  <g transform="translate(96, 108)">
+    <!-- Background folded document -->
+    <path d="M 38 4 L 78 4 L 94 20 L 94 96 L 38 96 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.6" stroke-linejoin="round"/>
+    <path d="M 78 4 L 78 20 L 94 20" fill="none" stroke="#111111" stroke-width="3.2" stroke-linejoin="round"/>
+    <line x1="66" y1="36" x2="84" y2="36" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="66" y1="50" x2="84" y2="50" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="66" y1="64" x2="84" y2="64" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="66" y1="78" x2="84" y2="78" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Foreground stacked database cylinder -->
+    <path d="M 8 28 L 8 88 C 8 98 62 98 62 88 L 62 28 Z" fill="#111111"/>
+    <ellipse cx="35" cy="28" rx="27" ry="10.5" fill="#111111" stroke="#FFFFFF" stroke-width="2.8"/>
+    <path d="M 8 48 C 8 58 62 58 62 48" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M 8 68 C 8 78 62 78 62 68" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <!-- Indicator dots -->
+    <circle cx="48" cy="44" r="2.3" fill="#FFFFFF"/>
+    <circle cx="48" cy="64" r="2.3" fill="#FFFFFF"/>
+    <circle cx="48" cy="84" r="2.3" fill="#FFFFFF"/>
+  </g>
+  <text x="148" y="242" text-anchor="middle" class="label-lg">
+    Logs D, {I<tspan class="sub">h</tspan><tspan dx="1.5">}</tspan>
+  </text>
+
+  <!-- Arrow 1: Logs -> Fitted Model (Ordinary MLE) -->
+  <line x1="216" y1="168" x2="395" y2="168" class="flow-line" marker-end="url(#arrow)"/>
+  <!-- Bell curve / likelihood icon above Arrow 1 -->
+  <g transform="translate(278, 100)">
+    <polyline points="2,4 2,52 68,52" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 8 50 C 20 50, 24 10, 35 10 C 46 10, 50 50, 62 50" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="35" y1="10" x2="35" y2="52" stroke="#111111" stroke-width="1.8" stroke-dasharray="3 3"/>
+  </g>
+  <text x="310" y="198" text-anchor="middle" class="label-md">Ordinary MLE</text>
+
+  <!-- Icon 2: Fitted Model θ̂_k (Document + Gear) -->
+  <g transform="translate(432, 108)">
+    <!-- Document body -->
+    <path d="M 8 4 L 62 4 L 80 22 L 80 96 L 8 96 Z" fill="#111111"/>
+    <path d="M 60 4 L 60 24 L 80 24 Z" fill="#FFFFFF"/>
+    <path d="M 60 4 L 80 24 L 60 24 Z" fill="#111111" opacity="0.22"/>
+    <!-- White text lines -->
+    <line x1="20" y1="30" x2="48" y2="30" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <line x1="20" y1="45" x2="66" y2="45" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <line x1="20" y1="60" x2="54" y2="60" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <line x1="20" y1="75" x2="46" y2="75" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <!-- Gear badge bottom-right -->
+    <g transform="translate(76, 76)">
+      <circle cx="0" cy="0" r="23" fill="#FFFFFF"/>
+      <path d="M -5 -22 L 5 -22 L 7 -15 A 16 16 0 0 1 12 -12 L 18 -15 L 22 -8 L 16 -4 A 16 16 0 0 1 16 4 L 22 8 L 18 15 L 12 12 A 16 16 0 0 1 7 15 L 5 22 L -5 22 L -7 15 A 16 16 0 0 1 -12 12 L -18 15 L -22 8 L -16 4 A 16 16 0 0 1 -16 -4 L -22 -8 L -18 -15 L -12 -12 A 16 16 0 0 1 -7 -15 Z"
+            fill="#FFFFFF" stroke="#111111" stroke-width="3.2" stroke-linejoin="round"/>
+      <circle cx="0" cy="0" r="7.5" fill="none" stroke="#111111" stroke-width="3.2"/>
+    </g>
+  </g>
+  <text x="532" y="242" text-anchor="end" class="label-lg">Fitted Model</text>
+  <text x="538" y="242" text-anchor="start" class="label-lg">θ<tspan class="sub">k</tspan></text>
+  <!-- Crisp vector hat above italic theta to avoid combining-mark overlap -->
+  <polyline points="539,222 546,217 551,222" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Arrow 2: Fitted Model -> Policy (SOCP Bonus) -->
+  <line x1="560" y1="168" x2="743" y2="168" class="flow-line" marker-end="url(#arrow)"/>
+  <!-- Second-Order Cone + Dual Vector Icon above Arrow 2 (exact geometric tangents) -->
+  <g transform="translate(626, 148) rotate(-42)">
+    <!-- Exact tangent rays from apex (0,0) to ellipse centered at (46,0), rx=11, ry=21 -->
+    <line x1="0" y1="0" x2="43.37" y2="-20.39" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="43.37" y2="20.39" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Cone rim ellipse (spacious open mouth from x=35 to x=57) -->
+    <ellipse cx="46" cy="0" rx="11" ry="21" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+    <!-- Secondary dashed interior vector: arrowhead sits strictly in open mouth, zero rim contact -->
+    <g transform="rotate(12)">
+      <line x1="8" y1="0" x2="47" y2="0" stroke="#111111" stroke-width="2.0" stroke-dasharray="3.2 3.2" stroke-linecap="round"/>
+      <polyline points="43,-4 49,0 43,4" fill="none" stroke="#111111" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- Primary solid dual vector protruding along axis -->
+    <line x1="0" y1="0" x2="68" y2="0" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+    <polyline points="61,-5.5 69,0 61,5.5" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="656" y="198" text-anchor="middle" class="label-md">SOCP Bonus (u, w<tspan dx="1.5">)</tspan></text>
+
+  <!-- Highlight Card 1: Policy π^k (Decision Tree Icon) -->
+  <rect x="778" y="92" width="152" height="164" rx="14" class="highlight-card"/>
+  <g transform="translate(806, 108)">
+    <!-- Tree branches -->
+    <path d="M 48 26 L 48 39 M 22 39 L 74 39 M 22 39 L 22 50 M 74 39 L 74 50" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 22 72 L 22 83 M 10 83 L 34 83 M 10 83 L 10 92 M 34 83 L 34 92" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 74 72 L 74 83 M 62 83 L 86 83 M 62 83 L 62 92 M 86 83 L 86 92" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Root & internal nodes -->
+    <rect x="35" y="4" width="26" height="22" rx="5" fill="#111111"/>
+    <rect x="9" y="50" width="26" height="22" rx="5" fill="#111111"/>
+    <rect x="61" y="50" width="26" height="22" rx="5" fill="#111111"/>
+    <!-- Leaf nodes -->
+    <circle cx="10" cy="96" r="7.5" fill="#111111"/>
+    <circle cx="34" cy="96" r="7.5" fill="#111111"/>
+    <circle cx="62" cy="96" r="7.5" fill="#111111"/>
+    <circle cx="86" cy="96" r="7.5" fill="#111111"/>
+  </g>
+  <text x="854" y="242" text-anchor="middle" class="label-lg">
+    Policy π<tspan class="sup">k</tspan>
+  </text>
+
+  <!-- Feedback Loop (> 3ε/16): Training Batch & Nested Cut Batch -->
+  <!-- Shared trunk down from Policy π^k -->
+  <path d="M 854 256 L 854 304 Q 854 318 840 318 L 162 318 Q 148 318 148 304 L 148 269"
+        class="flow-line" marker-end="url(#arrow)"/>
+  <path d="M 854 304 L 854 364 Q 854 378 840 378 L 162 378 Q 148 378 148 364 L 148 304"
+        class="flow-line"/>
+  <text x="842" y="284" text-anchor="end" class="label-md" font-size="16">est. bonus &gt; 3ε/16</text>
+  <text x="842" y="304" text-anchor="end" class="label-sub" font-size="14.5">(collect both batches)</text>
+
+  <!-- Coin-flip icon + Training Batch label -->
+  <g transform="translate(352, 275)">
+    <!-- Curved flip arrow -->
+    <path d="M 4 14 A 15 15 0 0 1 20 2" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round"/>
+    <polyline points="15,0 21,2 17,7" fill="none" stroke="#111111" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tilted coin -->
+    <ellipse cx="20" cy="21" rx="13" ry="8.5" transform="rotate(-38 20 21)" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+    <ellipse cx="22" cy="23" rx="13" ry="8.5" transform="rotate(-38 22 23)" fill="#FFFFFF" stroke="#111111" stroke-width="2.2"/>
+    <ellipse cx="20" cy="21" rx="8.5" ry="5" transform="rotate(-38 20 21)" fill="none" stroke="#111111" stroke-width="1.4"/>
+  </g>
+  <text x="396" y="303" text-anchor="start" class="label-md">
+    Training Batch → D &amp; {I<tspan class="sub">h</tspan><tspan dx="1.5">}</tspan>
+  </text>
+
+  <!-- Scissors + cut icon + Nested Cut label -->
+  <g transform="translate(350, 337)">
+    <!-- Dashed cut line -->
+    <line x1="20" y1="18" x2="40" y2="18" stroke="#111111" stroke-width="2.1" stroke-dasharray="3.5 3"/>
+    <!-- Scissors blades -->
+    <line x1="12" y1="12" x2="34" y2="27" stroke="#111111" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="12" y1="24" x2="34" y2="9" stroke="#111111" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Scissors handles -->
+    <circle cx="8" cy="10" r="5" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+    <circle cx="8" cy="26" r="5" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+  </g>
+  <text x="396" y="363" text-anchor="start" class="label-md">
+    Nested Cut E<tspan class="sub">j</tspan>(ρ<tspan class="sub">k</tspan><tspan dx="1.5">)</tspan> → D only
+  </text>
+
+  <!-- ===================================================================== -->
+  <!-- 2. BRIDGE ARROW: Transfer (Prop. 4.4)                                 -->
+  <!-- ===================================================================== -->
+  <line x1="148" y1="408" x2="148" y2="473" class="flow-line" marker-end="url(#arrow)"/>
+  <text x="166" y="453" text-anchor="start" class="label-md">Transfer (Prop. 4.4<tspan dx="1.5">)</tspan></text>
+
+  <!-- ===================================================================== -->
+  <!-- 3. BOTTOM-LEFT DASHED CONTAINER: Analysis Only                        -->
+  <!-- ===================================================================== -->
+  <rect x="56" y="488" width="902" height="276" rx="22" fill="#FFFFFF" class="dashed-box"/>
+  <rect x="205" y="468" width="604" height="40" rx="8" fill="#E2F0DA" class="pill-header"/>
+  <text x="507" y="495" text-anchor="middle" class="title-text">Analysis Only: Fixed True Basis (Unknown Rank r<tspan dx="1.5">)</tspan></text>
+
+  <!-- Upper Analysis Track: Coverage Gap -> Empirical Σ_k (+log 2) -->
+  <text x="196" y="583" text-anchor="middle" class="label-lg">Coverage Gap</text>
+  <line x1="306" y1="576" x2="415" y2="576" class="flow-line" marker-end="url(#arrow)"/>
+
+  <rect x="444" y="522" width="116" height="108" rx="12" class="highlight-card"/>
+  <!-- Expanding Ellipsoid Icon 1 -->
+  <g transform="translate(456, 530)">
+    <!-- Crossing mathematical axes with filled arrowheads -->
+    <line x1="14" y1="86" x2="14" y2="10" stroke="#111111" stroke-width="2.6" stroke-linecap="round"/>
+    <polygon points="14,3 9.5,13 18.5,13" fill="#111111"/>
+    <line x1="4" y1="76" x2="80" y2="76" stroke="#111111" stroke-width="2.6" stroke-linecap="round"/>
+    <polygon points="87,76 77,71.5 77,80.5" fill="#111111"/>
+    <!-- Inner solid & outer dashed ellipsoids with generous corridor for arrowheads -->
+    <ellipse cx="44" cy="50" rx="19" ry="7.5" transform="rotate(-43 44 50)" fill="none" stroke="#111111" stroke-width="2.5"/>
+    <ellipse cx="51" cy="43" rx="35" ry="21" transform="rotate(-43 51 43)" fill="none" stroke="#111111" stroke-width="2.4" stroke-dasharray="3.8 3.2"/>
+    <!-- Dashed expansion arrows: every chevron floats cleanly between inner (7.5) and outer (20) rims -->
+    <g transform="translate(44, 50) rotate(-43)">
+      <line x1="2" y1="0" x2="36" y2="0" stroke="#111111" stroke-width="1.9" stroke-dasharray="3 2.5"/>
+      <polyline points="31,-4 37,0 31,4" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="0" y1="-15.5" x2="0" y2="15.5" stroke="#111111" stroke-width="1.9" stroke-dasharray="2.8 2.4"/>
+      <polyline points="-3.5,-12.5 0,-16.5 3.5,-12.5" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="-3.5,12.5 0,16.5 3.5,12.5" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <line x1="560" y1="576" x2="1033" y2="576" class="flow-line" marker-end="url(#arrow)"/>
+  <text x="584" y="609" text-anchor="start" class="label-lg">
+    Empirical Σ<tspan class="sub">k</tspan> (+log 2<tspan dx="1.5">)</tspan>
+  </text>
+
+  <!-- Either-or cue between the two analysis cases -->
+  <text x="196" y="644" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" font-style="italic" fill="#555555">or</text>
+
+  <!-- Lower Analysis Track: Law Disagreement -> Population Ξ_k (+log 65) -->
+  <text x="196" y="703" text-anchor="middle" class="label-lg">Law Disagreement</text>
+  <line x1="306" y1="696" x2="415" y2="696" class="flow-line" marker-end="url(#arrow)"/>
+
+  <rect x="444" y="642" width="116" height="108" rx="12" class="highlight-card"/>
+  <!-- Expanding Ellipsoid Icon 2 -->
+  <g transform="translate(456, 650)">
+    <!-- Crossing mathematical axes with filled arrowheads -->
+    <line x1="14" y1="86" x2="14" y2="10" stroke="#111111" stroke-width="2.6" stroke-linecap="round"/>
+    <polygon points="14,3 9.5,13 18.5,13" fill="#111111"/>
+    <line x1="4" y1="76" x2="80" y2="76" stroke="#111111" stroke-width="2.6" stroke-linecap="round"/>
+    <polygon points="87,76 77,71.5 77,80.5" fill="#111111"/>
+    <!-- Inner solid & larger outer dashed ellipsoids anchored near bottom-left -->
+    <ellipse cx="43" cy="51" rx="21" ry="10" transform="rotate(-43 43 51)" fill="none" stroke="#111111" stroke-width="2.7"/>
+    <ellipse cx="52" cy="42" rx="36" ry="18.5" transform="rotate(-43 52 42)" fill="none" stroke="#111111" stroke-width="2.5" stroke-dasharray="3.8 3.2"/>
+  </g>
+
+  <line x1="560" y1="696" x2="1033" y2="696" class="flow-line" marker-end="url(#arrow)"/>
+  <text x="584" y="729" text-anchor="start" class="label-lg">
+    Population Ξ<tspan class="sub">k</tspan> (+log 65<tspan dx="1.5">)</tspan>
+  </text>
+
+  <!-- ===================================================================== -->
+  <!-- 4. TOP-RIGHT PEACH BLOCK: Certified Output                            -->
+  <!-- ===================================================================== -->
+  <!-- Arrow from Policy π^k to Certified Output (est. bonus ≤ 3ε/16) -->
+  <line x1="930" y1="168" x2="1057" y2="168" class="flow-line" marker-end="url(#arrow)"/>
+  <text x="1016" y="136" text-anchor="middle" class="label-md" font-size="15.5">est. bonus</text>
+  <text x="1016" y="156" text-anchor="middle" class="label-md" font-size="15.5">≤ 3ε/16</text>
+
+  <rect x="1072" y="54" width="256" height="354" rx="20" fill="#FDE7D7" class="dashed-box"/>
+  <rect x="1096" y="34" width="208" height="40" rx="8" fill="#FDE7D7" class="pill-header"/>
+  <text x="1200" y="61" text-anchor="middle" class="title-text">Certified Output</text>
+
+  <!-- Shield + Checkmark Icon -->
+  <g transform="translate(1144, 114)">
+    <path d="M 56 4 L 106 24 L 106 60 C 106 94 82 118 56 130 C 30 118 6 94 6 60 L 6 24 Z" fill="#111111"/>
+    <polyline points="35,68 50,83 80,50" fill="none" stroke="#FDE7D7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="1200" y="298" text-anchor="middle" class="label-lg">Uniform TV ≤ ε/4</text>
+  <text x="1200" y="346" text-anchor="middle" class="label-lg" font-size="17.5">1 planning call / reward</text>
+
+  <!-- ===================================================================== -->
+  <!-- 5. BOTTOM-RIGHT SAGE CARD: Õ(rH) exploration calls / oracle           -->
+  <!-- ===================================================================== -->
+  <rect x="1048" y="520" width="296" height="224" rx="18" class="highlight-card"/>
+
+  <!-- Clock + Hourglass Icon -->
+  <g transform="translate(1134, 540)">
+    <!-- Clock circle (left-top) -->
+    <circle cx="48" cy="48" r="40" fill="none" stroke="#111111" stroke-width="7"/>
+    <!-- Clock hands -->
+    <polyline points="48,24 48,48 31,61" fill="none" stroke="#111111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Hourglass overlapping bottom-right -->
+    <g transform="translate(62, 40)">
+      <!-- Mask circle/rect behind hourglass -->
+      <rect x="2" y="2" width="44" height="58" rx="6" fill="#E2F0DA"/>
+      <line x1="6" y1="6" x2="42" y2="6" stroke="#111111" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="6" y1="56" x2="42" y2="56" stroke="#111111" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 10 8 C 10 24, 24 28, 24 31 C 24 28, 38 24, 38 8" fill="none" stroke="#111111" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M 10 54 C 10 38, 24 34, 24 31 C 24 34, 38 38, 38 54" fill="none" stroke="#111111" stroke-width="4.5" stroke-linejoin="round"/>
+      <!-- Sand pile -->
+      <polygon points="15,52 33,52 24,41" fill="#111111"/>
+    </g>
+  </g>
+
+  <text x="1196" y="690" text-anchor="middle" class="label-lg" font-size="16.8">Õ(rH<tspan dx="1.5">)</tspan> exploration calls / oracle</text>
+  <text x="1196" y="718" text-anchor="middle" class="label-sub">log(1/ε) dependence</text>
+
+  <!-- Right-side upward loop arrow from Bottom-Right Card into Certified Output -->
+  <path d="M 1344 632 L 1374 632 Q 1388 632 1388 618 L 1388 256 Q 1388 242 1374 242 L 1343 242"
+        class="flow-line" marker-end="url(#arrow)"/>
+  <text x="1410" y="437" text-anchor="middle" class="label-sub" font-size="15" transform="rotate(-90 1410 437)">forces stop by K(r)</text>
+</svg>

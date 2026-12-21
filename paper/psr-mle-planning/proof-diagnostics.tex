@@ -7,14 +7,14 @@ We work at one stage with \(d_h=|\mathcal U_h|\). Group tests by their prescribe
 For a unit body \(C\) write \(h_C(v)=\max_{c\in C}c^\top v\) for its support. To prove the representation we first identify the supports of the two component bodies, then verify their combination in both directions.
 
 \paragraph{Step 1. String groups.}
-Let \(C_{12}\) consist of signed vectors \(s\) for which there are \(d_\alpha\ge0\) with \(|s_j|\le d_\alpha\) for \(j\in I_\alpha\), and \(\|d\|_2\le1\). This is a compact convex body (it is the projection of a closed bounded convex set). For a fixed \(d\), the optimal entries have signs matching \(v_j\) and magnitudes \(d_{\alpha(j)}\). Thus
+Let \(C_{12}\) consist of signed vectors \(s\) for which there are \(\gamma_\alpha\ge0\) with \(|s_j|\le \gamma_\alpha\) for \(j\in I_\alpha\), and \(\|\gamma\|_2\le1\). This is a compact convex body (it is the projection of a closed bounded convex set). For a fixed \(\gamma\), the optimal entries have signs matching \(v_j\) and magnitudes \(\gamma_{\alpha(j)}\). Thus
 \[
- h_{C_{12}}(v)=\max_{d\ge0,\ \|d\|_2\le1}
-     \sum_\alpha d_\alpha\sum_{j\in I_\alpha}|v_j|
+ h_{C_{12}}(v)=\max_{\gamma\ge0,\ \|\gamma\|_2\le1}
+     \sum_\alpha \gamma_\alpha\sum_{j\in I_\alpha}|v_j|
    =\Big(\sum_\alpha\big(\sum_{j\in I_\alpha}|v_j|\big)^2\Big)^{1/2}
    =N_{12}(v).
 \]
-Cauchy--Schwarz gives the upper bound, and \(d\) proportional to the nonnegative vector of within-group absolute sums attains it. When all group sums vanish, any feasible \(d\) attains zero. A budget \(\kappa_1\ge0\) scales this body by \(\kappa_1\), including the zero body when \(\kappa_1=0\).
+Cauchy--Schwarz gives the upper bound, and \(\gamma\) proportional to the nonnegative vector of within-group absolute sums attains it. When all group sums vanish, any feasible \(\gamma\) attains zero. A budget \(\kappa_1\ge0\) scales this body by \(\kappa_1\), including the zero body when \(\kappa_1=0\).
 
 \paragraph{Step 2. Tree realization weights.}
 At the root put unit weight. At each represented observation node copy the weight at the parent to each child observation, since the environment samples the observation. At each action node split the weight among all action children, since the controller chooses their probabilities. For a flow \(p\) with root weight \(\kappa_2\), the constraints are
@@ -33,7 +33,7 @@ The set of vectors \(c=s+t\) with \(s\in \kappa_1C_{12}\), \(t\in \kappa_2C_\Pi\
  \dual c\le \kappa
  \quad\Longleftrightarrow\quad
  \begin{gathered}
-  \exists\,s,t,\kappa_1,\kappa_2,d,p:\quad c=s+t,\quad \kappa_1+\kappa_2\le \kappa,\\
+  \exists\,s,t,\kappa_1,\kappa_2,\gamma,p:\quad c=s+t,\quad \kappa_1+\kappa_2\le \kappa,\\
   \text{with the group and flow constraints above.}
  \end{gathered}
  \label{eq:appconicdual}
@@ -47,13 +47,13 @@ Introduce one such block for \(u\) and one for each \(w_{oa}\). Bound the total 
 We now prove the experiment claim of Lemma~\ref{lem:score} for any feasible certificate of \(\dual c\le \kappa\). The calculations use a valid prediction \(q\) at the point the experiment starts. Neither the randomization nor the score is computed from the unknown value of \(q\).
 
 \paragraph{Group part.}
-Let \(m_s=\sum_\alpha d_\alpha\). If it is positive, choose \(\alpha\) with probability \(d_\alpha/m_s\) and execute the action string. For a listed outcome \(j\) in that group give score \(s_j/d_\alpha\), otherwise give zero. A group with \(d_\alpha=0\) is never drawn and has all its entries of \(s\) equal to zero. The listed outcomes within one group are disjoint. The sum of the score means, multiplied by \(m_s\), is
+Let \(m_s=\sum_\alpha \gamma_\alpha\). If it is positive, choose \(\alpha\) with probability \(\gamma_\alpha/m_s\) and execute the action string. For a listed outcome \(j\) in that group give score \(s_j/\gamma_\alpha\), otherwise give zero. A group with \(\gamma_\alpha=0\) is never drawn and has all its entries of \(s\) equal to zero. The listed outcomes within one group are disjoint. The sum of the score means, multiplied by \(m_s\), is
 \[
- m_s\sum_{\alpha:d_\alpha>0}\frac{d_\alpha}{m_s}
-       \sum_{j\in I_\alpha}q_j\,\frac{s_j}{d_\alpha}
+ m_s\sum_{\alpha:\gamma_\alpha>0}\frac{\gamma_\alpha}{m_s}
+       \sum_{j\in I_\alpha}q_j\,\frac{s_j}{\gamma_\alpha}
   =\sum_j s_jq_j .
 \]
-Each score has absolute value at most one. If \(m_s=0\), the contribution and the mixing weight are zero. By Cauchy--Schwarz \(m_s\le\sqrt{U_h}\,\|d\|_2\le\sqrt{U_h}\,\kappa_1\).
+Each score has absolute value at most one. If \(m_s=0\), the contribution and the mixing weight are zero. By Cauchy--Schwarz \(m_s\le\sqrt{U_h}\,\|\gamma\|_2\le\sqrt{U_h}\,\kappa_1\).
 
 \paragraph{Flow part.}
 If \(\kappa_2>0\), run the policy given by its flow. At a maximal leaf \(j\) with positive weight, return \(t_j/p(j)\). At an exit or a zero-weight leaf return zero. Its score magnitude is at most one. The probability of reaching a scoring leaf is \(p(j)q_j/\kappa_2\): the observation probability is exactly the test prediction under its imposed actions, and the action product is \(p(j)/\kappa_2\). Therefore the mean multiplied by \(\kappa_2\) is \(t^\top q\). Zero-weight leaves have \(t_j=0\) and make no contribution. When \(\kappa_2=0\), the whole flow and signed contribution are zero.
@@ -61,16 +61,16 @@ If \(\kappa_2>0\), run the policy given by its flow. At a maximal leaf \(j\) wit
 \paragraph{Combined block.}
 If \(M_c=m_s+\kappa_2>0\), choose between the two experiments with probabilities \(m_s/M_c\) and \(\kappa_2/M_c\), omitting zero terms. Let \(f_c\) be the score of the selected experiment. Its mean and magnitude obey
 \[
- M_c\,\mathbb E_q^{K_c}f_c=c^\top q,\qquad |f_c|\le1,\qquad
+ M_c\,\mathbb E_q^{\nu_c}f_c=c^\top q,\qquad |f_c|\le1,\qquad
  M_c\le\sqrt{U_h}\,\kappa_1+\kappa_2\le\sqrt{U_h}\,\kappa .
 \]
 If \(M_c=0\), use score zero and any fixed completion, for the same identity. A query's random and terminal choices can be logged, and the generated score is a measurable function of that complete log. The same controller may be used for every model sharing its test list. The identity holds also with a valid predictive version at a zero-probability history; it is integrated only over histories reached by the particular model when forming a full experiment.
 
 \subsection{The two continuations selected at a fitted query}\label{app:branches}
-At each history \(x\) of the frozen fitted model, let the numerical rule return one feasible tuple \((u,(w_{oa})_{o,a})\) and the extended variables above. Denote the fitted lower reward value at \(x\) by \(\widetilde b_h(x)\). It satisfies \(\widetilde b_h(x)\le g_v(\hat\phi_h(x))\), with the approximation error controlled in Appendix~\ref{app:numeric}. We define each continuation in a way that depends only on the query and the returned extended variables.
+At each history \(x\) of the frozen fitted model, let the numerical rule return one feasible tuple \(v=(u,(w_{oa})_{o,a})\) and the extended variables above. Denote the fitted lower reward value at \(x\) by \(\widetilde b_{k,h}(x)\). It satisfies \(\widetilde b_{k,h}(x)\le \ip{v}{\hat\phi_h(x)}\), with the approximation error controlled in Appendix~\ref{app:numeric}. We define each continuation in a way that depends only on the query and the returned extended variables.
 
 \paragraph{Current-core branch.}
-Run \(K_u\) immediately after reaching \(x\) and return \(Z_h^u=M_u f_u\). By the block bound its magnitude is at most \(\sqrt U\Lambda_B/2=W/2\), and for each model
+Run \(\nu_u\) immediately after reaching \(x\) and return \(Z_h^u=M_u f_u\). By the block bound its magnitude is at most \(\sqrt U\Lambda_B/2=W/2\), and for each model
 \[
  \mathbb E_\theta[Z_h^u\mid x]=u^\top q_h^\theta(x).
 \]
@@ -80,12 +80,11 @@ Observe \(o\), and put \(m_{oa}=M_{w_{oa}}\). For every \(o\), the block budget 
 \[
  \sum_a m_{oa}\le\sqrt U\sum_a (\kappa_{1,oa}+\kappa_{2,oa})\le W/2.
 \]
-This bound uses the budgets of the actual returned representation. Choose
-\(\alpha(a\mid o,x)\ge m_{oa}/(W/2)\) by putting the spare mass on a fixed action. Execute \(K_{w_{oa}}\) after sampling \(a\), and report
+This bound uses the budgets of the actual returned representation. Set \(\sigma(a\mid o,x)=m_{oa}/\sum_{a'}m_{oa'}\) whenever \(\sum_{a'}m_{oa'}>0\) (and put probability one on a fixed action otherwise). This rational distribution automatically satisfies \(\sigma(a\mid o,x)\ge m_{oa}/(W/2)\). Execute \(\nu_{w_{oa}}\) after sampling \(a\), and report
 \[
  Z_h^w=
  \begin{cases}
- \dfrac{m_{oa}}{\alpha(a\mid o,x)}f_{w_{oa}}, & m_{oa}>0,\\
+ \dfrac{m_{oa}}{\sigma(a\mid o,x)}f_{w_{oa}}, & m_{oa}>0,\\
  0,&m_{oa}=0 .
  \end{cases}
 \]
@@ -94,7 +93,7 @@ If \(m_{oa}>0\) then the denominator is positive, and the magnitude is at most \
  \mathbb E_\theta[Z_h^w\mid x]
  &=\sum_o P_\theta(o\mid x)
           \sum_{a:m_{oa}>0} m_{oa}\,
-                \mathbb E_{q_{h+1}^\theta(xoa)}^{K_{w_{oa}}} f_{w_{oa}}\\
+                \mathbb E_{q_{h+1}^\theta(xoa)}^{\nu_{w_{oa}}} f_{w_{oa}}\\
  &=\sum_{o,a} P_\theta(o\mid x)\,
                   w_{oa}^\top q_{h+1}^\theta(xoa)
    =\sum_{o,a}w_{oa}^\top z_h^\theta(o,a;x).
@@ -107,39 +106,39 @@ For each \(h\), let \(D_h^s\) follow \(\pi\) to \(x\), then execute its rule \(s
 \subsection{Transport of the historical constraint}\label{app:transport}
 At the start of a round freeze its past data, model and coefficient programs. For any tuple \((v_0,v_1,\ldots,v_H)\) whose stage coefficients are feasible in the separate fitted programs, define the paired historical evaluations
 \[
- a_{h,i}=g_{v_h}(\hat\phi_h(x_i)),\qquad
- d_{h,i}=g_{v_h}(\phi_h^\star(x_i)-\hat\phi_h(x_i)).
+ a_{h,i}=\ip{v_h}{\hat\phi_h(x_i)},\qquad
+ \delta_{h,i}=\ip{v_h}{\phi_h^\star(x_i)-\hat\phi_h(x_i)}.
 \]
-Their true historical evaluations are \(a_{h,i}+d_{h,i}\). The root has fitted and true value \(v_0\) on each of its \(N_0\) rows, so its drift is zero. By separate feasibility,
+Their true historical evaluations are \(a_{h,i}+\delta_{h,i}\). The root has fitted and true value \(v_0\) on each of its \(N_0\) rows, so its drift is zero. By separate feasibility,
 \[
- N_0v_0^2+\sum_{h=1}^H\sum_{x_i\in\mathcal I_h}a_{h,i}^2\le LS.
+ N_0v_0^2+\sum_{h=1}^H\sum_{x_i\in\mathcal I_h}a_{h,i}^2\le (H+1)S.
 \]
 The uniform drift inequality in Appendix~\ref{app:certificateproof} and the joint event yield
 \[
- \sum_{h=1}^H\sum_{x_i\in\mathcal I_h}d_{h,i}^2
- \le 8Y\sum_{i\in\bigcup_h\mathcal T_h}a_{\wh\theta_k,i}(X_i)
+ \sum_{h=1}^H\sum_{x_i\in\mathcal I_h}\delta_{h,i}^2
+ \le 8Y\sum_{i\in\bigcup_h\mathcal T_h}\Hell_{\wh\theta_k,i}^2(X_i)
  \le 8Y\beta.
 \]
-Here the likelihood loss \(a_{\wh\theta_k,i}\) and history evaluation \(a_{h,i}\) are different quantities. Applying \((a+d)^2\le2a^2+2d^2\) gives
+Applying \((a+\delta)^2\le2a^2+2\delta^2\) gives
 \[
  N_0v_0^2+\sum_{h=1}^H\sum_{x_i\in\mathcal I_h}
-      g_{v_h}(\phi_h^\star(x_i))^2\le 2LS+16Y\beta=\mathcal E.
+      \ip{v_h}{\phi_h^\star(x_i)}^2\le 2(H+1)S+16Y\beta=\mathcal E.
 \]
 Thus every tuple of fitted feasible coefficients belongs to the set \(\mathcal V_{\star,k}\) used to define \(b_{\star,k}\). The original constraints \(|v_0|\le W\) and \(v_h\in\mathcal K_h\) are common to both sets. The transported inequality is uniform over all tuples and therefore applies pointwise even if a particular tuple is selected by its queries along a new trajectory.
 
 \subsection{Transfer over complete experiment laws}\label{app:transferproof}
-Write \(t_\nu=\TV(P_{Q_k}^\nu,P_\star^\nu)\) for a fixed logged controller. For a score \(Z\) with range in \([-W/2,W/2]\), put \(f=Z/W+1/2\), so \(0\le f\le1\). Summing the positive and negative parts of a signed difference of probability laws gives
+Write \(t_\nu=\TV(P_{\wh\theta_k}^\nu,P_\star^\nu)\) for a fixed logged controller. For a score \(Z\) with range in \([-W/2,W/2]\), put \(f=Z/W+1/2\), so \(0\le f\le1\). Summing the positive and negative parts of a signed difference of probability laws gives
 \[
- |\mathbb E_{Q_k,\nu} Z-\mathbb E_{\star,\nu} Z|
- = W|\mathbb E_{Q_k,\nu}f-\mathbb E_{\star,\nu}f|
+ |\mathbb E_{\wh\theta_k,\nu} Z-\mathbb E_{\star,\nu} Z|
+ = W|\mathbb E_{\wh\theta_k,\nu}f-\mathbb E_{\star,\nu}f|
  \le Wt_\nu .
 \]
 The bound involves the width of the range and the half-absolute-sum convention for TV.
 
 The lower value at a fitted query is at most the selected coefficient evaluation. By the score means in Appendix~\ref{app:branches}, its expected value along the fitted roll-in equals, up to this lower approximation, the sum of expected scores from separate \(D_h^s\) episodes. More explicitly, take the expectation of the conditional mean of each score given the prefix. Its prefix marginal is that of \(\pi\) in its model. The root lower value is at most its selected coefficient \(v_0\). It follows that
 \begin{align*}
- \mathbb E_{Q_k,\pi}\widetilde b_k
- &\le v_0+\sum_{h,s}\mathbb E_{Q_k,D_h^s}Z_h^s\\
+ \mathbb E_{\wh\theta_k,\pi}\widetilde b_k
+ &\le v_0+\sum_{h,s}\mathbb E_{\wh\theta_k,D_h^s}Z_h^s\\
  &\le v_0+\sum_{h,s}\mathbb E_{\star,D_h^s}Z_h^s
            +W\sum_{h,s}t_{D_h^s}\\
  &\le \mathbb E_{\star,\pi} b_{\star,k}+W\sum_{h,s}t_{D_h^s}.
@@ -150,4 +149,4 @@ By \eqref{eq:applabeltv} the mixture satisfies
 \[
  t_\rho=\tfrac13 t_\pi+\tfrac1{3H}\sum_{h,s}t_{D_h^s}.
 \]
-The on-policy component is part of the actual mixture. Since its TV is nonnegative, \(\sum_{h,s}t_{D_h^s}\le3H t_\rho\) for this mixture. Substituting proves \eqref{eq:transfer} with \(3HW\). If the fitted value exceeds \(\tau_0\), then the inequalities \(\mathbb E_{\star,\pi}b_{\star,k}<\tau_0/2\) and \(t_\rho<\tau_0/(6HW)\) cannot both hold. This proves the two alternatives in \eqref{eq:either}. The calculation uses complete diagnostic records, so deviations in reaching a prefix are included through their log probabilities, as well as deviations in the test outcome after reaching it.
+The on-policy component is part of the actual mixture. Since its TV is nonnegative, \(\sum_{h,s}t_{D_h^s}\le3H t_\rho\) for this mixture. Substituting proves \eqref{eq:transfer} with \(3HW\). If the fitted value exceeds \(\eps/8\), then the inequalities \(\mathbb E_{\star,\pi}b_{\star,k}<\eps/16\) and \(t_\rho<\eps/(48HW)\) cannot both hold. This proves the two alternatives in \eqref{eq:either}. The calculation uses complete diagnostic records, so deviations in reaching a prefix are included through their log probabilities, as well as deviations in the test outcome after reaching it.

@@ -20,9 +20,9 @@ in place of the finite-class likelihood budget.
 Work with one predictable controller sequence, and let \(p_i\) be the true episode law conditional on the past. For a fixed bracket define \(b_i=b^{\nu_i}\) on the corresponding episode log and \(Z_i^{\rm br}=\sum b_i\). Its normalized distribution is \(\bar q_i=b_i/Z_i^{\rm br}\). Since the bracket contains a normalized probability law within mass \(s\), \(1\le Z_i^{\rm br}\le1+s\), and the bracket sequence is predictable. Each \(\bar q_i\) has well-defined conditional laws on a given split. On bracket-null prefixes take any fixed proper probability version; the bounds are valid for any such version.
 
 \paragraph{Step 1. Calibrate normalized bracket predictions.}
-Apply the compensated supermartingale of Appendix~\ref{app:likelihood} to \(\bar q_i\), with conditional squared Hellinger risk \(\bar a_i(x)\). Its proof required predictable probability laws but no PSR assumption on their form. For \(\ell=\log(9M_s/\delta)\), Ville's inequality and the union bound give an event of failure at most \(\delta/9\) on which for all brackets and all \(n\le T\),
+Apply the compensated supermartingale of Appendix~\ref{app:likelihood} to \(\bar q_i\), with conditional squared Hellinger risk \(\bar\Hell_i^2(x)\). Its proof required predictable probability laws but no PSR assumption on their form. For \(\ell=\log(9M_s/\delta)\), Ville's inequality and the union bound give an event of failure at most \(\delta/9\) on which for all brackets and all \(n\le T\),
 \[
- \sum_{i\le n}\bar a_i(X_i)+
+ \sum_{i\le n}\bar\Hell_i^2(X_i)+
      \tfrac12\sum_{i\le n}\log(\bar q_i(X_i,Z_i)/p_i(X_i,Z_i))\le\ell
 \]
 whenever the ratios in the logarithms are positive. If the bracket covers the current fit, they are positive at each realized episode on the true support, since the current fit has finite likelihood. Moreover for this bracket the approximate MLE inequality gives
@@ -58,7 +58,7 @@ For each episode where the fitted prefix mass is \(<\kappa\), the bracket margin
 At each remaining prefix let its fitted mass be \(m\ge\kappa\). The bracket conditional distribution at that prefix is a mixture of the fitted conditional law and the normalized excess, with excess weight at most \(s/(m+s)\le s/\kappa\); when the excess is zero the two conditionals coincide. The conditional of \(b_i\) and that of \(\bar q_i\) are identical. The conditional TV from the fitted law is at most the excess weight. Squared Hellinger is at most TV, as follows from \((\sqrt p-\sqrt q)^2\le |p-q|\) for nonnegative masses. Thus on these prefixes the triangle inequality in square-root coordinates gives
 \[
  \Hell^2(p_i(\cdot\mid X_i),q_{\wh\theta,i}(\cdot\mid X_i))
- \le 2\bar a_i(X_i)+2s/\kappa.
+ \le 2\bar\Hell_i^2(X_i)+2s/\kappa.
 \]
 At the small prefixes use the trivial upper bound one regardless of the conditional versions. Adding all contributions gives
 \[
@@ -82,7 +82,7 @@ with known \(\Lambda_1\). At the same stage use an alternate coefficient ball
 Keep the training and cut designs. This ball is used for the stage query and its executed score. We compare it with the fused construction by replacing the stage score bound by \(W_1=\Lambda_1U\), while keeping \(Y=\Lambda_B^2AU\) for the calibrated local B-errors.
 
 \paragraph{Step 1. Witness and stopping budget.}
-In Appendix~\ref{app:certificateproof}, the rows \(2u^\top\) and \(-2w_{oa}^\top/\alpha(a\mid o)\) are signed continuations, irrespective of the norm used to bound them. The \(\ell_1\) continuation inequality gives the displayed infinity-norm constraints. At a query, the equality with \(F_h\) and domination on historical histories are unchanged. The history feasibility argument continues to use the fused inequality to bound the local error \(F_h\); it is a statement about that seminorm rather than about the outer coefficient ball. Therefore \(S=8Y\beta\) still suffices for the witness energy. At the scalar root one can impose \(|v_0|\le W_1\) in place of \(W\), since the \(\ell_1\) mass of a valid state is at most \(U\), and the initial difference through a continuation has half-norm at most \(W_1\). Consequently the same forward expansion gives the stopping certificate for the new reward.
+In Appendix~\ref{app:certificateproof}, the rows \(2u^\top\) and \(r_{oa}^\top\) are signed continuations, irrespective of the norm used to bound them, with \(w_{oa}^\top=-\tfrac12\sigma(a\mid o)r_{oa}^\top\). The \(\ell_1\) continuation inequality yields \(\|u\|_\infty\le\Lambda_1/2\) and \(\|w_{oa}\|_\infty\le\tfrac{\Lambda_1}{2}\sigma(a\mid o)\); summing over \(a\) gives the displayed infinity-norm constraints, including when \(\sigma(a\mid o)=0\). At a query, the equality with \(F_h\) and domination on historical histories are unchanged. The history feasibility argument continues to use the fused inequality to bound the local error \(F_h\); it is a statement about that seminorm rather than about the outer coefficient ball. Therefore \(S=8Y\beta\) still suffices for the witness energy. At the scalar root one can impose \(|v_0|\le W_1\) in place of \(W\), since the \(\ell_1\) mass of a valid state is at most \(U\), and the initial difference through a continuation has half-norm at most \(W_1\). Consequently the same forward expansion gives the stopping certificate for the new reward.
 
 \paragraph{Step 2. Sample a coefficient using a uniform string.}
 For a block \(c\) at stage \(j\), draw \(\alpha\) uniformly among \(U_j\) strings. On a listed outcome \(i\) return \(U_j c_i\), otherwise zero. Its mean is \(\sum_i c_iq_i\) because the string probability cancels \(U_j\), and its magnitude is at most \(U_j\|c\|_\infty\). Apply this directly to \(u\) for the current-core score. For the transition score put \(m_{oa}=U_{h+1}\|w_{oa}\|_\infty\). The action-summed block bounds give \(\sum_a m_{oa}\le W_1/2\). Choose action probabilities at least \(m_{oa}/(W_1/2)\) and divide the returned block score by its action probability on positive-mass branches. As in Appendix~\ref{app:branches}, the action probability cancels in the mean and the resulting score is bounded by \(W_1/2\). Both diagnostic branches therefore have range width \(W_1\), and their same logged mixture gives the \(3HW_1\) transfer term.
@@ -100,19 +100,19 @@ For any coefficient in the new set, its fitted-to-true query drift is bounded by
   \le \tfrac{\Lambda_1\sqrt U}{2}
       \left(\fused{\Delta q}+\sum_o\max_a\fused{\Delta z_{oa}}\right).
 \]
-Squaring and substituting the test-law inequalities and the labeled training coin yields a squared drift at most \(8AW_1^2 a_{\wh\theta_k,i}(X_i)\). Indeed \(4\Lambda_1^2 U(Uc_h+AUd_h)\le4 A W_1^2(c_h+d_h)\). Thus one may take the true historical allowance
-\(\mathcal E_1=2LS+16AW_1^2\beta\), using the same square inequality as before. The range \(LW_1\) and this allowance give the empirical potential with ridge \(\mathcal E_1/(rLW_1^2)\) and the corresponding
+Squaring and substituting the test-law inequalities and the labeled training coin yields a squared drift at most \(8AW_1^2 \Hell_{\wh\theta_k,i}^2(X_i)\). Indeed \(4\Lambda_1^2 U(U\Hell_{\mathrm{cur},h}^2+AU\Hell_{\mathrm{step},h}^2)\le4 A W_1^2(\Hell_{\mathrm{cur},h}^2+\Hell_{\mathrm{step},h}^2)\). Thus one may take the true historical allowance
+\(\mathcal E_1=2(H+1)S+16AW_1^2\beta\), using the same square inequality as before. The range \((H+1)W_1\) and this allowance give the empirical potential with ridge \(\mathcal E_1/(r(H+1)W_1^2)\) and the corresponding
 \[
- R_{a,1}^2=\max\{2\mathcal E_1,L^2W_1^2\}.
+ R_{a,1}^2=\max\{2\mathcal E_1,(H+1)^2W_1^2\}.
 \]
 
 \paragraph{Step 4. Recompute the second branch's resolution and costs.}
-The reverse local B-errors, \(\Gamma=24YL\) and the conditional mass comparison at cuts use the fused continuation bound as before. With the new transfer constant put \(\eta_1=\tau_0/(6HW_1)\) and \(n_{N,1}=\lceil128\Gamma\beta/\eta_1^2\rceil\). The reverse error at each true basis state is at most \(W_1\) by the \(\ell_1\) continuation bound and the mass bound \(\|q^\theta\|_1\le U\). This makes the same population determinant proof apply with ridge \(\eta_1^2/(128rLW_1^2)\). The strict cap and the growth-per-round arguments are unchanged as inequalities, so the resulting number of rounds is \(\softO(rH)\) with high probability. The order of the new training cost is
+The reverse local B-errors, the \(24(H+1)Y\) budget factor, and the conditional mass comparison at cuts use the fused continuation bound as before. With the new transfer constant put \(\eta_1=\eps/(48HW_1)\) and \(n_{N,1}=\lceil3072(H+1)Y\beta/\eta_1^2\rceil\). The reverse error at each true basis state is at most \(W_1\) by the \(\ell_1\) continuation bound and the mass bound \(\|q^\theta\|_1\le U\). This makes the same population determinant proof apply with ridge \(\eta_1^2/(128r(H+1)W_1^2)\). The strict cap and the growth-per-round arguments are unchanged as inequalities, so the resulting number of rounds is \(\softO(rH)\) with high probability. The order of the new training cost is
 \[
- Lm_{k,1}=\softO\!\left(
-       (Y L^2\beta + A L W_1^2\beta + L^3W_1^2)/\eps^2\right).
+ (H+1)m_{k,1}=\softO\!\left(
+       (Y H^2\beta + A H W_1^2\beta + H^3W_1^2)/\eps^2\right).
 \]
-The new nested cost is \(O(Y L^3W_1^2\beta/\eps^2)\). It dominates each of the three displayed terms up to logarithms since \(Y\ge A\), \(W_1\ge1\), and \(\beta\ge1\). Multiplying by the round bound, the resulting sample cost is \(\softO(rY H^4 W_1^2\beta/\eps^2)\). With the original geometry it is \(\softO(rY H^4 W^2\beta/\eps^2)\). Choosing the smaller available range before data collection therefore gives
+The new nested cost is \(O(Y H^3W_1^2\beta/\eps^2)\). It dominates each of the three displayed terms up to logarithms since \(Y\ge A\), \(W_1\ge1\), and \(\beta\ge1\). Multiplying by the round bound, the resulting sample cost is \(\softO(rY H^4 W_1^2\beta/\eps^2)\). With the original geometry it is \(\softO(rY H^4 W^2\beta/\eps^2)\). Choosing the smaller available range before data collection therefore gives
 \[
   T=\softO\!\left(
       \frac{r\Lambda_B^2AU H^4\beta}{\eps^2}

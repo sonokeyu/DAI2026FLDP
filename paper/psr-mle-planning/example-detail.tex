@@ -20,20 +20,20 @@ The displayed point attains this upper bound and has zero historical energy irre
 For a type-one query under the displayed witness, \(D_2^u\) executes the core action string \(a\). The \(w\) branch also puts its mass on \(a\) after observing \(\mathrm{ready}\). Both report the indicator of \(y=1\) in this example. The use of a score in \([0,1]\) is consistent with the general symmetric interval, since the example takes \(W=2\).
 
 \paragraph{Training branch and a new direction.}
-When the fit is correct and the policy routes right on the positive cue, the stage-two true state is \(e_1\) with probability \(1/2\). The trained history directions so far are all \(e_0\). In this example \(X_2=(e_0,e_1)\) is a valid determinant-maximizing basis. If \(\lambda_a>0\) is the ridge, then
+When the fit is correct and the policy routes right on the positive cue, the stage-two true state is \(e_1\) with probability \(1/2\). The trained history directions so far are all \(e_0\). In this example \(X_2=(e_0,e_1)\) is a valid determinant-maximizing basis. If \(\lambda_\Sigma>0\) is the ridge, then
 \[
- \Sigma_{k,2}=\lambda_a I+n e_0e_0^\top,\qquad
- C_2=c_0e_0e_0^\top+c_1e_1e_1^\top
+ \Sigma_{k,2}=\lambda_\Sigma I+n e_0e_0^\top,\qquad
+ \Delta\Sigma_{k,2}=c_0e_0e_0^\top+c_1e_1e_1^\top
 \]
-for the realized counts \(c_0,c_1\) from the new stage-two batch. The contributions to leverage per history are \(1/(\lambda_a+n)\) and \(1/\lambda_a\), respectively. The log-det increment at this stage alone is
+for the realized counts \(c_0,c_1\) from the new stage-two batch. The contributions to leverage per history are \(1/(\lambda_\Sigma+n)\) and \(1/\lambda_\Sigma\), respectively. The log-det increment at this stage alone is
 \[
- \log\!\left(1+\frac{c_0}{\lambda_a+n}\right)+
- \log\!\left(1+\frac{c_1}{\lambda_a}\right).
+ \log\!\left(1+\frac{c_0}{\lambda_\Sigma+n}\right)+
+ \log\!\left(1+\frac{c_1}{\lambda_\Sigma}\right).
 \]
 In particular the new type-one data contribute without depending on the previously accumulated count \(n\) of type-zero histories. Under a correct fit all the logged diagnostic laws agree, so the transfer gap vanishes. General training progress need not come from a literal new basis direction, which is why Appendix~\ref{app:empirical} uses summed clipped leverage instead of counting newly encountered states.
 
 \paragraph{Diagnostic branch with no new true direction at stage two.}
-Under the incorrect fit use the policy routing right on the negative cue. The fitted features after that cue have type one and the true features have type zero. The fitted support is at least two at those queries, hence its expectation is at least one from this stage alone. In the truth both cue-route combinations selected by this policy have type zero. Each visited true block including the root agrees with its corresponding historical row. With \(n\) rows at each block, a tuple in \(\mathcal V_{\star,k}\) satisfies \(n\sum_{h=0}^H a_h^2\le\mathcal E\), where \(a_h\) is the evaluation at that block's query. Therefore its total value is at most \(\sqrt{L\mathcal E/n}\). For large \(n\) this is small even though the fitted support is large.
+Under the incorrect fit use the policy routing right on the negative cue. The fitted features after that cue have type one and the true features have type zero. The fitted support is at least two at those queries, hence its expectation is at least one from this stage alone. In the truth both cue-route combinations selected by this policy have type zero. Each visited true block including the root agrees with its corresponding historical row. With \(n\) rows at each block, a tuple in \(\mathcal V_{\star,k}\) satisfies \(n\sum_{h=0}^H a_h^2\le\mathcal E\), where \(a_h\) is the evaluation at that block's query. Therefore its total value is at most \(\sqrt{(H+1)\mathcal E/n}\). For large \(n\) this is small even though the fitted support is large.
 
 On the event of a negative cue, \(D_2^u\) under the incorrect fit gives \(y=1\) with probability one and under the truth gives \(y=0\) with probability one. The negative cue has mass \(1/2\) under both laws and is retained in the log. The same separation holds for \(D_2^w\). Each branch therefore contributes at least \(1/2\) to its component TV, and in the labeled mixture their total yields at least \(1/(3H)\). By contrast the \(\pi\) component contributes zero TV for the original task trajectory. This explicitly locates the coefficient information that is missing in the unmodified roll-in law.
 
@@ -42,7 +42,7 @@ Take that frozen \(\rho\), and inspect the \(j=2\) cut. Its component is the unm
 
 \subsection{Two limiting cases of the proof}
 \paragraph{Only one stage.}
-With \(H=1\), the diagnostic mixture still contains its original policy and the two diagnostic branches at \(h=1\). The nested experiment cuts only at \(0\), so it is the initial-core measurement. The reverse error has just \(G_{k,0}\) and \(G_{k,1}\). The current-core loss for the empty prefix and the last-observation loss are both bounded by the Hellinger distance of the same cut. The displayed \(10YJ_0\) bound in Appendix~\ref{app:cutenergy} follows, and the proof uses no preceding cut at \(h-1\ge1\). This handles the indexing at the lower end of the horizon without adding a terminal intervention to the algorithm.
+With \(H=1\), the diagnostic mixture still contains its original policy and the two diagnostic branches at \(h=1\). The nested experiment cuts only at \(0\), so it is the initial-core measurement. The reverse error has just \(G_{k,0}\) and \(G_{k,1}\). The current-core loss for the empty prefix and the last-observation loss are both bounded by the Hellinger distance of the same cut. The displayed \(10Y\Hell_{\mathrm{cut},0}^2(\nu)\) bound in Appendix~\ref{app:cutenergy} follows, and the proof uses no preceding cut at \(h-1\ge1\). This handles the indexing at the lower end of the horizon without adding a terminal intervention to the algorithm.
 
 \paragraph{A large core list with one action string.}
 In the observable specialization \(D=S_d\) and \(U=1\), the stage-\(h\) measurement observes the next state regardless of how many coordinates enumerate that state. The test calibration bound depends on the probability of drawing the common action string, which is one. Its variance and mass proofs therefore do not acquire a factor \(D\). If every transition distribution lies in a span of \(d\) distributions, the analysis basis at an interior stage has dimension at most \(d\). The history matrix can still have many explicit state coordinates, and even a low true rank does not bound the rank of each fitted history matrix. This case separates the cost charged to sampling, the cost of encoding the rows, and the dimension of the analytical potential.

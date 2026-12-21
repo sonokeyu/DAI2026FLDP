@@ -5,29 +5,29 @@ This section verifies the quantitative choices used in the algorithm. We first a
 Let \(p_k=\delta/[3(k+1)^2]\) for \(k\ge1\). Let a round's pre-training information include the approximate model and the returned exploration policy, and let its pre-simulation information omit the simulation draws. The following arguments concern only entered rounds. On paths where a round is not entered its corresponding failure event is empty.
 
 \paragraph{Simulation for one frozen policy.}
-The numerical reward is bounded between zero and \(LW\) pointwise. Within a frozen round, generate independent fitted-model trajectories of the returned policy and average the numerical reward. Its mean is \(v_k=\mathbb E_{Q_k,\pi^k}\widetilde b_k\). Conditional on the pre-simulation information, Hoeffding's inequality gives
+The numerical reward is bounded between zero and \((H+1)W\) pointwise. Within a frozen round, generate independent fitted-model trajectories of the returned policy and average the numerical reward. Its mean is \(v_k=\mathbb E_{\wh\theta_k,\pi^k}\widetilde b_k\). Conditional on the pre-simulation information, Hoeffding's inequality gives
 \[
  \Pr(|\bar v_k-v_k|>\eps/128\mid\text{pre-simulation information})
- \le 2\exp\!\left(-\frac{2N_k(\eps/128)^2}{(LW)^2}\right).
+ \le 2\exp\!\left(-\frac{2N_k(\eps/128)^2}{((H+1)W)^2}\right).
 \]
 Choose
 \[
- N_k=\left\lceil \frac{(LW)^2}{2(\eps/128)^2}\log\frac{2}{p_k}\right\rceil .
+ N_k=\left\lceil \frac{((H+1)W)^2}{2(\eps/128)^2}\log\frac{2}{p_k}\right\rceil .
 \]
 These trajectories are generated in the fitted model. They enter neither the real-episode count nor the data given to the MLE oracle. The tolerance is for the value of the \emph{returned} policy; its gap to the optimal exploration value is accounted for separately by the planning tolerance.
 
 \paragraph{Training leverage.}
-Condition on the pre-training information and, if needed, the simulation decision that the round continues. The training histories still have their prescribed fresh-roll-in marginals. When the first alternative holds, Appendix~\ref{app:empirical} shows that the conditional mean \(\mu\) of the sum of clipped leverages is at least \(m_k\tau_0^2/(4R_a^2)\). Taking
+Condition on the pre-training information and, if needed, the simulation decision that the round continues. The training histories still have their prescribed fresh-roll-in marginals. When the first alternative holds, Appendix~\ref{app:empirical} shows that the conditional mean \(\mu\) of the sum of clipped leverages is at least \(m_k(\eps/8)^2/(4R_a^2)\). Taking
 \[
- m_k=\left\lceil c\,\frac{R_a^2}{\tau_0^2}
-                   \log\frac{cL(k+1)^2}{\delta}\right\rceil
+ m_k=\left\lceil c\,\frac{R_a^2}{(\eps/8)^2}
+                   \log\frac{c(H+1)(k+1)^2}{\delta}\right\rceil
 \]
-with a sufficiently large universal \(c\) ensures \(\mu\ge2\) and \(\mu/8\ge\log(1/p_k)\). For example it suffices to make \(c/32\ge1\) and \(cL\ge3\), since the logarithm is then positive uniformly and already dominates \(\log(1/p_k)\). Increasing \(c\) further to cover any chosen tail constants preserves monotonicity in \(k\). Its failure probability in the eligible continuing rounds is at most \(p_k\).
+with a sufficiently large universal \(c\) ensures \(\mu\ge2\) and \(\mu/8\ge\log(1/p_k)\). For example it suffices to make \(c/32\ge1\) and \(c(H+1)\ge3\), since the logarithm is then positive uniformly and already dominates \(\log(1/p_k)\). Increasing \(c\) further to cover any chosen tail constants preserves monotonicity in \(k\). Its failure probability in the eligible continuing rounds is at most \(p_k\).
 
 \paragraph{Nested diagnosis.}
-Put \(\eta=\tau_0/(6HW)\) and \(\Gamma=24YL\). The nested case needs the historical squared reverse error bound \(\eta^2/128\). As shown in Appendix~\ref{app:oldcuts}, on the likelihood event the budget is at most \(\Gamma\beta/n_N\) at every refit. Choosing
+Put \(\eta=\eps/(48HW)\). The nested case needs the historical squared reverse error bound \(\eta^2/128\). As shown in Appendix~\ref{app:oldcuts}, on the likelihood event the budget is at most \(24(H+1)Y\beta/n_N\) at every refit. Choosing
 \[
- n_N=\left\lceil \frac{128\Gamma\beta}{\eta^2}\right\rceil
+ n_N=\left\lceil \frac{3072(H+1)Y\beta}{\eta^2}\right\rceil
 \]
 gives the required historical budget. There is no extra conditional concentration event for the nested batch beyond the joint likelihood event. In particular we do not estimate the diagnostic TV by comparing empirical frequencies; its role is to force leverage through the reverse decomposition.
 
@@ -35,23 +35,23 @@ gives the required historical budget. There is no extra conditional concentratio
 For each type of conditional concentration failure, take expectations to get a probability at most \(p_k\) for that failure together with its eligibility conditions. Summing over \(k\) costs at most \(2\sum_{k\ge1}p_k\le2\delta/3\). The likelihood calibration event costs at most \(\delta/3\) by the candidate union and time-uniform inequality. This proves the event probability used in Appendix~\ref{app:main}. None of these bounds conditions the fresh batch on future calibration of a later model.
 
 \subsection{Real samples, adaptive calls, and simulation work}
-Recall that \(\tau_0=\eps/8\), \(\eta=\eps/(48HW)\), \(\mathcal E=2LS+16Y\beta=16(L+1)Y\beta\), and \(R_a^2=\max\{2\mathcal E,L^2W^2\}\). If the number of entered rounds is bounded by \(K(s)\), the number of completed continuing rounds is also bounded by it. Since \(m_k\) is nondecreasing, the total number of real samples is bounded by
+Recall that \(\eta=\eps/(48HW)\), \(\mathcal E=2(H+1)S+16Y\beta=16(H+2)Y\beta\), and \(R_a^2=\max\{2\mathcal E,(H+1)^2W^2\}\). If the number of entered rounds is bounded by \(K(s)\), the number of completed continuing rounds is also bounded by it. Since \(m_k\) is nondecreasing, the total number of real samples is bounded by
 \begin{equation}
- T\le K(s)\big(Lm_{K(s)}+n_N\big).
+ T\le K(s)\big((H+1)m_{K(s)}+n_N\big).
  \label{eq:appsamplebound}
 \end{equation}
-Here \(Lm_k\) includes \(m_k\) root episodes and \(m_k\) episodes per ordinary training stage. There are \(n_N\) episodes drawn from the single cut mixture per continuing round; one does not multiply them by the number of cuts. Equations \eqref{eq:batches} and \eqref{eq:appsamplebound} give
+Here \((H+1)m_k\) includes \(m_k\) root episodes and \(m_k\) episodes per ordinary training stage. There are \(n_N\) episodes drawn from the single cut mixture per continuing round; one does not multiply them by the number of cuts. Equations \eqref{eq:batches} and \eqref{eq:appsamplebound} give
 \begin{align*}
- Lm_{K(s)}
- &\le L+
-    \frac{c L\max\{32(L+1)Y\beta,L^2W^2\}}{(\eps/8)^2}
-                           \log\frac{cL(K(s)+1)^2}{\delta}\\
- &=\softO((Y L^2\beta+L^3W^2)/\eps^2),\\
+ (H+1)m_{K(s)}
+ &\le (H+1)+
+    \frac{c(H+1)\max\{32(H+2)Y\beta,(H+1)^2W^2\}}{(\eps/8)^2}
+                           \log\frac{c(H+1)(K(s)+1)^2}{\delta}\\
+ &=\softO((Y H^2\beta+H^3W^2)/\eps^2),\\
  n_N
- &\le1+128\cdot24\,YL\beta\left(\frac{48HW}{\eps}\right)^2
- =O(Y L^3W^2\beta/\eps^2).
+ &\le1+3072(H+1)Y\beta\left(\frac{48HW}{\eps}\right)^2
+ =O(Y H^3W^2\beta/\eps^2).
 \end{align*}
-The last scale dominates the displayed training scales because \(L,Y,W,\beta\ge1\). Combine with \(K(s)=\softO(sL)\) to get \(\softO(sYL^4W^2\beta/\eps^2)\). Substitution of \(YW^2=\Lambda_B^4AU^2\) and \(H+1\le2H\) yields the theorem's sample bound. On successful paths use \(s=r\), and for pathwise budgets use \(s=D\). This calculation also isolates the cost of diagnostic resolution: the reverse error accumulation has a factor of order \(YL\), while the conversion from a fitted score to a distributional discrepancy sets \(\eta\) at order \(\eps/(HW)\).
+The last scale dominates the displayed training scales because \(H,Y,W,\beta\ge1\). Combine with \(K(s)=\softO(sH)\) to get \(\softO(sYH^4W^2\beta/\eps^2)\). Substitution of \(YW^2=\Lambda_B^4AU^2\) yields the theorem's sample bound. On successful paths use \(s=r\), and for pathwise budgets use \(s=D\). This calculation also isolates the cost of diagnostic resolution: the reverse error accumulation has a factor of order \(YH\), while the conversion from a fitted score to a distributional discrepancy sets \(\eta\) at order \(\eps/(HW)\).
 
 An entered round pays one call to ordinary cumulative MLE and one exploration planning call. It also evaluates the policy in the fitted model. That evaluation is a Monte Carlo mean at a fixed policy, and does not optimize over policies or models. If the stopping test passes there is one subsequent planning call for the supplied task reward, or one for each later requested reward as in the corollary. The fit is reused throughout the training and diagnostic batches. Consequently the call counts are bounded by \(K(s)\) for MLE and \(K(s)+1\) for planning for one task. All precision dependence here is through the logarithms appearing in \(K(s)\).
 
@@ -59,7 +59,7 @@ An entered round pays one call to ordinary cumulative MLE and one exploration pl
 Fix \(h\). With \(d_h=|\mathcal U_h|\), the number of stage coefficients is \(d=d_h+|\mathcal O|A d_{h+1}\). Let \(n=|\mathcal I_h|\) and \(F\in\mathbb R^{n\times d}\) be the matrix of historical fitted rows. The objective at a query \(x\) is \(f^\top v\), where \(f=\hat\phi_h(x)\). Its exact feasible coefficients are the projection of the extended conic system in Appendix~\ref{app:conic} plus \(\|Fv\|_2\le\sqrt S\). Construction uses order \(AHD\) scalar variables and constraints per block, with one group-norm cone for each block. Thus the extended program has polynomial size in the explicit parameters and in \(n\), not in the number of possible physical histories. Only the rows supplied by training episodes are included in \(F\).
 
 \paragraph{One matrix per stage and fit.}
-Once \(Q_k\) is returned, recompute its feature vector on each stored history and form \(F\) for every stage. Different queries in this round change \(f\), while \(F\), the budget, and the cone structure stay fixed. An exact thin QR \(F=QR\) has \(\|Qy\|_2=\|y\|_2\), so \(\|Fv\|_2=\|Rv\|_2\) for every \(v\). This reduces the dimension of the historical cone from \(n+1\) to \(1+\min(n,d)\). A factorization on the column space of \(F\) uses just \(\rank(F)\) rows, but the computable dimension guarantee needs no knowledge of any true rank. Dense arithmetic for a thin factor costs \(O(nd\min(n,d))\) after encoding the rows; its storage is \(O(d\min(n,d))\). When \(n=0\), omit the history cone entirely. After a refit all the rows are recomputed in the new model, including the older histories.
+Once \(\wh\theta_k\) is returned, recompute its feature vector on each stored history and form \(F\) for every stage. Different queries in this round change \(f\), while \(F\), the budget, and the cone structure stay fixed. An exact thin QR \(F=QR\) has \(\|Qy\|_2=\|y\|_2\), so \(\|Fv\|_2=\|Rv\|_2\) for every \(v\). This reduces the dimension of the historical cone from \(n+1\) to \(1+\min(n,d)\). A factorization on the column space of \(F\) uses just \(\rank(F)\) rows, but the computable dimension guarantee needs no knowledge of any true rank. Dense arithmetic for a thin factor costs \(O(nd\min(n,d))\) after encoding the rows; its storage is \(O(d\min(n,d))\). When \(n=0\), omit the history cone entirely. After a refit all the rows are recomputed in the new model, including the older histories.
 
 A computed factor can be used with a certified residual, or one can directly use the full reported matrix. In the residual case, if \(F'\) is the reported matrix and for an isometry \(Q\) the certificate is \(\|F'-QR'\|_{2\to2}\le u\), then the triangle inequality gives
 \[
@@ -92,15 +92,15 @@ Then for every structured feasible coefficient,
 Use a reported historical radius no larger than \(\sqrt S-\Delta_h\) in the numerical program. Any extended coefficient feasible in this inward program is feasible for the exact history constraint. If \(n=0\), take \(\Delta_h=0\) and omit this constraint.
 
 \paragraph{Loss in the support value.}
-Assume for the moment that the inward radius is exactly \(\sqrt S-\Delta_h\) and \(\Delta_h\le\sqrt S/4\). For any exact feasible \(v\), put \(\alpha=1-2\Delta_h/\sqrt S\). Since the coefficient constraints are homogeneous under shrinking towards zero, \(\alpha v\) remains structured feasible and
+Assume for the moment that the inward radius is exactly \(\sqrt S-\Delta_h\) and \(\Delta_h\le\sqrt S/4\). For any exact feasible \(v\), put \(\varrho=1-2\Delta_h/\sqrt S\). Since the coefficient constraints are homogeneous under shrinking towards zero, \(\varrho v\) remains structured feasible and
 \[
- \|F_{\rm num}(\alpha v)\|_2
+ \|F_{\rm num}(\varrho v)\|_2
  \le (1-2\Delta_h/\sqrt S)(\sqrt S+\Delta_h)
  \le \sqrt S-\Delta_h.
 \]
 Thus the reported program contains the scaled exact optimum. Since the exact objective on a valid query has absolute value at most \(W\), its reported support \(b'\) satisfies
 \[
- b'\ge b_h(x)-2W\Delta_h/\sqrt S-eR_c.
+ b'\ge b_{k,h}(x)-2W\Delta_h/\sqrt S-eR_c.
 \]
 If the solver returns a feasible extended coefficient \(v'\) with \(f'^\top v'\ge b'-\kappa\), the deterministic value \(\max(0,f'^\top v'-eR_c)\) is a lower bound on the exact support. When it is zero use the zero certificate. Otherwise the reported lower value is at most \(f^\top v'\) and the same extended coefficient specifies the diagnostic. Its error relative to the exact support is at most
 \begin{equation}
@@ -110,14 +110,14 @@ If the solver returns a feasible extended coefficient \(v'\) with \(f'^\top v'\g
 Finite arithmetic can round the lower value downward with a separately reserved error. If the inward radius is represented by a rational number, round it downward and add the lost radius to \(\Delta_h\) in the scaling and feasibility calculation. The same argument applies to an inward approximation of the coefficient budgets: shrink the exact extended tuple by the worst relative loss before comparing objective values. All known positive budgets can be represented or approximated to the chosen tolerance under the stated access model.
 
 \paragraph{A choice of requested accuracy.}
-For instance allocate at most \(\zeta/4\) each to the history scaling term \(2W\Delta_h/\sqrt S\), the query loss \(2eR_c\), the feasible optimization loss, and deterministic rounding including inward approximations to scalar parameters. It suffices to choose
+Set \(\zeta=\eps/(256(H+1))\), and allocate at most \(\zeta/4\) each to the history scaling term \(2W\Delta_h/\sqrt S\), the query loss \(2eR_c\), the feasible optimization loss, and deterministic rounding including inward approximations to scalar parameters. It suffices to choose
 \[
  e\le c\,\zeta\min\!\left\{ R_c^{-1},
          \frac{\sqrt S}{R_cW\sqrt{\max(1,n)}}\right\},
  \qquad
  u\le c\,\frac{\zeta\sqrt S}{R_cW}
 \]
-for a sufficiently small numerical \(c\), or to use the full reported row matrix and set \(u=0\). With \(\zeta=\eps/(256L)\) and \(\Lambda_B,Y,\beta\ge1\), these requirements also ensure positive inward radius. The two terms in the minimum correspond to distinct errors. Making the query accurate alone does not control feasibility on all earlier histories.
+for a sufficiently small numerical \(c\), or to use the full reported row matrix and set \(u=0\). Since \(\Lambda_B,Y,\beta\ge1\), these requirements also ensure positive inward radius. The two terms in the minimum correspond to distinct errors. Making the query accurate alone does not control feasibility on all earlier histories.
 
 \subsection{Feasible numerical output in the extended cone}
 We describe why feasible approximate optimization has polynomial bit cost here. Use rational data for the reported row matrix and inward radii, and handle equalities in the extended formulation exactly. The feasible set is bounded since all block budgets, magnitudes and flows are bounded by the coefficient budget. The history constraint bounds no new variables. We exhibit a point with slack in the remaining inequalities and then describe how to reserve margin for numerical output.
@@ -128,11 +128,11 @@ In each block reserve positive budgets for a group part and a flow part, splitti
 One way to parameterize the affine space is to keep the budgets and at each action node all but one outgoing flow as independent variables, then recover the remaining flow by subtraction from its parent. Observation edges copy the recovered parent. This produces a linear map with polynomial-size rational coefficients: each recovered weight is obtained by adding or subtracting earlier entries along a path of length at most \(2H\); contributions from separate branches do not add at observation transitions. The group constraints and \(c=s+t\) are treated in the same coordinates. In these parameters a ball of radius equal to the minimum slack divided by a bound on the norms of the resulting constraint maps lies inside the feasible region. The log reciprocal of the minimum flow slack is \(O(H\log A)\) plus logs of the explicit budgets and string counts. Norm bounds for the historical map are finite and polynomial in the matrix size and its entries. The usual bounded relative-interior conditions for weak conic optimization thus hold with polynomial bit lengths.
 
 \paragraph{From a weak solution to a feasible query.}
-There is also a direct certificate for an approximate interior solution. Work in the independent coordinates above, so rounding does not break flow conservation or other equalities after reconstruction. All relevant constraints have the form \(g_j(y)\le0\) with \(g_j\) convex, including \(\|F_{\rm num}v\|_2-\text{radius}\). Write \(y^\circ\) for the interior point, and choose a positive rational lower bound \(\sigma\) on its slack. A weak optimizer returns an approximate point with residuals at most \(u_0\) and reported objective within the requested accuracy of the optimum. Use a rational combination \((1-\lambda)y+\lambda y^\circ\) with \(\lambda\ge 2u_0/\sigma\) and \(\lambda\le1\), by taking \(u_0\) small enough. Convexity then gives each residual at most
+There is also a direct certificate for an approximate interior solution. Work in the independent coordinates above, so rounding does not break flow conservation or other equalities after reconstruction. All relevant constraints have the form \(g_j(y)\le0\) with \(g_j\) convex, including \(\|F_{\rm num}v\|_2-\text{radius}\). Write \(y^\circ\) for the interior point, and choose a positive rational lower bound \(\delta_0\) on its slack. A weak optimizer returns an approximate point with residuals at most \(u_0\) and reported objective within the requested accuracy of the optimum. Use a rational combination \((1-\lambda)y+\lambda y^\circ\) with \(\lambda\ge 2u_0/\delta_0\) and \(\lambda\le1\), by taking \(u_0\) small enough. Convexity then gives each residual at most
 \[
- (1-\lambda)u_0-\lambda\sigma\le -u_0 .
+ (1-\lambda)u_0-\lambda\delta_0\le -u_0 .
 \]
-An additional rounding perturbation with residual increase at most \(u_0/2\) preserves feasibility. The needed bit precision is polynomial in the log of the inverse slack and in the input lengths. The interior point has zero signed coefficients and therefore zero objective. If the weak objective is positive, the loss under mixing is at most \(\lambda\) times a bounded reported objective; a weak solution achieving nonpositive value can be replaced by zero whenever its claimed gap is already within the reserved error. Taking \(u_0\) small relative to \(\sigma\kappa/(1+W+eR_c)\) and reserving solver and rounding error in \(\kappa\) gives the feasible optimization accuracy used in \eqref{eq:appnumericalerr}. The final Euclidean norm inequalities with rational entries can be verified by squaring their nonnegative radii. This describes an implementation using standard weak optimization for rational second-order cones followed by certification; it does not require an exact optimizer with an irrational optimum.
+An additional rounding perturbation with residual increase at most \(u_0/2\) preserves feasibility. The needed bit precision is polynomial in the log of the inverse slack and in the input lengths. The interior point has zero signed coefficients and therefore zero objective. If the weak objective is positive, the loss under mixing is at most \(\lambda\) times a bounded reported objective; a weak solution achieving nonpositive value can be replaced by zero whenever its claimed gap is already within the reserved error. Taking \(u_0\) small relative to \(\delta_0\kappa/(1+W+eR_c)\) and reserving solver and rounding error in \(\kappa\) gives the feasible optimization accuracy used in \eqref{eq:appnumericalerr}. The final Euclidean norm inequalities with rational entries can be verified by squaring their nonnegative radii. This describes an implementation using standard weak optimization for rational second-order cones followed by certification; it does not require an exact optimizer with an irrational optimum.
 
 All returned budgets and the flow equalities belong to the certified representation of the coefficient. Sampling with rational probabilities from such a representation has polynomial descriptive size. In particular a small nonzero flow ratio can be specified by its numerator and denominator without needing to enumerate the histories that might visit the node. Zero denominators occur only on zero-weight branches, which the controller completes according to a fixed rule. As usual under the stated execution model, a choice with rational probabilities can be generated by drawing from an integer range, using expected polynomial bit work with rejection if necessary.
 
@@ -141,8 +141,8 @@ Every stage query uses the same fitted data and inward constraints, with approxi
 
 Thus the output obeys, pointwise on trajectories,
 \[
- 0\le \widetilde b_k\le b_k\le \widetilde b_k+L\zeta .
+ 0\le \widetilde b_k\le b_k\le \widetilde b_k+(H+1)\zeta=\widetilde b_k+\eps/256 .
 \]
-An exploration planner taking rewards in \([0,1]\) receives \(\widetilde b_k/(LW)\), with requested tolerance \(\eps/(128LW)\). Returning to the original scale gives the planning gap \(\eps/128\). The simulation procedure estimates the returned policy's value with error \(\eps/128\) in that same scale. When the stopping threshold passes, these two losses and \(L\zeta\) are added to the threshold, giving \(53\eps/256\), as in Appendix~\ref{app:main}. When a query is evaluated in a diagnostic controller, use its associated feasible coefficient even if the reported lower number is slightly below the true fitted score mean. The inequality needed in Appendix~\ref{app:transferproof} then holds in the required direction.
+An exploration planner taking rewards in \([0,1]\) receives \(\widetilde b_k/((H+1)W)\), with requested tolerance \(\eps/(128(H+1)W)\). Returning to the original scale gives the planning gap \(\eps/128\). The simulation procedure estimates the returned policy's value with error \(\eps/128\) in that same scale. When the stopping threshold passes, these two losses and \(\eps/256\) are added to the threshold, giving \(53\eps/256\), as in Appendix~\ref{app:main}. When a query is evaluated in a diagnostic controller, use its associated feasible coefficient even if the reported lower number is slightly below the true fitted score mean. The inequality needed in Appendix~\ref{app:transferproof} then holds in the required direction.
 
 The number of feature reencodings per fit is at most the number of stored training rows, and the program is formed once per stage of that fit. Evaluating a trajectory reward uses at most \(H\) stage queries and a scalar value; simulation uses \(N_k\) such trajectories. Computing the coefficient and executing its continuation in a diagnostic likewise involve polynomial work at each queried history. All precision choices above have polynomial bit length in the reported input sizes and logarithmic precision parameters. Together with the explicit round, episode and simulation counts, this establishes the stated polynomial extra work under the feature, policy execution, and fitting access assumptions.

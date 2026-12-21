@@ -1,7 +1,7 @@
 \subsection{Notation and conventions used in the proof}
 A history is a sequence of physical observations and actions. An episode log also contains the controller's discrete choices, including the component of a mixture, a cut index, a test coin, or a sampled action string when appropriate. A cut always acts on a controller that was fixed before the episode. The coefficient rule is part of that controller. Once fixed, it specifies a deterministic coefficient choice at each history, with subsequent randomization prescribed by that coefficient.
 
-We use \(Q_k=\widehat\theta_k\) for the model returned at round \(k\), \(\pi^k\) for the exploration policy computed in \(Q_k\), and \(\rho_k\) for its diagnostic controller. In an expression such as
+We write \(\widehat\theta_k\) for the model returned at round \(k\), \(\pi^k\) for the exploration policy computed in \(\widehat\theta_k\), and \(\rho_k\) for its diagnostic controller. In an expression such as
 \[
  \mathbb E_{\star,\rho_t}
    G_{k,h}\big(q_h^\star(\tau_{h-1})\big)^2,
@@ -22,9 +22,9 @@ Three distinct uses of a dimension recur:
 \begin{enumerate}[leftmargin=*]
 \item \(D\) bounds the number of entries in a core prediction vector and is available from the test lists. It governs the explicit size of prediction queries and the deterministic cap.
 \item \(U\) bounds the number of different core action strings. Several entries may be observed through one string; the probability of drawing that string governs calibration and the score range.
-\item \(r\) bounds the actual reachable dimension of the true prediction vectors. It enters the potential proof and its high-probability round bound. The algorithm neither constructs the corresponding basis nor inputs its rank.
+\item \(r=\max_{1\le h\le H}\dim\operatorname{span}(\mathcal Q_h^\star)\) is the true reachable rank of the prediction vectors. It enters the potential proof and its high-probability round bound. The algorithm neither constructs the corresponding basis nor inputs its rank.
 \end{enumerate}
-We also use \(L=H+1\), where the extra block counts the scalar initial-state error, \(W=\Lambda_B\sqrt U\), \(Y=\Lambda_B^2AU\), and \(S=8Y\beta\). At an ordinary stage, \(F_h\) denotes the B-error with a fitted roll-in and \(G_{k,h}\) the B-error with a true roll-in. A subscript \(0\) denotes the scalar contribution of the initial vector. For the true support, \(\mathcal E\) in the main text is an energy allowance; in this appendix we denote the probability event by \(\mathscr E\) to keep the two uses separate.
+We also use \(W=\Lambda_B\sqrt U\), \(Y=\Lambda_B^2AU\), and \(S=8Y\beta\), with \(H+1\) blocks counting the \(H\) stages plus the scalar initial-state error. At an ordinary stage, \(F_h\) denotes the B-error with a fitted roll-in and \(G_{k,h}\) the B-error with a true roll-in. A subscript \(0\) denotes the scalar contribution of the initial vector. For the true support, \(\mathcal E\) in the main text is an energy allowance; in this appendix we denote the probability event by \(\mathscr E\) to keep the two uses separate.
 
 \subsection{The probability event and the pathwise implication}
 It is useful to separate the probability statement from the implication proved on its event. Let \(\mathscr E_{\rm lik}\) impose the likelihood inequality at every refit. Let \(\mathscr E_{\rm sim}\) impose the stated accuracy for the fitted-model value estimate whenever a round is entered. Let \(\mathscr E_{\rm tr}\) impose a sufficient training leverage sum whenever the round is continued and its first alternative in \eqref{eq:either} holds. The last event is evaluated using the data before the fresh training batch and the true system for the leverage. It can be an analysis event without being observable to the learner.

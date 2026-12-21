@@ -1,7 +1,7 @@
 \section{Proof of the main theorem}\label{app:main}
 We restate the guarantee with the complexity parameters used in the proof. Under the assumptions of Theorem~\ref{thm:main}, Algorithm~\ref{alg:algorithm} needs no input for the true reachable rank $r$. On an event of probability at least $1-\delta$, it stops with a fitted model of uniform trajectory TV error at most $\eps/4$, using $\softO(r\Lambda_B^4AU^2H^4\beta/\eps^2)$ real episodes and $\softO(rH)$ calls to each oracle. Replacing $r$ by $D$ bounds the resource counts on every path. Any subsequent observable reward $R\in[0,1]$ then admits an $\eps$-optimal policy via one additional planning call (Corollary~\ref{cor:reward}).
 
-Recall $L=H+1$, $W=\Lambda_B\sqrt U$, $Y=\Lambda_B^2AU$, and $S=8Y\beta$. At round $k$, let $V_k=\sup_\pi\E_{\wh\theta_k,\pi}\widetilde b_k$, let $v_k$ be the value of the exploration policy returned by the planner, and let $\bar v_k$ be the simulated estimate of $v_k$.
+Recall $W=\Lambda_B\sqrt U$, $Y=\Lambda_B^2AU$, and $S=8Y\beta$. At round $k$, let $V_k=\sup_\pi\E_{\wh\theta_k,\pi}\widetilde b_k$, let $v_k$ be the value of the exploration policy returned by the planner, and let $\bar v_k$ be the simulated estimate of $v_k$.
 
 \input{prelim-detail}
 \subsection{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:reward}}
@@ -12,16 +12,16 @@ Use Appendix~\ref{app:likelihood} to bound the sum of the conditional Hellinger 
 On $\mathscr E$, the planner ensures $V_k\le v_k+\eps/128$. If the stopping test passes, then
 \begin{align*}
  \sup_\pi\E_{\wh\theta_k,\pi} b_k
- &\le V_k+L\zeta\le \bar v_k+2\eps/128+L\zeta\\
- &\le 3\eps/16+2\eps/128+\eps/256=53\eps/256 .
+ &\le V_k+\eps/256\le \bar v_k+2\eps/128+\eps/256\\
+ &\le 3\eps/16+2\eps/128+\eps/256=53\eps/256 ,
 \end{align*}
-Here $\zeta=\eps/(256L)$ and the uniform support approximation is supplied by Appendix~\ref{app:numeric}. Appendix~\ref{app:certificateproof} proves that $\E_{\wh\theta_k,\pi} b_k$ bounds the trajectory TV for each $\pi$. Taking the supremum proves the TV guarantee.
+where the uniform support approximation within $\eps/(256(H+1))$ per block is supplied by Appendix~\ref{app:numeric}. Appendix~\ref{app:certificateproof} proves that $\E_{\wh\theta_k,\pi} b_k$ bounds the trajectory TV for each $\pi$. Taking the supremum proves the TV guarantee.
 
 \paragraph{Step 3. A continuing round has a charge.}
-If $\bar v_k>3\eps/16$, then $v_k>3\eps/16-\eps/128>\tau_0$, where $\tau_0=\eps/8$. Apply Appendix~\ref{app:transferproof} to the frozen policy. Either the expected true support exceeds or equals $\tau_0/2$, or the two laws of its diagnostic mixture are at TV distance at least $\eta=\tau_0/(6HW)$. The first event gives a training log-determinant increment of at least $\log 2$. The second gives a diagnostic log-determinant increment of at least $\log 65$. Appendix~\ref{app:empirical} and Appendix~\ref{app:population} establish these conclusions in the same fixed true coordinates. The two matrices increase in the positive-semidefinite order, so if both conditions hold the round can be charged to either one.
+If $\bar v_k>3\eps/16$, then $v_k>3\eps/16-\eps/128>\eps/8$. Apply Appendix~\ref{app:transferproof} to the frozen policy. Either the expected true support exceeds or equals $\eps/16$, or the two laws of its diagnostic mixture are at TV distance at least $\eta=\eps/(48HW)$. The first event gives a training log-determinant increment of at least $\log 2$. The second gives a diagnostic log-determinant increment of at least $\log 65$. Appendix~\ref{app:empirical} and Appendix~\ref{app:population} establish these conclusions in the same fixed true coordinates. The two matrices increase in the positive-semidefinite order, so if both conditions hold the round can be charged to either one.
 
 \paragraph{Step 4. Count rounds, episodes, and oracle calls.}
-Appendix~\ref{app:potentialcap} bounds the summed increments after any $K$ completed continuing rounds by the right-hand side of \eqref{eq:cap}. The defining inequality for $K(r)$ is strict. Consequently the algorithm cannot complete $K(r)$ continuing rounds on $\mathscr E$. The limit $K(D)$ is available to the algorithm and is at least $K(r)$, so a stopping round occurs by $K(r)$ on this event. Each entered round calls MLE once and the exploration planner once. The returned policy requires at most one more planning call. With the budgets of \eqref{eq:batches} and $K(s)=\softO(sL)$, Appendix~\ref{app:budget} gives the claimed episode bounds, using $s=r$ for $\mathscr E$ and $s=D$ for the deterministic limit.
+Appendix~\ref{app:potentialcap} bounds the summed increments after any $K$ completed continuing rounds by the right-hand side of \eqref{eq:cap}. The defining inequality for $K(r)$ is strict. Consequently the algorithm cannot complete $K(r)$ continuing rounds on $\mathscr E$. The limit $K(D)$ is available to the algorithm and is at least $K(r)$, so a stopping round occurs by $K(r)$ on this event. Each entered round calls MLE once and the exploration planner once. The returned policy requires at most one more planning call. With the budgets of \eqref{eq:batches} and $K(s)=\softO(sH)$, Appendix~\ref{app:budget} gives the claimed episode bounds, using $s=r$ for $\mathscr E$ and $s=D$ for the deterministic limit.
 
 \paragraph{Step 5. Plan for the reward.}
 Fix any subsequent observable $R\in[0,1]$ and a true optimal policy $\pi^\star$. For any policy the difference in its two model values is bounded by its trajectory TV: integrate the two expectations over the events $\{R>t\}$ for $t\in[0,1]$. If $\wh\pi$ is $\eps/2$-optimal in the stopped fit, then
