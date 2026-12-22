@@ -12,25 +12,28 @@ At any stage, the constraint $\dual c\le \kappa$ admits a polynomial-size conic 
 \end{equation}
 \end{lemma}
 \begin{proof}[Proof sketch]
-Split $c=s+t$ with budget $\kappa_1+\kappa_2\le \kappa$. For the group component, impose $|s_j|\le \gamma_{\alpha(j)}$ with $\gamma\ge0$ and $\|\gamma\|_2\le\kappa_1$, whose unit-budget support is $N_{12}$ by Cauchy--Schwarz. For the adaptive component, place a nonnegative realization flow $p$ on the test-prefix tree with root mass $\kappa_2$—copying mass across observation branches and splitting it over actions—with $|t_j|\le p(j)$ on maximal leaves and $t_j=0$ for $j\notin\mathcal J_h$; its unit-budget support is $N_\Pi$. Taking the convex hull via $\kappa_1+\kappa_2\le 1$ recovers the fused-dual unit ball of \eqref{eq:fused} using $O(AHD)$ flow variables per block. Sampling string $\alpha$ proportionally to $\gamma_\alpha$ with score $s_j/\gamma_\alpha$ realizes $s^\top q$ with mass $M_s=\sum_\alpha \gamma_\alpha\le\sqrt{U_h}\,\kappa_1$, while executing the flow policy with leaf score $t_j/p(j)$ realizes $t^\top q$ with mass $\kappa_2$. Mixing the two in proportions $M_s:\kappa_2$ yields \eqref{eq:scored} with total mass at most $\sqrt{U_h}\,\kappa$. Full conic constraints, exit edges, and zero-weight edge cases are proved in Appendices~\ref{app:conic} and \ref{app:score}.
+Split $c=s+t$ with budget $\kappa_1+\kappa_2\le \kappa$. For the group component, impose $|s_j|\le \gamma_{\alpha(j)}$ with $\gamma\ge0$ and $\|\gamma\|_2\le\kappa_1$, whose unit-budget support is $N_{12}$ by Cauchy--Schwarz. For the adaptive component, place a nonnegative realization flow $p$ on the test-prefix tree with root mass $\kappa_2$—copying mass across observation branches and splitting it over actions—with $|t_j|\le p(j)$ on maximal leaves and $t_j=0$ for $j\notin\mathcal J_h$; its unit-budget support is $N_\Pi$. Taking the convex hull via $\kappa_1+\kappa_2\le 1$ recovers the fused-dual unit ball of \eqref{eq:fused} using $O(AHD)$ flow variables per block. Sampling string $\alpha$ proportionally to $\gamma_\alpha$ with score $s_j/\gamma_\alpha$ when $\gamma_\alpha>0$ (and $0$ when $\gamma_\alpha=0$) realizes $s^\top q$ with mass $M_s=\sum_\alpha \gamma_\alpha\le\sqrt{U_h}\,\kappa_1$, while executing the flow policy with leaf score $t_j/p(j)$ when $p(j)>0$ (and $0$ otherwise) realizes $t^\top q$ with mass $\kappa_2$. Mixing the two in proportions $M_s:\kappa_2$ yields \eqref{eq:scored} with total mass at most $\sqrt{U_h}\,\kappa$. Full conic constraints, exit edges, and zero-weight edge cases are proved in Appendices~\ref{app:conic} and \ref{app:score}.
 \end{proof}
 
 \paragraph{Two diagnostic continuations.}
 At the current prefix, fix the returned feasible coefficient $v=(u,w)$ and its conic decomposition by a deterministic evaluation rule. To measure the first term $u^\top q_h^\theta(x)$, run $\nu_u$ with score $M_u f_u$. For the second term, observe $o$ and set $\sigma(a\mid o,x)=M_{w_{oa}}/\sum_{a'}M_{w_{oa'}}$ whenever the denominator is positive (otherwise pick a fixed action). Because $\sum_{a'}M_{w_{oa'}}\le W/2$ by \eqref{eq:geometry} and Lemma~\ref{lem:score}, this rational distribution satisfies $\sigma(a\mid o,x)\ge M_{w_{oa}}/(W/2)$. Sample $a\sim\sigma(\cdot\mid o,x)$, run $\nu_{w_{oa}}$, and report
 \[
- Z_w=\frac{M_{w_{oa}}}{\sigma(a\mid o,x)}\,f_{w_{oa}} .
+ Z_w=\begin{cases}
+  \dfrac{M_{w_{oa}}}{\sigma(a\mid o,x)}\,f_{w_{oa}}, & M_{w_{oa}}>0,\\[4pt]
+  0, & M_{w_{oa}}=0.
+ \end{cases}
 \]
-A zero-mass term has zero score. Each diagnostic score lies in $[-W/2,W/2]$. By \eqref{eq:update}, its conditional mean is
+Each diagnostic score lies in $[-W/2,W/2]$. By \eqref{eq:update}, its conditional mean is
 \[
  \E_\theta[Z_w\mid x]=\sum_{o,a} w_{oa}^{\top}z_h^\theta(o,a;x).
 \] The same frozen rule measures the fitted and the true values of the inner product $\ip{v}{\phi_h^\theta(x)}$.
 
-Write $D_h^u,D_h^w$ for following $\pi$ up to stage $h$ and then using the indicated diagnostic. Define a logged mixture
+Write $D_h^u,D_h^w$ for following $\pi$ up to stage $h$ and then using the indicated diagnostic. Define the logged diagnostic mixture
 \begin{equation}
- \rho=\tfrac13\pi+\tfrac{1}{3H}\sum_{h=1}^H(D_h^u+D_h^w).
+ \rho=\tfrac{1}{2H}\sum_{h=1}^H(D_h^u+D_h^w).
  \label{eq:rho}
 \end{equation}
-Each diagnostic follows $\pi$ to its selected stage, so its complete log records both the history reached and the outcome of the selected test. The full-policy component also records the unmodified trajectory.
+Each diagnostic follows $\pi$ to its selected stage, so its complete log records both the history reached and the outcome of the selected test.
 
 \subsubsection{Transferring the fitted bonus to the real system}
 Replacing the fitted model by the true system alters both the prefix distribution and the lifted feature values at every history, while also shifting the historical constraint of \eqref{eq:program} from fitted rows to true rows. We first transport the historical constraint into true coordinates (Appendix~\ref{app:transport}) and then bound the score discrepancy via the diagnostic mixture $\rho$ (Appendix~\ref{app:transferproof}).
@@ -50,7 +53,7 @@ For the numerical lower reward $\widetilde b_k$, any frozen $\pi$, and its contr
 \begin{equation}
  \E_{\wh\theta_k,\pi}\widetilde b_k
  \le \E_{\st,\pi} b_{\st,k}
-       +3HW\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho).
+       +2HW\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho).
  \label{eq:transfer}
 \end{equation}
 \end{proposition}
@@ -67,10 +70,10 @@ At a true trajectory, the tuple chosen at its visited prefixes is feasible in $\
       \E_{\st,D_h^s} Z_h^s
  \le \E_{\st,\pi}b_{\st,k}.
 \]
-Because the same frozen score is evaluated on each pair of logged experiment laws and its range has width $W$, each expectation difference is at most $W\,\TV(P_{\wh\theta_k}^{D_h^s},P_\st^{D_h^s})$. Since the mixture label in \eqref{eq:rho} is observed, $3\TV(P_{\wh\theta_k}^\rho,P_\st^\rho)=\TV(P_{\wh\theta_k}^\pi,P_\st^\pi)+\frac{1}{H}\sum_{h,s}\TV(P_{\wh\theta_k}^{D_h^s},P_\st^{D_h^s})$, so summing over all $h,s$ gives transfer cost at most $3HW\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho)$.
+Because the same frozen score is evaluated on each pair of logged experiment laws and its range has width $W$, each expectation difference is at most $W\,\TV(P_{\wh\theta_k}^{D_h^s},P_\st^{D_h^s})$. Since the mixture label in \eqref{eq:rho} is observed, $2H\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho)=\sum_{h=1}^H\sum_{s\in\{u,w\}}\TV(P_{\wh\theta_k}^{D_h^s},P_\st^{D_h^s})$, so summing over all $h,s$ gives transfer cost at most $2HW\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho)$.
 \end{proof}
 
-Put $\eta=\eps/(48HW)$. A nonstopping round has fitted bonus value above $\eps/8$ with the stated simulation accuracy. Proposition~\ref{prop:transfer} then implies
+Put $\eta=\eps/(32HW)$. A nonstopping round has fitted bonus value above $\eps/8$ with the stated simulation accuracy. Proposition~\ref{prop:transfer} then implies
 \begin{equation}
  \E_{\st,\pi^k}b_{\st,k}\ge\eps/16
  \quad\text{or}\quad

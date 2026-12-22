@@ -1,15 +1,143 @@
 \section{Extensions}\label{app:G}
-We retain the two extensions from the previous version. The first replaces the finite-candidate probability union by a union over upper brackets on logged laws. The second uses a different coefficient geometry when an additional signed continuation bound is known. Both use the same stopping and counting proof once their calibration and score bounds have been verified.
+This appendix collects four extensions of the main analysis. Appendix~\ref{app:popbracket} presents our primary infinite-class extension: by replacing the empirical historical energy constraint in the stage cone program with a fitted-model population energy constraint (approximated via fitted-model simulation at zero additional environment-sample cost), it eliminates all dependence on the discrete prefix cardinality \(C_{\mathrm{pre}}\) and requires only trajectory-level upper brackets at resolution \(s=1/T\). Appendix~\ref{app:bracket} retains the complementary conditional-bracketing extension that leaves Algorithm~\ref{alg:algorithm} completely unchanged at the cost of a \(C_{\mathrm{pre}}\)-dependent bracket resolution. Appendix~\ref{app:geometry} develops an alternate uniform-string coefficient geometry when an \(\ell_1\) continuation bound is available, and Appendix~\ref{app:variance} establishes a one-sided fitted-variance Hellinger--Bernstein inequality for variance-sensitive diagnostic transfer.
 
-\subsection{Upper brackets for discrete logged laws}\label{app:bracket}
-Let \(T\ge1\) be a deterministic cap on the number of real episodes and suppose each permitted split has at most \(C_{\rm pre}\ge1\) possible prefixes, including recorded labels in those prefixes. Let
+\subsection{Population-calibrated infinite-class extension without prefix cardinality}\label{app:popbracket}
+Controlling cumulative \emph{empirical} conditional Hellinger error on observed prefixes from trajectory-level brackets faces an intrinsic obstruction: a candidate model can perturb its conditional predictions on observed rare prefixes while changing its joint trajectory law by a negligible amount. To remove the discrete prefix-cardinality parameter \(C_{\mathrm{pre}}\) cleanly, we calibrate only the full-trajectory joint laws and replace the empirical historical constraint in \eqref{eq:program} by a fitted-model population constraint. Throughout this subsection, we retain the finite observation and action alphabets, shared distinct core tests, realizability, uniform signed B-stability, and oracle access assumptions of Theorem~\ref{thm:main}, while allowing an infinite model class \(\Theta\) with measurable selection of the \(\xi\)-approximate MLE and predictable evaluation of the covering brackets for all permitted logged controllers; the learner also stores the frozen roll-in policy of each past training batch for fitted-model simulation. In place of the finite model count, the learner is given a compatible deterministic episode cap \(T\) and a known finite upper bound \(M_{1/T}\) on the trajectory bracketing number.
+
+\paragraph{Trajectory upper brackets at resolution \(s=1/T\).}
+Let \(T\ge 1\) be a deterministic cap on the number of real episodes satisfying the compatibility condition below, and set \(s=1/T\). A trajectory upper bracket \(b\) assigns to each permitted episode controller \(\nu\) a nonnegative measure \(b^\nu\) on complete logs. It covers a candidate \(\theta\in\Theta\) if \(b^\nu\ge p_\theta^\nu\) pointwise and \(\sum_\omega(b^\nu-p_\theta^\nu)(\omega)\le s\) for every permitted \(\nu\). Write \(Z_b^\nu=\sum_\omega b^\nu(\omega)\in[1,1+s]\) and \(\bar q_b^\nu=b^\nu/Z_b^\nu\). Assume \(M_{1/T}\) brackets cover \(\Theta\) and define
+\begin{equation}
+ \beta_{\mathrm{traj}}
+ :=\left(\sqrt{\log(3M_{1/T}/\delta)+\xi/2+1/2}+\frac{1}{\sqrt 2}\right)^2 .
+ \label{eq:betatraj}
+\end{equation}
+
+\paragraph{Population-constrained stage cone program and cap compatibility.}
+At round \(k\), for each training stage \(h\in\{1,\ldots,H\}\), let \(\mathcal T_h\) be the indices of stage-\(h\) training episodes collected before round \(k\), where episode \(i\in\mathcal T_h\) rolled in using frozen policy \(\pi_i\). Define the exact fitted-model population second-moment matrix
+\[
+ C_{k,h}:=\sum_{i\in\mathcal T_h}
+ \mathbb E_{\wh\theta_k,\pi_i}\big[\wh\phi_h(X)\wh\phi_h(X)^\top\big].
+\]
+In the stage-\(h\) cone program \eqref{eq:program}, replace the empirical constraint \(\sum_{x_i\in\mathcal I_h}\ip{v}{\wh\phi_h(x_i)}^2\le S\) by
+\begin{equation}
+ v^\top \widetilde C_{k,h} v \le S_{\mathrm{pop}}:=17Y\beta_{\mathrm{traj}},
+ \label{eq:popsocp}
+\end{equation}
+while keeping \(v\in\mathcal K_h\) and the root constraint \(N_0 v_0^2\le S_{\mathrm{pop}}\). Replace the training batch size by the constant \(m_{\mathrm{pop}}:=\lceil 2\mathcal E_{\mathrm{pop}}/(\eps/16)^2\rceil\), where \(\mathcal E_{\mathrm{pop}}:=(72(H+1)+40)Y\beta_{\mathrm{traj}}\), and use \(\beta_{\mathrm{traj}}\) in place of \(\beta\) in \(n_N\). Define the population round cap \(K_{\mathrm{pop}}(s)\) as in Section~\ref{sec:batchbudget}: the first power of two satisfying the strict reverse of \eqref{eq:cap} with \(m_k\) and \(\mathcal E\) replaced by \(m_{\mathrm{pop}}\) and \(\mathcal E_{\mathrm{pop}}\) (and \(\beta_{\mathrm{traj}}\) in place of \(\beta\)). We assume that the deterministic episode cap \(T\) satisfies the compatibility condition
+\begin{equation}
+ T \ge K_{\mathrm{pop}}(D)\big((H+1)m_{\mathrm{pop}}+n_N\big),
+ \label{eq:popcompat}
+\end{equation}
+which constrains the growth of the bracketing entropy \(\log M_{1/T}\) as \(T\) increases (finiteness of \(M_{1/T}\) at a single resolution alone does not guarantee existence of a finite \(T\) solving \eqref{eq:popcompat}).
+
+To form \(\widetilde C_{k,h}\) at zero additional real-sample cost, set \(d=\max_h(d_h+|\Obs|A d_{h+1})\), \(L=K_{\mathrm{pop}}(D)\), \(B=Y\beta_{\mathrm{traj}}\), and \(u=B/(T\Lambda_B^2 d^2)\). For each refit \(k\le L\), stage \(h\), and distinct past training design (with multiplicity \(n_i\), \(\sum_i n_i\le T\)), estimate its fitted-model second moment by averaging
+\begin{equation}
+ M_{\mathrm{MC}}:=\left\lceil \frac{\log(12 L H T d^2/\delta)}{2u^2}\right\rceil
+ \label{eq:mmc}
+\end{equation}
+fresh outer products \(\wh\phi_h(X)\wh\phi_h(X)^\top\) simulated independently in \(\wh\theta_k\) (conditionally on the current fit and past training designs), multiply by \(n_i\), and sum over designs to obtain \(\widetilde C_{k,h}\) (retaining weighted rows or certified factors for the cone program).
+
+\begin{proposition}[Prefix-cardinality-free infinite-class guarantee]\label{prop:popbracket}
+Under the assumptions stated above, including the trajectory bracketing assumption and cap compatibility \eqref{eq:popcompat}, choosing \(M_{\mathrm{MC}}\) as in \eqref{eq:mmc} under exact feature access (or \(4M_{\mathrm{MC}}\) with coordinatewise rounding error at most \(u/4\) after clipping reported features to \([0,1]\) under approximate feature access) ensures that, with probability at least \(1-\delta/6\) simultaneously over all \(k\le K_{\mathrm{pop}}(D)\) and \(h\in\{1,\ldots,H\}\),
+\begin{equation}
+ \sup_{v\in\mathcal K_h}\big|v^\top(\widetilde C_{k,h}-C_{k,h})v\big|
+ \le Y\beta_{\mathrm{traj}}.
+ \label{eq:mcconc}
+\end{equation}
+Then Algorithm~\ref{alg:algorithm} modified with \eqref{eq:popsocp}, \((m_{\mathrm{pop}},n_N)\), and round cap \(K_{\mathrm{pop}}(D)\) achieves uniform trajectory accuracy \(\sup_\pi\TV(P_\star^\pi,P_{\wh\theta}^\pi)\le\eps/4\) with probability at least \(1-\delta\), using \(\softO(rH)\) calls to each oracle and \(\softO(r\Lambda_B^4AU^2H^4\beta_{\mathrm{traj}}/\eps^2)\) real episodes, with no dependence on the discrete prefix cardinality \(C_{\mathrm{pre}}\).
+\end{proposition}
+
+\begin{proof}
+We verify trajectory calibration, stopping feasibility, transport to true population energy, and termination via dual population potentials.
+
+\paragraph{Step 1. Trajectory-level Hellinger calibration.}
+For each fixed bracket \(b\), apply the empty-prefix supermartingale of Appendix~\ref{app:likelihood} to the predictable normalized laws \(\bar q_i=\bar q_b^{\nu_i}\). By Ville's inequality and a union bound over the \(M_{1/T}\) brackets, with failure probability at most \(\delta/3\), every bracket \(b\) and every \(n\le T\) satisfy
+\[
+ \sum_{i=1}^n\Hell^2(p_i,\bar q_i)
+ +\frac12\sum_{i=1}^n\log\frac{\bar q_i(\omega_i)}{p_i(\omega_i)}
+ \le\log(3M_{1/T}/\delta).
+\]
+For a bracket covering the \(\xi\)-MLE \(\wh\theta_k\), we have \(\sum_{i=1}^n\log(\bar q_i/p_i)=\sum_{i=1}^n\log(b_i/p_i)-\sum_{i=1}^n\log Z_i^{\mathrm{br}}\ge -\xi-Ts=-\xi-1\), so \(\sum_{i=1}^n\Hell^2(p_i,\bar q_i)\le\log(3M_{1/T}/\delta)+\xi/2+1/2\). On the other hand, for \(q_i=p_{\wh\theta_k}^{\nu_i}\), pointwise domination \(b_i\ge q_i\) and \(Z_i^{\mathrm{br}}\le 1+s\) give
+\[
+ \operatorname{Aff}(q_i,\bar q_i)
+ =\sum_\omega\sqrt{q_i(\omega)\frac{b_i(\omega)}{Z_i^{\mathrm{br}}}}
+ \ge\frac{1}{\sqrt{1+s}},
+\]
+whence \(\Hell^2(q_i,\bar q_i)\le 1-(1+s)^{-1/2}\le s/2\) for \(s\in[0,1]\), and \(\sum_{i=1}^n\Hell^2(q_i,\bar q_i)\le Ts/2=1/2\). Applying the triangle inequality for \(\Hell\) and Minkowski's inequality in \(\ell_2\) yields
+\begin{equation}
+ \sum_{i=1}^n\Hell^2(P_\star^{\nu_i},P_{\wh\theta_k}^{\nu_i})
+ \le\left(\sqrt{\log(3M_{1/T}/\delta)+\xi/2+1/2}+\frac{1}{\sqrt 2}\right)^2
+ =\beta_{\mathrm{traj}}.
+ \label{eq:trajhell}
+\end{equation}
+
+\paragraph{Step 2. Witness feasibility and bidirectional Monte Carlo concentration.}
+By symmetry of the joint-to-conditional inequality \eqref{eq:appconditional} (swapping \(P\) and \(Q\)), for any joint laws \(P,Q\) of \((X,Z)\), \(\mathbb E_{Q_X}\Hell^2(P_{Z\mid X},Q_{Z\mid X})\le 2\Hell^2(P,Q)\). Applying this to each stage-\(h\) training episode \(i\in\mathcal T_h\) with \(P=P_\star^{\nu_i}\) and \(Q=P_{\wh\theta_k}^{\nu_i}\), together with the local calibration bound \(F_h(\wh q_h(x))^2\le 8Y\Hell_{\wh\theta_k,i}^2(x)\) from Appendix~\ref{app:certificateproof}, gives
+\[
+ \sum_{i\in\mathcal T_h}\mathbb E_{\wh\theta_k,\pi_i}\big[F_h(\wh q_h(X))^2\big]
+ \le 16Y\sum_{i\in\mathcal T_h}\Hell^2(P_\star^{\nu_i},P_{\wh\theta_k}^{\nu_i})
+ \le 16Y\beta_{\mathrm{traj}}.
+\]
+Because the witness \(v\in\mathcal K_h\) of \(F_h(\wh q_h(x))\) satisfies \(|\ip{v}{\wh\phi_h(x')}|\le F_h(\wh q_h(x'))\) pointwise, we have \(v^\top C_{k,h}v\le 16Y\beta_{\mathrm{traj}}\). Every coordinate of \(\wh\phi_h(X)\) lies in \([0,1]\), so each entry of \(\wh\phi_h(X)\wh\phi_h(X)^\top\) lies in \([0,1]\). By scalar Hoeffding's inequality and a union bound over \(L=K_{\mathrm{pop}}(D)\) rounds, \(H\) stages, at most \(T\) distinct past training designs, and \(d^2\) matrix entries, the choice \eqref{eq:mmc} ensures with probability at least \(1-\delta/6\) that every entry of every design's estimated second moment is within \(u\) of its expectation. Because the design multiplicities satisfy \(\sum_i n_i\le T\) and every \(v\in\mathcal K_h\) obeys \(\|v\|_2\le\Lambda_B\sqrt d\) and hence \(\|v\|_1\le\Lambda_B d\), we obtain
+\begin{align*}
+ \sup_{v\in\mathcal K_h}\big|v^\top(\widetilde C_{k,h}-C_{k,h})v\big|
+ &\le T u \sup_{v\in\mathcal K_h}\|v\|_1^2\\
+ &\le T u \Lambda_B^2 d^2
+ = B = Y\beta_{\mathrm{traj}},
+\end{align*}
+which proves \eqref{eq:mcconc}. (With approximate feature access, split the entrywise tolerance into sampling error \(u/2\), which quadruples \(M_{\mathrm{MC}}\), and deterministic rounding error at most \(u/4\) per coordinate after clipping reported features to \([0,1]\).) On \eqref{eq:mcconc}, every witness satisfies \(v^\top\widetilde C_{k,h}v\le 16Y\beta_{\mathrm{traj}}+Y\beta_{\mathrm{traj}}=S_{\mathrm{pop}}\) (and at the root \(N_0F_0^2\le 2Y\beta_{\mathrm{traj}}\le S_{\mathrm{pop}}\)), so the stopping certificate (Proposition~\ref{prop:cert}) holds unchanged. Conversely, any \(v\) feasible in \eqref{eq:popsocp} obeys \(v^\top C_{k,h}v\le 18Y\beta_{\mathrm{traj}}\).
+
+\paragraph{Step 3. Transport to true population energy.}
+For any bounded function \(g\) with \(|g(x)|\le W\) and any distributions \(P,Q\), applying the reverse triangle inequality in \(\ell_2\) to \(\sqrt{P(x)}|g(x)|\) and \(\sqrt{Q(x)}|g(x)|\) and squaring gives
+\[
+ \mathbb E_P[g^2]\le 2\mathbb E_Q[g^2]+4W^2\Hell^2(P,Q).
+\]
+For any tuple \((v_0,v_1,\ldots,v_H)\) feasible in the stagewise population programs \eqref{eq:popsocp} and any \(i\in\mathcal T_h\), since \(g(x)=\ip{v_h}{\wh\phi_h(x)}\) depends only on the physical prefix \(X=\tau_{h-1}\) and \(\nu_i\) matches \(\pi_i\) prior to the stage-\(h\) training intervention, prefix marginal equality and data processing give \(\Hell^2(P_{\star,X}^{\pi_i},P_{\wh\theta_k,X}^{\pi_i})=\Hell^2(P_{\star,X}^{\nu_i},P_{\wh\theta_k,X}^{\nu_i})\le\Hell^2(P_\star^{\nu_i},P_{\wh\theta_k}^{\nu_i})\). Combining \(\ip{v_h}{\phi_h^\star}^2\le 2\ip{v_h}{\wh\phi_h}^2+2\ip{v_h}{\phi_h^\star-\wh\phi_h}^2\), the distribution-shift inequality above on the prefix marginals, and \eqref{eq:appconditional} on the drift term \(|\ip{v_h}{\phi_h^\star-\wh\phi_h}|^2\le 8Y\Hell_{\wh\theta_k,i}^2\) gives
+\[
+ \mathbb E_{\star,\pi_i}\big[\ip{v_h}{\phi_h^\star(X)}^2\big]
+ \le 4\mathbb E_{\wh\theta_k,\pi_i}\big[\ip{v_h}{\wh\phi_h(X)}^2\big]
+     +(8W^2+32Y)\Hell^2(P_\star^{\nu_i},P_{\wh\theta_k}^{\nu_i}).
+\]
+Summing over \(i\in\mathcal T_h\) yields single-stage true population energy at most \(4(18Y\beta_{\mathrm{traj}})+(8W^2+32Y)\beta_{\mathrm{traj}}\le 112Y\beta_{\mathrm{traj}}\) (since \(W^2\le Y\)). Summing jointly across \(h=0,\ldots,H\) using the disjointness of \(\mathcal T_0,\mathcal T_1,\ldots,\mathcal T_H\) and \eqref{eq:trajhell} gives
+\begin{align*}
+ N_0v_0^2+\sum_{h=1}^H\sum_{i\in\mathcal T_h}
+   \mathbb E_{\star,\pi_i}\big[\ip{v_h}{\phi_h^\star(X)}^2\big]
+ &\le 4(H+1)(18Y\beta_{\mathrm{traj}})+(8W^2+32Y)\beta_{\mathrm{traj}}\\
+ &\le \big(72(H+1)+40\big)Y\beta_{\mathrm{traj}}=\mathcal E_{\mathrm{pop}}.
+\end{align*}
+
+\paragraph{Step 4. Dual population potentials and termination.}
+Define the true population support \(b_{\star,k}^{\mathrm{pop}}\) over tuples obeying the joint true population energy bound \(\mathcal E_{\mathrm{pop}}\). Proposition~\ref{prop:transfer} holds unchanged with \(b_{\star,k}^{\mathrm{pop}}\), so every continuing round satisfies either \(\mathbb E_{\star,\pi^k}b_{\star,k}^{\mathrm{pop}}\ge\eps/16\) or \(\TV(P_{\wh\theta_k}^{\rho_k},P_\star^{\rho_k})\ge\eta=\eps/(32HW)\). To track both alternatives without conflating the distinct distributions \(P_\star^{\pi^t}\) and \(P_\star^{\rho_t}\), we maintain two population potentials in the fixed true basis of Appendix~\ref{app:truecoord}:
+\[
+ \Sigma_{k,h}^{\mathrm{pop}}
+ =\lambda_\Sigma^{\mathrm{pop}}I
+  +\sum_{t<k}m_{\mathrm{pop}}\,\mathbb E_{\star,\pi^t}[\chi_h\chi_h^\top],
+ \qquad
+ \lambda_\Sigma^{\mathrm{pop}}=\frac{\mathcal E_{\mathrm{pop}}}{r(H+1)W^2},
+\]
+and the same diagnostic population covariance \(\Xi_{k,h}\) as in Appendix~\ref{app:population}. In the first alternative, Cauchy--Schwarz in the block-diagonal \(\Sigma_{k,h}^{\mathrm{pop}}\) and Jensen's inequality yield
+\[
+ (\eps/16)^2
+ \le\big(\mathbb E_{\star,\pi^k}b_{\star,k}^{\mathrm{pop}}\big)^2
+ \le 2\mathcal E_{\mathrm{pop}}\sum_{h=0}^H
+    \tr\!\Big((\Sigma_{k,h}^{\mathrm{pop}})^{-1}
+               \mathbb E_{\star,\pi^k}[\chi_h\chi_h^\top]\Big),
+\]
+so multiplying by \(m_{\mathrm{pop}}=\lceil 2\mathcal E_{\mathrm{pop}}/(\eps/16)^2\rceil\) makes the trace increment at least \(1\) deterministically (requiring no empirical training-leverage concentration event), increasing \(\sum_h\log\det\Sigma_{k,h}^{\mathrm{pop}}\) by at least \(\log 2\) via \eqref{eq:appdet}. In the second alternative, the weighted-cut likelihood bound in Appendix~\ref{app:oldcuts} uses only empty-prefix trajectory calibration \eqref{eq:trajhell}, giving \(\sum_h\log\det\Xi_{k,h}\) growth at least \(\log 65\). Applying the AM--GM upper bound of Appendix~\ref{app:matrix} to both population potentials yields the same \(\softO(rH)\) round cap and \(\softO(r\Lambda_B^4AU^2H^4\beta_{\mathrm{traj}}/\eps^2)\) real-episode bound (reserving \(\delta/3\) for trajectory calibration, \(\delta/6\) for \eqref{eq:mcconc}, and \(\delta/2\) for simulation if \(\bar v_k\) is simulated).
+\end{proof}
+
+\paragraph{Scope note.}
+Proposition~\ref{prop:popbracket} allows infinite model classes over finite observation and action alphabets and eliminates dependence on the discrete prefix cardinality \(C_{\mathrm{pre}}\). The likelihood calibration argument also extends to dominated general-measure settings with jointly measurable density versions and a common full-measure set of bracket domination for all covered candidates under each permitted controller (with the exceptional set independent of the candidate). Extending the full algorithm to general observation spaces would additionally require an executable replacement for the observation-indexed cone program \eqref{eq:popsocp}.
+
+\subsection{Direct extension of Algorithm~\ref{alg:algorithm} via conditional bracketing}\label{app:bracket}
+For completeness, we also record how the \emph{unmodified} empirical-constraint Algorithm~\ref{alg:algorithm} extends to infinite classes when a finite prefix cardinality \(C_{\mathrm{pre}}\) is available. Let \(T\ge1\) be a deterministic cap on the number of real episodes and suppose each permitted split has at most \(C_{\rm pre}\ge1\) possible prefixes, including recorded labels in those prefixes. Let
 \[
  \kappa=\frac1{4TC_{\rm pre}},\qquad s=\frac{\kappa}{4T}.
 \]
 An upper bracket \(b\) gives a nonnegative finite-mass array \(b^\nu\) on the complete log for each permitted controller \(\nu\). It covers a candidate \(\theta\) if, for every such controller, \(b^\nu\ge p_\theta^\nu\) coordinatewise and \(\sum_\omega(b^\nu-p_\theta^\nu)(\omega)\le s\). Suppose \(M_s\) brackets cover the class and each retained bracket covers at least one candidate. The condition concerns the same allowed designs the algorithm can freeze and evaluate, not just the unmodified policy laws. We require \(T\) to dominate the deterministic episode bound obtained after using the bracket-calibrated budget below. This makes the resolution and cap compatible without a circular use of a random stopping bound.
 
 \begin{corollary}
-Under these hypotheses and the other assumptions of Theorem~\ref{thm:main}, the ordinary likelihood proof and the resulting resource and stopping guarantees hold with
+Under these hypotheses and the other assumptions of Theorem~\ref{thm:main}, the ordinary likelihood proof and the resulting resource and stopping guarantees of the unmodified Algorithm~\ref{alg:algorithm} hold with
 \[
  \beta_{\rm br}=3\log(9M_s/\delta)+2\xi+2
 \]
@@ -79,13 +207,13 @@ with known \(\Lambda_1\). At the same stage use an alternate coefficient ball
    \|u\|_\infty\le\Lambda_1/2,\qquad
    \sum_a\|w_{oa}\|_\infty\le\Lambda_1/2\quad(\forall o).
 \]
-Keep the training and cut designs. This ball is used for the stage query and its executed score. We compare it with the fused construction by replacing the stage score bound by \(W_1=\Lambda_1U\), while keeping \(Y=\Lambda_B^2AU\) for the calibrated local B-errors.
+Keep the training and weighted-cut designs. This ball is used for the stage query and its executed score. We compare it with the fused construction by replacing the stage score bound by \(W_1=\Lambda_1U\), while keeping \(Y=\Lambda_B^2AU\) for the calibrated local B-errors.
 
 \paragraph{Step 1. Witness and stopping budget.}
 In Appendix~\ref{app:certificateproof}, the rows \(2u^\top\) and \(r_{oa}^\top\) are signed continuations, irrespective of the norm used to bound them, with \(w_{oa}^\top=-\tfrac12\sigma(a\mid o)r_{oa}^\top\). The \(\ell_1\) continuation inequality yields \(\|u\|_\infty\le\Lambda_1/2\) and \(\|w_{oa}\|_\infty\le\tfrac{\Lambda_1}{2}\sigma(a\mid o)\); summing over \(a\) gives the displayed infinity-norm constraints, including when \(\sigma(a\mid o)=0\). At a query, the equality with \(F_h\) and domination on historical histories are unchanged. The history feasibility argument continues to use the fused inequality to bound the local error \(F_h\); it is a statement about that seminorm rather than about the outer coefficient ball. Therefore \(S=8Y\beta\) still suffices for the witness energy. At the scalar root one can impose \(|v_0|\le W_1\) in place of \(W\), since the \(\ell_1\) mass of a valid state is at most \(U\), and the initial difference through a continuation has half-norm at most \(W_1\). Consequently the same forward expansion gives the stopping certificate for the new reward.
 
 \paragraph{Step 2. Sample a coefficient using a uniform string.}
-For a block \(c\) at stage \(j\), draw \(\alpha\) uniformly among \(U_j\) strings. On a listed outcome \(i\) return \(U_j c_i\), otherwise zero. Its mean is \(\sum_i c_iq_i\) because the string probability cancels \(U_j\), and its magnitude is at most \(U_j\|c\|_\infty\). Apply this directly to \(u\) for the current-core score. For the transition score put \(m_{oa}=U_{h+1}\|w_{oa}\|_\infty\). The action-summed block bounds give \(\sum_a m_{oa}\le W_1/2\). Choose action probabilities at least \(m_{oa}/(W_1/2)\) and divide the returned block score by its action probability on positive-mass branches. As in Appendix~\ref{app:branches}, the action probability cancels in the mean and the resulting score is bounded by \(W_1/2\). Both diagnostic branches therefore have range width \(W_1\), and their same logged mixture gives the \(3HW_1\) transfer term.
+For a block \(c\) at stage \(j\), draw \(\alpha\) uniformly among \(U_j\) strings. On a listed outcome \(i\) return \(U_j c_i\), otherwise zero. Its mean is \(\sum_i c_iq_i\) because the string probability cancels \(U_j\), and its magnitude is at most \(U_j\|c\|_\infty\). Apply this directly to \(u\) for the current-core score. For the transition score put \(m_{oa}=U_{h+1}\|w_{oa}\|_\infty\). The action-summed block bounds give \(\sum_a m_{oa}\le W_1/2\). Choose action probabilities at least \(m_{oa}/(W_1/2)\) and divide the returned block score by its action probability on positive-mass branches. As in Appendix~\ref{app:branches}, the action probability cancels in the mean and the resulting score is bounded by \(W_1/2\). Both diagnostic branches therefore have range width \(W_1\), and their logged mixture \eqref{eq:rho} gives the \(2HW_1\) transfer term.
 
 \paragraph{Step 3. Historical transport with the new coefficient set.}
 For any signed vector \(y\), grouping by test strings and applying Cauchy--Schwarz gives
@@ -107,7 +235,7 @@ Squaring and substituting the test-law inequalities and the labeled training coi
 \]
 
 \paragraph{Step 4. Recompute the second branch's resolution and costs.}
-The reverse local B-errors, the \(24(H+1)Y\) budget factor, and the conditional mass comparison at cuts use the fused continuation bound as before. With the new transfer constant put \(\eta_1=\eps/(48HW_1)\) and \(n_{N,1}=\lceil3072(H+1)Y\beta/\eta_1^2\rceil\). The reverse error at each true basis state is at most \(W_1\) by the \(\ell_1\) continuation bound and the mass bound \(\|q^\theta\|_1\le U\). This makes the same population determinant proof apply with ridge \(\eta_1^2/(128r(H+1)W_1^2)\). The strict cap and the growth-per-round arguments are unchanged as inequalities, so the resulting number of rounds is \(\softO(rH)\) with high probability. The order of the new training cost is
+The reverse local B-errors, the weighted-cut factor \(W_{\mathrm{cut}}Y\), and the conditional mass comparison at cuts use the fused continuation bound as before. With the new transfer constant put \(\eta_1=\eps/(32HW_1)\) and \(n_{N,1}=\lceil128 W_{\mathrm{cut}}Y\beta/\eta_1^2\rceil\). The reverse error at each true basis state is at most \(W_1\) by the \(\ell_1\) continuation bound and the mass bound \(\|q^\theta\|_1\le U\). This makes the same population determinant proof apply with ridge \(\eta_1^2/(128r(H+1)W_1^2)\). The strict cap and the growth-per-round arguments are unchanged as inequalities, so the resulting number of rounds is \(\softO(rH)\) with high probability. The order of the new training cost is
 \[
  (H+1)m_{k,1}=\softO\!\left(
        (Y H^2\beta + A H W_1^2\beta + H^3W_1^2)/\eps^2\right).
@@ -119,3 +247,42 @@ The new nested cost is \(O(Y H^3W_1^2\beta/\eps^2)\). It dominates each of the t
       \min\{\Lambda_1^2 U^2,\Lambda_B^2U\}\right).
 \]
 The call count is \(\softO(rH)\) in either case. Feasible approximate support queries for the alternate ball use linear infinity-norm constraints and the same historical norm constraint. In the numerical construction use the corresponding coefficient radius and \(W_1\) in place of the fused values. The same inward feasibility and lower-value argument applies.
+
+\subsection{Variance-sensitive diagnostic transfer}\label{app:variance}
+In Proposition~\ref{prop:transfer}, converting the score gap \(|\mathbb E_{P_j}[Z_j]-\mathbb E_{Q_j}[Z_j]|\) into total variation uses only the worst-case score range \(W\). Because the learner knows the fitted model \(Q=\wh\theta_k\), it can instead control expectation differences using the \emph{one-sided fitted variance} \(\operatorname{Var}_Q(Z)\)—which requires no variance bound under the unknown true law \(P\).
+
+\begin{proposition}[One-sided fitted-variance Hellinger--Bernstein inequality]\label{prop:hellbern}
+Let \(P,Q\) be discrete probability distributions and let \(Z\) be a real-valued random variable of range width at most \(L\) (that is, \(\sup Z-\inf Z\le L\)). Then
+\begin{equation}
+ |\mathbb E_P[Z]-\mathbb E_Q[Z]|
+ \le 2\sqrt{2\,\operatorname{Var}_Q(Z)\,\Hell^2(P,Q)}
+     + 2L\,\Hell^2(P,Q).
+ \label{eq:hellbern}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Put \(\widetilde Z=Z-\mathbb E_Q[Z]\), so \(\mathbb E_Q[\widetilde Z]=0\), \(\mathbb E_Q[\widetilde Z^2]=\operatorname{Var}_Q(Z)\), and \(|\widetilde Z|\le L\) pointwise. Expanding \(P-Q=(\sqrt P-\sqrt Q)(2\sqrt Q+(\sqrt P-\sqrt Q))\) gives
+\begin{align*}
+ |\mathbb E_P[Z]-\mathbb E_Q[Z]|
+ &=\left|\sum_\omega\big(P(\omega)-Q(\omega)\big)\widetilde Z(\omega)\right|\\
+ &\le 2\sum_\omega|\sqrt{P(\omega)}-\sqrt{Q(\omega)}|\sqrt{Q(\omega)}|\widetilde Z(\omega)|
+     +\sum_\omega(\sqrt{P(\omega)}-\sqrt{Q(\omega)})^2|\widetilde Z(\omega)|.
+\end{align*}
+Applying Cauchy--Schwarz to the first sum and \(|\widetilde Z|\le L\) to the second, using \(\sum_\omega(\sqrt{P(\omega)}-\sqrt{Q(\omega)})^2=2\Hell^2(P,Q)\), yields \eqref{eq:hellbern}.
+\end{proof}
+
+\begin{corollary}[Variance-weighted diagnostic mixture]\label{cor:varmix}
+For \(2H\) diagnostic components \(\{(P_j,Q_j,Z_j)\}_{j=1}^{2H}\) with fitted variances \(\sigma_j^2=\operatorname{Var}_{Q_j}(Z_j)\) and score range widths \(L_j\le W\), let \(\rho_\mu=\sum_{j=1}^{2H}\mu_j D_j\) be a labeled mixture with weights \(\mu_j>0\), \(\sum_{j=1}^{2H}\mu_j=1\). Then
+\[
+ \sum_{j=1}^{2H}|\mathbb E_{P_j}[Z_j]-\mathbb E_{Q_j}[Z_j]|
+ \le 2\sqrt{2\left(\sum_{j=1}^{2H}\frac{\sigma_j^2}{\mu_j}\right)\Hell^2(P^{\rho_\mu},Q^{\rho_\mu})}
+     +2\left(\max_{1\le j\le 2H}\frac{L_j}{\mu_j}\right)\Hell^2(P^{\rho_\mu},Q^{\rho_\mu}).
+\]
+In particular, when \(\sigma_j>0\) for all \(j\), choosing \(\mu_j=\sigma_j/\sum_{j'}\sigma_{j'}\) minimizes the leading variance coefficient to \(\big(\sum_{j=1}^{2H}\sigma_j\big)^2\) (if some \(\sigma_j=0\), this value is the infimum over strictly positive weights, though sending \(\mu_j\to 0\) inflates the higher-order term \(\max_j L_j/\mu_j\), so this allocation optimizes only the leading term).
+\end{corollary}
+\begin{proof}
+Sum \eqref{eq:hellbern} over \(j=1,\ldots,2H\). Apply Cauchy--Schwarz to the first sum after factoring \(\sigma_j\sqrt{\Hell^2(P_j,Q_j)}=(\sigma_j/\sqrt{\mu_j})\sqrt{\mu_j\Hell^2(P_j,Q_j)}\), bound \(L_j\le(\max_{j'}L_{j'}/\mu_{j'})\mu_j\) in the second sum, and substitute \(\sum_{j=1}^{2H}\mu_j\Hell^2(P_j,Q_j)=\Hell^2(P^{\rho_\mu},Q^{\rho_\mu})\) from \eqref{eq:applabelhell}.
+\end{proof}
+
+\paragraph{Remaining obstacle for a full variance-sensitive episode bound.}
+Because each \(\sigma_j^2\) depends only on the fitted model \(\wh\theta_k\), Corollary~\ref{cor:varmix} enables variance-adaptive weighting of the diagnostic mixture without extra environment interaction. However, closing a complete variance-sensitive sample complexity bound requires a \emph{Hellinger-level} reverse local decomposition in place of the \(\TV\)-based reverse telescoping \eqref{eq:reverse}; we leave this strengthening as an open direction.

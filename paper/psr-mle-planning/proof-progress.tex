@@ -21,7 +21,12 @@ Multiplying \(1+\lambda\) over the nonnegative eigenvalues \(\lambda\) of the \(
  \ \ge\ \log\!\left(1+\sum_h\tr(M_h^{-1}\Delta_h)\right).
  \label{eq:appdet}
 \end{equation}
-When \(\Delta_h\) is a sum of \(zz^\top\), the trace is the sum of \(z^\top M_h^{-1}z\); when \(\Delta_h\) is an expectation, it is the expected value of the same quadratic form. The trace is always nonnegative, so the potential is nondecreasing even in rounds where it is not charged. For the upper bound, if \(\Delta_h\) is the sum of \(n_h\) outer products of vectors with squared norm at most \(r\), then its largest eigenvalue is at most \(n_hr\). If \(M_h=\lambda I\), each factor of \(\det(I+\Delta_h/\lambda)\) is at most \(1+n_hr/\lambda\). The same upper bound applies to a sum of \(n_h\) expected outer products.
+When \(\Delta_h\) is a sum of \(zz^\top\), the trace is the sum of \(z^\top M_h^{-1}z\); when \(\Delta_h\) is an expectation, it is the expected value of the same quadratic form. The trace is always nonnegative, so the potential is nondecreasing even in rounds where it is not charged. For the upper bound, suppose \(\Delta_h\succeq 0\) is a sum of \(n_h\) outer products (or expected outer products) of vectors in \(\mathbb R^{r_h}\) with squared norm at most \(r_h\), so \(\tr(\Delta_h)\le n_h r_h\). When \(r_h=0\) the determinant is one; for \(r_h\ge1\), let \(\mu_1,\ldots,\mu_{r_h}\ge 0\) be the eigenvalues of \(\Delta_h/\lambda\) and put \(\bar\mu=\frac{1}{r_h}\sum_{i=1}^{r_h}\mu_i=\frac{\tr(\Delta_h)}{r_h\lambda}\le \frac{n_h}{\lambda}\). Setting \(u_i=(1+\mu_i)/(1+\bar\mu)>0\) gives \(\sum_{i=1}^{r_h}u_i=r_h\), and applying \(\log u_i\le u_i-1\) yields
+\[
+ \log\det(I+\Delta_h/\lambda)-r_h\log(1+\bar\mu)
+ =\sum_{i=1}^{r_h}\log u_i\le\sum_{i=1}^{r_h}(u_i-1)=0,
+\]
+whence \(\log\det(I+\Delta_h/\lambda)\le r_h\log(1+\bar\mu)\le r_h\log(1+n_h/\lambda)\).
 
 \subsection{Training branch: empirical determinant growth}\label{app:empirical}
 Let \(x_{t,h,i}\) be the training history of real episode \(i\) from round \(t\) and stage group \(h\); at \(h=0\) use \(m_t\) copies of the scalar root. Form
@@ -72,7 +77,7 @@ Fix a controller \(\nu\) from an earlier exploration round; the proofs also appl
 The arguments below use fixed laws conditional on the designs and the candidate. The likelihood event will later supply a bound for the data-dependent selection \(\wh\theta_k\).
 
 \paragraph{The cut record.}
-Cut \(0\) simply runs the initial uniform-core measurement. Cut \(j\ge1\) follows \(\nu\) until the action after \(o_j\). Its physical observations through \(o_j\) and the previous physical actions are unaltered in law. It draws a fresh uniform \(a_j\) and a fresh stage-\((j+1)\) core string and executes that string, followed by the ordinary completion rule. The log records the controller labels already drawn and the new choices. Choices that would only have occurred after the cut receive the agreed null convention. The prefix factorization of Appendix~\ref{app:logged} holds whether the internal component of \(\nu\) was \(\pi\), \(D_h^u\), or \(D_h^w\). Choices after the cut cannot affect the likelihood of a physical history that precedes it.
+Cut \(0\) simply runs the initial uniform-core measurement. Cut \(j\ge1\) follows \(\nu\) until the action after \(o_j\). Its physical observations through \(o_j\) and the previous physical actions are unaltered in law. It draws a fresh uniform \(a_j\) and a fresh stage-\((j+1)\) core string and executes that string, followed by the ordinary completion rule. The log records the controller labels already drawn and the new choices. Choices that would only have occurred after the cut receive the agreed null convention. The prefix factorization of Appendix~\ref{app:logged} holds whether the internal component of \(\nu\) was \(D_h^u\) or \(D_h^w\). Choices after the cut cannot affect the likelihood of a physical history that precedes it.
 
 For a stage-\(h\) history \(x\), \(\Hell_{\mathrm{cur},h}^2(x)\) is the conditional Hellinger loss for the current-core experiment, \(\Hell_{\mathrm{step},h}^2(x)\) the loss for the one-step-plus-core experiment, and \(\Hell_{\mathrm{obs},H}^2(x)\) the loss for observing the last observation. These quantities were defined as functions of a conditional prediction, without reference to the policy that reaches \(x\). A cut estimates one or more of them in a distribution over histories.
 
@@ -89,7 +94,7 @@ By Cauchy--Schwarz, its square is at most
  &\le 1-(1-\Hell^2(P,Q))^2
  \le 2\Hell^2(P,Q). \label{eq:appconditional}
 \end{align}
-If \(Q_X(x)=0\), the affinity calculation still holds while the right-hand side controls the conditional loss for any selected version. Applying \eqref{eq:appconditional} after a projection of a complete cut log is legitimate by data processing.
+If \(Q_X(x)=0\), the corresponding summand in the affinity vanishes regardless of the chosen conditional version, and the right-hand side controls the conditional loss under the global valid-version convention of \sect{sec:setting}. Applying \eqref{eq:appconditional} after a projection of a complete cut log is legitimate by data processing.
 
 \paragraph{Step 1. Recover the one-step-plus-core loss.}
 For \(h<H\), use cut \(h\). Project the log onto the physical prefix, the labels \(o_h,a_h,\alpha\), and the test observations. Here \(\alpha\) is the newly drawn next-core string. Its physical \(x\)-law is that of \(\nu\) through \(h-1\). In either model, conditional on \(x\), the observation is emitted from the model, the action is uniform, and the test executes a fresh uniform core string at \(h+1\). Thus its conditional law is exactly the measurement defining \(\Hell_{\mathrm{step},h}^2(x)\). This identification does not require the earlier private labels to be recoverable from \(x\). The replacement action and string are independent fresh choices and the observation law given physical history is that of the model. It follows from \eqref{eq:appconditional} that
@@ -149,30 +154,32 @@ For \(H\ge2\), substituting the cut bounds into the interior expression produces
  H & 16Y\Hell_{\mathrm{cut},H-1}^2(\nu).
 \end{array}
 \]
-For the terminal line the current-core term contributes at most \(8Y\Hell_{\mathrm{cut},H-1}^2(\nu)\) and the observation term at most \(8A\Hell_{\mathrm{cut},H-1}^2(\nu)\). For an interior cut \(1\le j<H-1\), only stages \(j\) and \(j+1\) contribute, for at most \(16Y\Hell_{\mathrm{cut},j}^2(\nu)\). The last cut contributes at most \(8Y\Hell_{\mathrm{cut},H-1}^2(\nu)+16Y\Hell_{\mathrm{cut},H-1}^2(\nu)\). The cut \(0\) total is at most \(6Y\Hell_{\mathrm{cut},0}^2(\nu)\). When \(H=1\), there are only root and terminal blocks. The upper bound is \(2Y\Hell_{\mathrm{cut},0}^2(\nu)+4\Lambda_B^2 U\Hell_{\mathrm{cut},0}^2(\nu)+4\Hell_{\mathrm{cut},0}^2(\nu)\le 10Y\Hell_{\mathrm{cut},0}^2(\nu)\). In every case
+For the terminal line the current-core term contributes at most \(8Y\Hell_{\mathrm{cut},H-1}^2(\nu)\) and the observation term at most \(8A\Hell_{\mathrm{cut},H-1}^2(\nu)\). For an interior cut \(1\le j<H-1\), only stages \(j\) and \(j+1\) contribute, for at most \(16Y\Hell_{\mathrm{cut},j}^2(\nu)\). The last cut contributes at most \(8Y\Hell_{\mathrm{cut},H-1}^2(\nu)+16Y\Hell_{\mathrm{cut},H-1}^2(\nu)=24Y\Hell_{\mathrm{cut},H-1}^2(\nu)\). The cut \(0\) total is at most \(6Y\Hell_{\mathrm{cut},0}^2(\nu)\). When \(H=1\), there are only root and terminal blocks, giving \(2Y\Hell_{\mathrm{cut},0}^2(\nu)+4\Lambda_B^2 U\Hell_{\mathrm{cut},0}^2(\nu)+4\Hell_{\mathrm{cut},0}^2(\nu)\le 10Y\Hell_{\mathrm{cut},0}^2(\nu)\). With the weights \(w_j\), total \(W_{\mathrm{cut}}=\sum_{j=0}^{H-1}w_j\) (\(16H-2\) for \(H\ge2\) and \(10\) for \(H=1\)), and distribution \(p_{\mathrm{cut},j}=w_j/W_{\mathrm{cut}}\) in \eqref{eq:cutweights}, we obtain in every case
 \begin{equation}
  G_{k,0}^2+\sum_{h=1}^H\mathbb E_{\star,\nu}G_{k,h}^2
- \le 24Y\sum_{j=0}^{H-1}\Hell_{\mathrm{cut},j}^2(\nu).
+ \le \sum_{j=0}^{H-1} w_j Y\,\Hell_{\mathrm{cut},j}^2(\nu)
+ = W_{\mathrm{cut}}Y\,\mathbb E_{j\sim p_{\mathrm{cut}}}\big[\Hell_{\mathrm{cut},j}^2(\nu)\big].
  \label{eq:appcutbudget}
 \end{equation}
+Moreover, for any distribution \(p'\) with positive weights on \(\{0,\ldots,H-1\}\), \(\max_j w_j/p'_j \ge \sum_{j=0}^{H-1}p'_j(w_j/p'_j)=W_{\mathrm{cut}}\), with equality uniquely at \(p_{\mathrm{cut}}\), so \eqref{eq:cutweights} is minimax optimal.
 
 \subsection{Old diagnostic batches constrain a later fit}\label{app:oldcuts}
-The previous subsection is a population inequality for a fixed design \(\nu\) and fixed fit. We now explain exactly how the empirical joint likelihood supplies its right-hand side for the designs actually used. For each completed earlier round \(t<k\), choose \(\nu=\rho_t\). Draw the cut uniformly and record its label. By \eqref{eq:applabelhell}, the squared Hellinger distance between the two logged episode laws is
+The previous subsection is a population inequality for a fixed design \(\nu\) and fixed fit. We now explain exactly how the empirical joint likelihood supplies its right-hand side for the designs actually used. For each completed earlier round \(t<k\), choose \(\nu=\rho_t\). Draw the cut \(j\sim p_{\mathrm{cut}}\) from \eqref{eq:cutweights} and record its label. By \eqref{eq:applabelhell}, the squared Hellinger distance between the two logged episode laws is
 \[
- \bar\Hell_t^2(\wh\theta_k)=\frac1H\sum_{j=0}^{H-1}
+ \bar\Hell_t^2(\wh\theta_k)=\sum_{j=0}^{H-1}p_{\mathrm{cut},j}
  \Hell^2(P_\star^{E_j(\rho_t)},P_{\wh\theta_k}^{E_j(\rho_t)}).
 \]
-The empty split guarantees that this term has no observed-prefix dependence. Its expression uses the whole uniform mixture, not the term \(\Hell_{\mathrm{cut},j}^2(\rho_t)\) of just the realized cut. There are \(n_N\) episodes with the same frozen design in batch \(t\). Evaluating their likelihood bound at the current refit and discarding the nonnegative contributions of other episode types yields
+The empty split guarantees that this term has no observed-prefix dependence. Its expression uses the whole weighted mixture, not the term \(\Hell_{\mathrm{cut},j}^2(\rho_t)\) of just the realized cut. There are \(n_N\) episodes with the same frozen design in batch \(t\). Evaluating their likelihood bound at the current refit and discarding the nonnegative contributions of other episode types yields
 \[
  n_N\sum_{t<k}\bar\Hell_t^2(\wh\theta_k)\le\beta .
 \]
-Combining with \eqref{eq:appcutbudget} and \(24HY\le 24(H+1)Y\) gives
+Combining with \eqref{eq:appcutbudget} gives
 \begin{align*}
  \sum_{t<k}
  \left[G_{k,0}^2+\sum_{h=1}^H
        \mathbb E_{\star,\rho_t}G_{k,h}\big(q_h^\star(X)\big)^2\right]
- &\le 24HY\sum_{t<k}\bar\Hell_t^2(\wh\theta_k)\\
- &\le 24(H+1)Y\beta/n_N\le \eta^2/128 .
+ &\le W_{\mathrm{cut}}Y\sum_{t<k}\bar\Hell_t^2(\wh\theta_k)\\
+ &\le W_{\mathrm{cut}}Y\beta/n_N\le \eta^2/128 .
 \end{align*}
 This is \eqref{eq:nestedenergy}. The root term is included for every older design with the same present \(G_{k,0}\). The probability distribution used in each expectation is the rollout of \(\rho_t\), before its hypothetical truncation. The change from a sampled cut law back to this rollout law was paid for in Appendix~\ref{app:cutproof}. This distinction is what allows one population covariance per older design to measure the accumulation of progress.
 
@@ -219,20 +226,20 @@ The update from \(\Xi_{k,h}\) to \(\Xi_{k+1,h}\) adds \(\Delta\Xi_{k,h}=\mathbb 
 \subsection{Combined potential and rank-adaptive termination}\label{app:potentialcap}
 Let \(K\) be the number of consecutively completed continuing rounds at any point. On the simultaneous event, each such round satisfies the alternative in \eqref{eq:either}. Both matrices are updated because the algorithm runs both batches. The first alternative gives a gain \(\log 2\) in the empirical potential, and the second gives a gain \(\log65\) in the population potential. If both hold, both gains can be present, but for a lower bound one suffices. Nondecrease of each potential and telescoping the determinant ratios give total gain at least \(K\log2\).
 
-For the upper bound, the eigenvalue estimate of Appendix~\ref{app:matrix} yields at each stage
+For the upper bound, the AM--GM eigenvalue estimate of Appendix~\ref{app:matrix} yields at each stage
 \begin{align*}
  \log\frac{\det\Sigma_{K+1,h}}{\det(\lambda_\Sigma I)}
- &\le r_h\log(1+Km_Kr/\lambda_\Sigma),\\
+ &\le r_h\log(1+Km_K/\lambda_\Sigma),\\
  \log\frac{\det\Xi_{K+1,h}}{\det(\lambda_\Xi I)}
- &\le r_h\log(1+Kr/\lambda_\Xi).
+ &\le r_h\log(1+K/\lambda_\Xi).
 \end{align*}
-The first inequality uses the monotonicity of \(m_k\) and \(\sum_{t\le K}m_t\le Km_K\). The second uses unit expected weight per design. Both use \(\|\chi_h\|_2^2\le r\). Summing, and using \(\sum_h r_h\le r(H+1)\), gives \eqref{eq:cap}.
+The first inequality uses the monotonicity of \(m_k\) and \(\sum_{t\le K}m_t\le Km_K\). The second uses unit expected weight per design. Both use \(\|\chi_h\|_2^2\le r_h\). Summing, and using \(\sum_h r_h\le r(H+1)\), gives \eqref{eq:cap}.
 
 For any analysis rank bound \(s\ge1\), the two ridges written at rank \(s\) give the right-hand side
 \[
  R_s(k)=s(H+1)\left[
- \log\left(1+\frac{k m_k s^2 (H+1)W^2}{\mathcal E}\right)
- +\log\left(1+\frac{128 k s^2 (H+1)W^2}{\eta^2}\right)\right].
+ \log\left(1+\frac{k m_k s (H+1)W^2}{\mathcal E}\right)
+ +\log\left(1+\frac{128 k s (H+1)W^2}{\eta^2}\right)\right].
 \]
 All quantities in \(R_s\) except \(s\) are known before running the algorithm for a given round index. In particular \(m_k\), \(n_N\) and the stopping threshold do not use \(s\). Define \(K(s)\) as in \sect{sec:batchbudget}. For any fixed \(k\), \(R_s(k)\) is nondecreasing in \(s\). Every candidate round bound admissible at \(D\) is admissible at \(r\) since \(r\le D\), so \(K(r)\le K(D)\) when taking the first admissible power of two.
 

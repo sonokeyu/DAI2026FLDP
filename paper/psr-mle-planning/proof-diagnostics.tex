@@ -101,7 +101,7 @@ If \(m_{oa}>0\) then the denominator is positive, and the magnitude is at most \
 In the second line zero-mass blocks have \(w_{oa}=0\) by the representation. At \(h=H\) the next core is the scalar terminal value; running a block can be implemented by reporting its predetermined score at that terminal point. The physical trajectory is completed by the same rule in both laws.
 
 \paragraph{Full experiment.}
-For each \(h\), let \(D_h^s\) follow \(\pi\) to \(x\), then execute its rule \(s\in\{u,w\}\). Sample the component of \(\rho\) with the probabilities in \eqref{eq:rho}. In the \(\pi\) component simply execute \(\pi\). In each diagnostic component the selected stage and branch label are kept. The observed component factor allows us to compare each complete \(D_h^s\) law via a single mixture TV. The same fixed mixture law also defines which past choices may already have been observed at a later truncation.
+For each \(h\), let \(D_h^s\) follow \(\pi\) to \(x\), then execute its rule \(s\in\{u,w\}\). Sample the component of \(\rho\) uniformly over the \(2H\) branches in \eqref{eq:rho}, keeping the selected stage and branch label in the log. The observed component factor allows us to compare each complete \(D_h^s\) law via a single mixture TV. The same fixed mixture law also defines which past choices may already have been observed at a later truncation.
 
 \subsection{Transport of the historical constraint}\label{app:transport}
 At the start of a round freeze its past data, model and coefficient programs. For any tuple \((v_0,v_1,\ldots,v_H)\) whose stage coefficients are feasible in the separate fitted programs, define the paired historical evaluations
@@ -147,6 +147,6 @@ For the last inequality evaluate all selected coefficients along a true trajecto
 
 By \eqref{eq:applabeltv} the mixture satisfies
 \[
- t_\rho=\tfrac13 t_\pi+\tfrac1{3H}\sum_{h,s}t_{D_h^s}.
+ t_\rho=\tfrac{1}{2H}\sum_{h=1}^H\sum_{s\in\{u,w\}}t_{D_h^s}.
 \]
-The on-policy component is part of the actual mixture. Since its TV is nonnegative, \(\sum_{h,s}t_{D_h^s}\le3H t_\rho\) for this mixture. Substituting proves \eqref{eq:transfer} with \(3HW\). If the fitted value exceeds \(\eps/8\), then the inequalities \(\mathbb E_{\star,\pi}b_{\star,k}<\eps/16\) and \(t_\rho<\eps/(48HW)\) cannot both hold. This proves the two alternatives in \eqref{eq:either}. The calculation uses complete diagnostic records, so deviations in reaching a prefix are included through their log probabilities, as well as deviations in the test outcome after reaching it.
+Hence \(\sum_{h,s}t_{D_h^s}=2H t_\rho\). Substituting proves \eqref{eq:transfer} with \(2HW\). If the fitted value exceeds \(\eps/8\), then the inequalities \(\mathbb E_{\star,\pi}b_{\star,k}<\eps/16\) and \(t_\rho<\eps/(32HW)\) cannot both hold. This proves the two alternatives in \eqref{eq:either}. The calculation uses complete diagnostic records, so deviations in reaching a prefix are included through their log probabilities, as well as deviations in the test outcome after reaching it.

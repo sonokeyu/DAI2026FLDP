@@ -1,0 +1,198 @@
+\section{Numerical experiments}\label{app:experiments}
+
+We complement our theoretical analysis with a unified experimental suite built around a shared implementation of Algorithm~\ref{alg:algorithm} across three environments aligned with the paper's main mechanisms:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+\item \textbf{E1 (Three-Stage Dispatch --- Mechanism illustration and ablations, Section~\ref{app:exp-e1}):} illustrates the executable diagnostics of Proposition~\ref{prop:transfer} on the three-stage dispatch environment of Appendix~\ref{app:example}, and evaluates Algorithm~\ref{alg:algorithm} against controlled ablations from an empty dataset.
+\item \textbf{E2 (Unknown-Rank Adaptive Exploration --- Main experiment, Section~\ref{app:exp-e2}):} evaluates how adaptive oracle calls vary with an unknown reachable rank $r\in\{2,3,4,6,12\}$ at fixed ambient dimension $D=12$ and horizon $H=4$, and across a $16\times$ refinement of target accuracy $\eps$ (Theorem~\ref{thm:main}).
+\item \textbf{E3 (Partially Observable Combination Lock --- Horizon stress test and ablations, Section~\ref{app:exp-e3}):} evaluates Algorithm~\ref{alg:algorithm} in a latent-state POMDP across horizons $H\in\{4,6,8\}$, together with a $2\times 2$ factorial ablation of weighted cuts \eqref{eq:cutweights} and diagnostic mixture design (Lemma~\ref{lem:nested}).
+\end{enumerate}
+
+\subsection{Shared implementation and per-experiment settings}\label{app:exp-protocol}
+
+All three experiments share the same outer Algorithm~\ref{alg:algorithm} engine and Clarabel conic interior-point solver (\texttt{clarabel 0.11.1}) for the stagewise program \eqref{eq:program}, while each environment supplies only its model class $\Theta$, shared core tests $\{\U_h\}$, observation probabilities, and episode simulator. In every run:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Ordinary MLE (Step~4):} Step~4 maximizes cumulative log-likelihood over $\Theta$ on all collected episodes using a fixed pre-generated tie-breaking permutation independent of $\theta^\st$. In fixed-budget runs that terminate at an episode cap without self-stopping, a final MLE fit is always executed on $100\%$ of the collected episodes.
+\item \textbf{Reencoded lifted SOCP (Step~5):} after each fit $\wh\theta_k$, all stored training prefixes $\{\I_h\}$ are reencoded into lifted features $\wh\phi_h(x)$ under $\wh\theta_k$ and compressed via an exact weighted thin QR factor before calling Clarabel.
+\item \textbf{Isolation from ground truth:} the learner never accesses $\theta^\st$, the hidden latent state, the true reachable rank $r$, or the true trajectory TV distance, and no external count-based bonuses are added. Exact all-policy error $\sup_\pi\TV(P_\st^\pi, P_{\wh\theta}^\pi)$ is computed solely in an isolated evaluator via exact history-tree backward recursion.
+\item \textbf{Exact Multinomial aggregation:} in E1 and E2, because the transition sufficient statistics under a frozen round controller follow exact Multinomial distributions, we evaluate both the \emph{theorem-budget} regime (exact paper schedules $m_k, n_N$ up to $T\sim 10^{12}$ episodes, statistically identical to i.i.d.\ episode rollouts) and \emph{reduced-budget} finite-batch regimes.
+\end{itemize}
+Table~\ref{tab:exp-cfg} summarizes the exact historical energy budget $S$, stopping rule, and trajectory completion convention used in each setting. In E1, non-inspection outcomes (initial cue $c\sim\mathrm{Unif}\{+,-\}$ and blind action $b$ yielding $y\sim\mathrm{Bern}(1/2)$) are identical across all models in $\Theta$, so blind-action completion and sufficient-statistic MLE omit only model-invariant likelihood terms; in E2 and E3, every episode executes all $H-1$ transitions through horizon $H$ using fixed completion action $a=0$.
+
+\begin{table}[ht]
+\caption{Per-experiment Algorithm~\ref{alg:algorithm} configurations across E1--E3.}
+\label{tab:exp-cfg}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Experiment & Historical budget $S$ & Stopping rule & Trajectory completion \\
+\midrule
+E1-A (Mechanism) & $64$ ($\Lambda_B=2, \beta=1$) & Single-round SOCP check & Fixed buffer (App.~\ref{app:example}) \\
+E1-B Reduced     & $12$ & Fixed budget ($T=160$), self-stop disabled & Blind action; sufficient stats \\
+E1-B Theorem     & Theoretical $8Y\beta$ & Step~7 ($\bar v_k \le 3\eps/16$) & Blind action; sufficient stats \\
+E2 Reduced       & $0.04$ & Step~7 ($\bar v_k \le 3\eps/16$) & Full horizon $H$ via $a=0$ \\
+E2 Theorem       & Theoretical $8Y\beta$ & Step~7 ($\bar v_k \le 3\eps/16$) & Full horizon $H$ via $a=0$ \\
+E3 (A \& B)      & $2.5$ & Fixed budget (integer rounds), self-stop disabled & Full horizon $H$ via $a=0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E1: Three-Stage Dispatch (Executable diagnostics)}\label{app:exp-e1}
+
+\paragraph{Environment.}
+We use the three-stage dispatch PSR of Appendix~\ref{app:example} ($H=3$, $A=2$, $D=2$, $U=1$, $\Lambda_B=2$, so $W=\Lambda_B\sqrt U=2$). Stage~1 draws a uniform cue $c\in\{+,-\}$ and selects route $a_1\in\{L,R\}$; stage~2 emits a deterministic \texttt{ready} observation and selects $a_2\in\{\text{inspect},\text{blind}\}$; stage~3 emits $y\in\{0,1\}$ with $P_\theta(y=1\mid c,a_1,\text{inspect})=p_{c,a_1}(\theta)$ and $P_\theta(y=1\mid c,a_1,\text{blind})=1/2$ identically for all $\theta$.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{E1-A (Two-model mechanism check):} directly reproduces the two-model setup of Appendix~\ref{app:example} ($|\Theta|=2$, $p_{+,L}=p_{-,L}=0$, $p_{+,R}=1$, $p_{-,R}\in\{0,1\}$) with a designated stage-2 buffer of $100$ left-route prefixes ($50$ each at $(+,L)$ and $(-,L)$) and $S=64$.
+\item \textbf{E1-B (25-model learning benchmark):} fixes $p_{+,L}=p_{-,L}=0$ and varies $(p_{+,R}, p_{-,R})\in\{0,0.25,0.5,0.75,1\}^2$ ($|\Theta|=25$), evaluated across $5$ distinct true instances $\times\ 50$ seeds ($250$ runs) in the reduced-budget regime ($T=160$ episodes) and $5$ instances $\times\ 20$ seeds ($100$ runs) in the theorem-budget regime ($\eps=0.4$, $\delta=0.05$).
+\end{itemize}
+
+\paragraph{E1-A (Fixed-policy diagnostic separation).}
+Solving the lifted SOCP \eqref{eq:program} with Clarabel yields optima $2.0000$ at $(-,R)$ and $0.8000$ at $(-,L)$, with primal residual $6.27\times 10^{-14}$, duality gap $7.07\times 10^{-11}$, and historical energy residual $0.0$. Matching the fixed-policy, designated-buffer calculation of Appendix~\ref{app:example}, we evaluate a prescribed roll-in policy $\pi$ that routes $c=-\mapsto R$, $c=+\mapsto L$, and then plays the blind action $b$. Figure~\ref{fig:e1}(a) illustrates that while executing $\pi$ directly produces zero trajectory discrepancy ($\TV = 0.0000$), the Clarabel SOCP dual branches constructed from the same historical buffer cleanly separate the two models ($D_2^u$: $\TV=0.5000$; $D_2^w$: $\TV=0.2834$). Counting Stage-2 branches alone gives analytical TV lower bounds of $0.0870$ for the three-part mixture $\rho_{\mathrm{old}}$ (which retains a $1/3$ weight on $\pi$) and $0.1306$ for the dual-only mixture $\rho'$ (full-mixture TVs including $D_1^w$ are $0.1148$ and $0.1722$). On cut $j=2$, weighted cuts \eqref{eq:cutweights} raise the cut-$2$ squared Hellinger contribution from $1/18 = 0.0556$ (uniform cuts) to $2/23 = 0.0870$. Thus, E1-A demonstrates that even when a roll-in policy's own trajectories are blind to the model discrepancy, the SOCP dual diagnostics reveal it.
+
+\paragraph{E1-B (Learning from an empty dataset).}
+Figure~\ref{fig:e1}(b) and Table~\ref{tab:e1} evaluate full multi-round learning over the $25$-model class. At the fixed reduced budget of $T=160$ episodes ($250$ runs per method), we compare \emph{Full Algorithm~\ref{alg:algorithm}} ($\TV = 0.0250 \pm 0.0035$) against four baselines using paired bootstrap $95\%$ confidence intervals stratified by instance and seed ($10{,}000$ resamples):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \emph{Planning-only} stalls at $\TV = 0.1645 \pm 0.0120$ (reward gap $0.0690$), a large gap relative to Full Algorithm~\ref{alg:algorithm} (difference $-0.1395$, $95\%$ CI $[-0.1865,-0.0885]$).
+\item \emph{No nested cuts} reaches $\TV = 0.0385 \pm 0.0043$ (difference $-0.0135$, $95\%$ CI $[-0.0285,-0.0005]$).
+\item \emph{$q$-only bonus} ($\TV = 0.0280 \pm 0.0035$) differs only slightly from Full Algorithm~\ref{alg:algorithm} (difference $-0.0030$, $95\%$ CI $[-0.0125,+0.0060]$), and on this small $25$-model problem \emph{Uniform Random + MLE} achieves a slightly lower mean TV of $0.0215 \pm 0.0031$ (difference $+0.0035$, $95\%$ CI $[-0.0045,+0.0140]$).
+\end{itemize}
+In the separate theorem-budget regime ($\eps=0.4,\ \delta=0.05$, averaging $T = 1.38\times 10^{11}$ episodes via exact Multinomial aggregation), Algorithm~\ref{alg:algorithm} achieves $100\%$ self-stopping in $2.64$ MLE/planning calls ($34.3$ SOCP solves, max duality gap $1.42\times 10^{-9}$) with $\TV = 0.0000$ across all $100$ runs.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_e1_dispatch.pdf}
+\caption{\textbf{E1 (Three-Stage Dispatch).} (a) Stage-2 analytical separation from the Clarabel SOCP duals for the prescribed roll-in policy $\pi$ and designated buffer of Appendix~\ref{app:example}: while $\pi$ has zero TV discrepancy, the executable dual branches $D_2^u, D_2^w$ and weighted cuts separate $\wh\theta_1$ from $\theta^\st$. (b) Learning curves from an empty dataset on the $25$-model class over $250$ runs ($T=160$, shaded $\pm 1$ SE), alongside the theorem-budget summary ($100$ Multinomial runs, $T=1.38\times 10^{11}$).}
+\label{fig:e1}
+\end{figure}
+
+\begin{table}[ht]
+\caption{E1-B summary on the $25$-model Three-Stage Dispatch class. Reduced-budget rows average over $250$ runs ($5$ instances $\times\ 50$ seeds) at $T=160$ episodes; the theorem-budget row averages over $100$ exact-Multinomial runs at $\eps=0.4,\ \delta=0.05$ ($T=1.38\times 10^{11}$ episodes).}
+\label{tab:e1}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Regime / Episodes & Final $\sup_\pi\TV$ ($\downarrow$) & Reward Gap ($\downarrow$) & SOCP Solves \\
+\midrule
+Full Algorithm~\ref{alg:algorithm} & Reduced ($T=160$) & $0.0250 \pm 0.0035$ & $0.0120$ & $130.0$ \\
+$q$-only bonus & Reduced ($T=160$) & $0.0280 \pm 0.0035$ & $0.0155$ & $130.0$ \\
+No nested cuts & Reduced ($T=160$) & $0.0385 \pm 0.0043$ & $0.0155$ & $130.0$ \\
+Planning-only & Reduced ($T=160$) & $0.1645 \pm 0.0120$ & $0.0690$ & $130.0$ \\
+Uniform Random + MLE & Reduced ($T=160$) & $0.0215 \pm 0.0031$ & $0.0130$ & $0.0$ \\
+\midrule
+Theorem-budget Alg.~\ref{alg:algorithm} & Theorem ($\eps=0.4,\ T=1.38\times 10^{11}$) & $0.0000$ ($100\%$ stop) & $0.0000$ & $34.3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{E2: Unknown-Rank Adaptive Exploration (Main experiment)}\label{app:exp-e2}
+
+\paragraph{Environment.}
+We fix the ambient observation dimension $D=12$, action count $A=2$, $U=1$, horizon $H=4$, and $\Lambda_B=1$. Each candidate model partitions the $12$ observations into $r\in\{2,3,4,6,12\}$ equal-sized latent groups with group-level transition $P_\theta(o'\mid o,a) = (1-\alpha)/12 + \alpha u_{P_a(g(o))}(o')$ for $\alpha\in\{0.45,0.60,0.75\}$ and $10$ random partitions per rank, forming a single unified model class $\Theta = \bigcup_{r\in\{2,3,4,6,12\}} \Theta_r$ of size $|\Theta|=150$. The learner receives the exact same class $\Theta$ regardless of which true rank $r$ generates the data, and every episode completes all $H-1=3$ physical transitions via fixed action $a=0$.
+
+\paragraph{E2-A (Unknown-rank adaptivity at fixed $D=12, H=4, \eps=0.4$).}
+We evaluate $5$ distinct instances $\times\ 6$ seeds ($30$ paired runs per rank) comparing Theorem-budget Algorithm~\ref{alg:algorithm}, Reduced-budget Algorithm~\ref{alg:algorithm} ($m_k=40, n_N=120, S=0.04$), and a controlled \emph{Frequent-Refit} ablation (identical MLE, SOCP, planner, and diagnostics, with $5\times$ smaller freeze batches $m_k=8, n_N=24$). Because $H=4$ is held fixed, E2-A isolates adaptivity to the unknown rank $r$ (rather than joint $rH$ scaling). As shown in Figure~\ref{fig:e2}(a) and Table~\ref{tab:e2a}, every Algorithm~\ref{alg:algorithm} and Frequent-Refit run self-stops with $100\%$ success and exact recovery ($\sup_\pi\TV = 0.0000$, max $0.0000$, max Clarabel duality gap $\le 1.0\times 10^{-9}$). Without knowing $r$, Reduced-budget Algorithm~\ref{alg:algorithm} increases its oracle calls linearly with the hidden rank from $8.87$ ($r=2$) to $29.00$ ($r=12$), using $4.1\text{--}4.8\times$ fewer MLE/planning calls than Frequent-Refit ($36.17 \to 139.00$) at nearly identical episode counts ($2.52\text{k}\text{--}8.96\text{k}$ vs.\ $2.25\text{k}\text{--}8.83\text{k}$). Theorem-budget Algorithm~\ref{alg:algorithm} adapts even more mildly ($2.00 \to 3.00$ oracle calls across $r=2\dots 12$).
+
+\paragraph{E2-B (Accuracy sweep across a $16\times$ span of $1/\eps$).}
+Fixing $r=4$ ($D=12, H=4$, $30$ runs per $\eps$), we sweep $\eps \in \{0.8, 0.4, 0.2, 0.1, 0.05\}$. Figure~\ref{fig:e2}(b)--(c) and Table~\ref{tab:e2b} examine how episode counts and oracle calls respond as $1/\eps$ grows $16\times$. Both the theorem-budget and reduced-budget schedules scale batch sizes quadratically in $1/\eps$ by construction (matching the $\softO(\eps^{-2})$ upper bound of Theorem~\ref{thm:main}, without establishing a matching lower bound), causing total episodes to grow from $4.66\times 10^9$ to $1.16\times 10^{12}$ (Theorem-budget) and from $965$ to $2.46\times 10^5$ (Reduced-budget). Across this entire $16\times$ span, the number of MLE and planning oracle calls stays flat ($2.07\text{--}2.23$ for Theorem-budget; $13.00\text{--}13.07$ for Reduced-budget), with $100\%$ certified stopping for Theorem-budget and $100\%$ empirical pass for Reduced-budget. Note that the minimum non-zero model separation in E2-B is $\min_{\theta\ne\theta^\st}\sup_\pi\TV(P_\st^\pi,P_\theta^\pi)=0.15409$, so the four tighter targets $\eps\in\{0.4,0.2,0.1,0.05\}$ (requiring $\TV\le 0.10,0.05,0.025,0.0125$) all require exact recovery of $\theta^\st$. Consequently, an auxiliary empirical first-hit trace reaches $\TV\le\eps/4$ in $40.0$ episodes ($\eps=0.8$) and $48.0\pm 4.9$ episodes for all $\eps\le 0.4$ ($100\%$ reach rate), illustrating the gap between empirical identification on a separated discrete class and worst-case theoretical certification.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_e2_unknown_rank.pdf}
+\caption{\textbf{E2 (Unknown-Rank Adaptive Exploration, complete physical trajectories).} (a) Oracle calls vs.\ unknown true rank $r$ at fixed $D=12,\ H=4,\ |\Theta|=150,\ \eps=0.4$. (b) Episode counts vs.\ $1/\eps$ on log-log axes ($r=4$) under the $\eps^{-2}$-scaled schedules alongside empirical first-hit episodes. (c) MLE and planning oracle calls remain flat across a $16\times$ refinement of $1/\eps$, distinguishing $100\%$ theoretical certification (Theorem-budget) from $100\%$ empirical pass (Reduced-budget).}
+\label{fig:e2}
+\end{figure}
+
+\begin{table}[ht]
+\caption{E2-A unknown-rank adaptivity ($D=12,\ H=4,\ |\Theta|=150,\ \eps=0.4$, $30$ runs per rank). All Algorithm~\ref{alg:algorithm} and Frequent-Refit runs achieve $100\%$ self-stopping and $\sup_\pi\TV = 0.0000$ (max $0.0000$).}
+\label{tab:e2a}
+\centering
+\small
+\begin{tabular}{@{}c|cc|cc|cc@{}}
+\toprule
+True & \multicolumn{2}{c|}{Theorem-budget Alg.~\ref{alg:algorithm}} & \multicolumn{2}{c|}{Reduced-budget Alg.~\ref{alg:algorithm}} & \multicolumn{2}{c}{Frequent-Refit (Ablation)} \\
+Rank $r$ & MLE/Plan Calls & Episodes $T$ & MLE/Plan Calls & Episodes $T$ & MLE/Plan Calls & Episodes $T$ \\
+\midrule
+$2$  & $2.00 \pm 0.00$ & $1.69\times 10^{10}$ & $8.87 \pm 0.06$  & $2.52\times 10^3$ & $36.17 \pm 0.07$ & $2.25\times 10^3$ \\
+$3$  & $2.07 \pm 0.05$ & $1.81\times 10^{10}$ & $11.00 \pm 0.00$ & $3.20\times 10^3$ & $48.00 \pm 0.00$ & $3.01\times 10^3$ \\
+$4$  & $2.23 \pm 0.08$ & $2.09\times 10^{10}$ & $13.03 \pm 0.03$ & $3.85\times 10^3$ & $59.00 \pm 0.00$ & $3.71\times 10^3$ \\
+$6$  & $2.50 \pm 0.09$ & $2.55\times 10^{10}$ & $17.20 \pm 0.07$ & $5.18\times 10^3$ & $80.00 \pm 0.00$ & $5.06\times 10^3$ \\
+$12$ & $3.00 \pm 0.00$ & $3.40\times 10^{10}$ & $29.00 \pm 0.00$ & $8.96\times 10^3$ & $139.00 \pm 0.00$ & $8.83\times 10^3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{E2-B accuracy sweep ($r=4,\ D=12,\ H=4$, $30$ runs per $\eps$, min non-zero model separation $\TV=0.15409$). Oracle calls stay flat across a $16\times$ span of $1/\eps$ while episode schedules scale quadratically; all runs obtain $\sup_\pi\TV = 0.0000 \le \eps/4$.}
+\label{tab:e2b}
+\centering
+\small
+\begin{tabular}{@{}c|cc|cc|c@{}}
+\toprule
+ & \multicolumn{2}{c|}{Theorem-budget Alg.~\ref{alg:algorithm} (certified)} & \multicolumn{2}{c|}{Reduced-budget Alg.~\ref{alg:algorithm} (empirical)} & Empirical First-Hit \\
+$\eps$ (target $\eps/4$) & MLE/Plan Calls & Episodes $T$ & MLE/Plan Calls & Episodes $T$ & Episodes ($100\%$ reach) \\
+\midrule
+$0.80$ ($0.2000$) & $2.10 \pm 0.06$ & $4.66\times 10^{9}$  & $13.07 \pm 0.05$ & $9.65\times 10^2$ & $40.0 \pm 0.0$ \\
+$0.40$ ($0.1000$) & $2.23 \pm 0.08$ & $2.09\times 10^{10}$ & $13.00 \pm 0.00$ & $3.84\times 10^3$ & $48.0 \pm 4.9$ \\
+$0.20$ ($0.0500$) & $2.07 \pm 0.05$ & $7.22\times 10^{10}$ & $13.00 \pm 0.00$ & $1.54\times 10^4$ & $48.0 \pm 4.9$ \\
+$0.10$ ($0.0250$) & $2.13 \pm 0.06$ & $3.07\times 10^{11}$ & $13.03 \pm 0.03$ & $6.16\times 10^4$ & $48.0 \pm 4.9$ \\
+$0.05$ ($0.0125$) & $2.07 \pm 0.05$ & $1.16\times 10^{12}$ & $13.00 \pm 0.00$ & $2.46\times 10^5$ & $48.0 \pm 4.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{E3: Partially Observable Combination Lock (Horizon stress test and ablations)}\label{app:exp-e3}
+
+\paragraph{Environment and approximate planning disclosure.}
+To test Algorithm~\ref{alg:algorithm} under genuine partial observability with hidden latent states, we construct a partially observable combination lock across horizons $H\in\{4,6,8\}$ ($|\Obs|=2$, $A=2$, $U=1$, reachable rank $r\le 2$, and stability constant $\Lambda_B = 5/3$). A binary latent state (\texttt{Good}/\texttt{Bad}) evolves from stage $1$ to $H-1$ according to a secret action sequence $(a_1^\st,\dots,a_{H-2}^\st)$: from the \texttt{Good} state, playing the correct action $a_h^\st$ stays \texttt{Good} with probability $0.90$ (failing to \texttt{Bad} with probability $0.10$), while playing the wrong action stays \texttt{Good} with probability $0.05$; from the \texttt{Bad} state, the probability of returning to \texttt{Good} is $0$. At each stage $1,\dots,H-1$, observations are emitted via the symmetric noisy channel
+\[
+  O = \begin{pmatrix} 0.8 & 0.2 \\ 0.2 & 0.8 \end{pmatrix}
+\]
+(emission accuracy $0.80$). Only reaching the \texttt{Good} latent state at stage $H-1$ and taking the inspection action reveals a hidden terminal parameter $\theta_{\mathrm{term}}\in\{0.1, 0.9\}$ (strictly balanced $50/50$ across runs). Under uniform random exploration, each step survives with probability $(0.90+0.05)/2 = 0.475$, so the probability of a valid terminal inspection decays exponentially as $\frac{1}{2}(0.475)^{H-2}$ ($11.28\%$ at $H=4$, $2.55\%$ at $H=6$, $0.57\%$ at $H=8$).
+
+Because exact history-tree DP at $H=8$ is expensive inside repeated Monte Carlo runs, fixed-budget E3 uses a $G=51$-point piecewise-linear belief-grid planner. We audited its fitted-model policy-evaluation error across all non-initial rounds of the \emph{Full Algorithm~\ref{alg:algorithm}} runs in E3-A by enumerating full observation histories under $\wh\theta_k$: the maximum observed value estimation error of the returned policy is $0.001267$ at $H=4$ ($0/800$ rounds exceeding $\eps/128 \approx 0.00391$), $0.002436$ at $H=6$ ($0/1200$ exceeding), and $0.006490$ at $H=8$ ($11/1200$ rounds slightly exceeding $\eps/128$). This audit covers only the Full Algorithm~\ref{alg:algorithm} runs in E3-A and measures value estimation error of the returned policy (not all ablation configurations or the optimality gap relative to the exact optimal policy); we therefore treat E3 as a fixed-budget stress test with disclosed approximate planning rather than a formal certification test.
+
+\paragraph{E3-A (Horizon stress test across $H\in\{4,6,8\}$).}
+Every method is matched to exact integer-round episode budgets ($T=180$ for $H=4$, $160$ runs; $T=228$ for $H=6$, $240$ runs; $T=350$ for $H=8$, $200$ runs) with complete physical trajectories and balanced terminal instances. Alongside \emph{Full Algorithm~\ref{alg:algorithm}}, \emph{No nested cuts}, and \emph{Uniform Random + MLE}, we include a stronger domain-aware baseline, \emph{Random + Forced Insp.}, which plays uniformly up to stage $H-2$ and forces the terminal inspection action at stage $H-1$ (doubling passive inspection probability to $(0.475)^{H-2}$). As shown in Figure~\ref{fig:e3}(a)--(b) and Table~\ref{tab:e3a}, passive methods degrade sharply with horizon: at $H=8$, \emph{Uniform Random + MLE} suffers $17.0\% \pm 2.7\%$ terminal identification error ($\TV=0.0922 \pm 0.0118$, $2.03$ valid inspections) and \emph{Random + Forced Insp.}\ still suffers $9.0\% \pm 2.0\%$ error ($\TV=0.0593 \pm 0.0096$, $3.73$ valid inspections). In contrast, \emph{Full Algorithm~\ref{alg:algorithm}} steers belief trajectories down the hidden lock to achieve $14.74$ valid inspections ($4.2\%$) and only $1.0\% \pm 0.7\%$ terminal error ($\TV=0.0043 \pm 0.0030$). On this single-lock benchmark where full rollouts directly reach the terminal stage, \emph{No nested cuts} achieves even more terminal inspections ($25.85$, $0.0\%$ error); nested cuts serve as a worst-case theoretical safeguard when local intermediate errors are not witnessed at the terminal stage.
+
+\paragraph{E3-B ($2\times 2$ factorial ablation of weighted cuts and diagnostic mixture).}
+At $H=6$ ($50$ episodes/round, $240$ paired runs per cell over $T\in[0,600]$), Figure~\ref{fig:e3}(c) compares all four combinations of cut weights (Uniform vs.\ Weighted \eqref{eq:cutweights}) and diagnostic mixtures (3-part $\rho_{\mathrm{old}}$ vs.\ Dual-only $\rho'$). All four variants converge rapidly from $\TV\approx 0.55$ to $\le 0.018$ by $T=150$ and $0.0000$ by $T=450$. Using $10{,}000$ paired bootstrap resamples stratified by instance and within-instance seed, the $95\%$ confidence intervals for the mean TV differences averaged over the four early checkpoints $T\in\{50,100,150,200\}$ both include zero (Weighted vs.\ Uniform: $-0.00235\ [-0.01597, +0.01194]$; Dual-only $\rho'$ vs.\ $\rho_{\mathrm{old}}$: $+0.00456\ [-0.00849, +0.01805]$). Thus, while weighted cuts and removing the $1/3$ $\pi^k$-component strictly tighten the theoretical nested-batch constants in Lemma~\ref{lem:nested} and Proposition~\ref{prop:transfer}, no consistent empirical improvement was detected on this fixed-budget benchmark.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_e3_pomdp_combolock.pdf}
+\caption{\textbf{E3 (Partially Observable Combination Lock).} (a) Exact worst-case trajectory TV and (b) valid terminal inspection rate vs.\ horizon $H\in\{4,6,8\}$ across all four methods, with the analytical passive rate $\frac{1}{2}(0.475)^{H-2}$. (c) $2\times 2$ factorial ablation of cut weights and diagnostic mixtures at $H=6$ ($240$ runs/cell, zoomed to $T\in[0,300]$; all four curves reach $0.0000$ by $T=450$).}
+\label{fig:e3}
+\end{figure}
+
+\begin{table}[ht]
+\caption{E3-A horizon stress test on the Partially Observable Combination Lock (complete physical trajectories, exact integer-round budgets, balanced $\theta_{\mathrm{term}}\in\{0.1,0.9\}$).}
+\label{tab:e3a}
+\centering
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Horizon (Budget, Runs) & Method & Exact $\sup_\pi\TV$ ($\downarrow$) & Terminal Error ($\downarrow$) & Valid Inspections ($\uparrow$) \\
+\midrule
+\multirow{4}{*}{$H=4$ ($T=180$, $n=160$)}
+ & Full Algorithm~\ref{alg:algorithm} & $0.0000 \pm 0.0000$ & $0.0\% \pm 0.0\%$ & $41.12$ ($22.8\%$) \\
+ & No nested cuts                     & $0.0000 \pm 0.0000$ & $0.0\% \pm 0.0\%$ & $51.86$ ($28.8\%$) \\
+ & Random + Forced Insp.              & $0.0000 \pm 0.0000$ & $0.0\% \pm 0.0\%$ & $40.46$ ($22.5\%$) \\
+ & Uniform Random + MLE               & $0.0000 \pm 0.0000$ & $0.0\% \pm 0.0\%$ & $21.12$ ($11.7\%$) \\
+\midrule
+\multirow{4}{*}{$H=6$ ($T=228$, $n=240$)}
+ & Full Algorithm~\ref{alg:algorithm} & $0.0000 \pm 0.0000$ & $0.0\% \pm 0.0\%$ & $25.57$ ($11.2\%$) \\
+ & No nested cuts                     & $0.0022 \pm 0.0022$ & $0.4\% \pm 0.4\%$ & $36.16$ ($15.9\%$) \\
+ & Random + Forced Insp.              & $0.0000 \pm 0.0000$ & $0.0\% \pm 0.0\%$ & $11.52$ ($5.1\%$) \\
+ & Uniform Random + MLE               & $0.0257 \pm 0.0073$ & $4.6\% \pm 1.4\%$ & $5.83$ ($2.6\%$) \\
+\midrule
+\multirow{4}{*}{$H=8$ ($T=350$, $n=200$)}
+ & Full Algorithm~\ref{alg:algorithm} & $0.0043 \pm 0.0030$ & $1.0\% \pm 0.7\%$ & $14.74$ ($4.2\%$) \\
+ & No nested cuts                     & $0.0000 \pm 0.0000$ & $0.0\% \pm 0.0\%$ & $25.85$ ($7.4\%$) \\
+ & Random + Forced Insp.              & $0.0593 \pm 0.0096$ & $9.0\% \pm 2.0\%$ & $3.73$ ($1.1\%$) \\
+ & Uniform Random + MLE               & $0.0922 \pm 0.0118$ & $17.0\% \pm 2.7\%$ & $2.03$ ($0.6\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -44,7 +44,7 @@ Summing over fibers proves that \(\Hell^2(P_T,Q_T)\le\Hell^2(P,Q)\). For a share
  \Hell^2(P_{J,Z},Q_{J,Z})&=\sum_j\mu(j)\Hell^2(P_j,Q_j),\label{eq:applabelhell}\\
  \TV(P_{J,Z},Q_{J,Z})&=\sum_j\mu(j)\TV(P_j,Q_j).\label{eq:applabeltv}
 \end{align}
-The first statement follows by summing the affinities and using \(\sum_j\mu(j)=1\). The second follows from the absolute sum. These formulas are used with the training coin, the diagnostic component label, and the uniform cut index. For the training coin, the formula applies conditional on the physical training prefix.
+The first statement follows by summing the affinities and using \(\sum_j\mu(j)=1\). The second follows from the absolute sum. These formulas are used with the training coin, the diagnostic component label, and the weighted cut index. For the training coin, the formula applies conditional on the physical training prefix.
 
 \subsection{Ordinary likelihood under adaptive tests}\label{app:likelihood}
 We prove Lemma~\ref{lem:mle}. For the \(i\)th episode condition on \(\mathcal F_{i-1}\), which fixes its controller and the convention determining the observed split. Let \(p_i(x,z)\) and \(q_{\theta,i}(x,z)\) be the true and candidate joint masses of that split. Both include the probabilities of the logged choices. For a fixed candidate \(\theta\), suppress the index \(\theta\) on \(q\) and write
@@ -62,7 +62,7 @@ Fix \(x\) with \(p_{i,X}(x)>0\). If \(q_{i,X}(x)>0\), then summing over suffix o
       \sum_z\sqrt{p_i(z\mid x)q_i(z\mid x)}\\
  &=\sqrt{p_{i,X}(x)q_{i,X}(x)}(1-\Hell_i^2(x)).
 \end{align*}
-If \(q_{i,X}(x)=0\), every numerator on the left is zero. The expression on the right is also zero for every chosen conditional version since it is multiplied by \(\sqrt{q_{i,X}(x)}=0\). For \(p_{i,X}(x)=0\) the prefix contributes no term to the conditional expectation. Thus no lower bound on a candidate prefix mass is needed in this step.
+If \(q_{i,X}(x)=0\), every numerator on the left is zero. The expression on the right is also zero for every chosen conditional version since it is multiplied by \(\sqrt{q_{i,X}(x)}=0\); in particular, the compensator's contribution on candidate-null prefixes is independent of the chosen conditional version (consistent with the global valid-version convention of \sect{sec:setting}). For \(p_{i,X}(x)=0\) the prefix contributes no term to the conditional expectation. Thus no lower bound on a candidate prefix mass is needed in this step.
 
 Since \(0\le \Hell_i^2(x)\le1\), the function \(t\mapsto e^t(1-t)\) has derivative \(-te^t\le0\) and takes value one at zero. Hence
 \begin{align}
@@ -117,13 +117,13 @@ Summing this over groups gives the required bound for \(N_{12}\). For any policy
 \[
  \left(\sum_{j\in\mathcal J_h}\pi(j)|p_j-q_j|\right)^2
  \le
- \left(\sum_j\pi(j)R_j\right)
- \left(\sum_j\pi(j)(\sqrt{p_j}+\sqrt{q_j})^2\right)
- \le 2(m_p+m_q)\sum_j R_j.
+ \left(\sum_{j\in\mathcal J_h}\pi(j)R_j\right)
+ \left(\sum_{j\in\mathcal J_h}\pi(j)(\sqrt{p_j}+\sqrt{q_j})^2\right)
+ \le 2(m_p+m_q)\sum_{j\in\mathcal U_h} R_j.
 \]
-The last step uses the scaled maximal-leaf mass and \(\pi(j)\le1\). Maximization over \(\pi\) followed by the maximum of the two squared norms gives
+The last step uses the scaled maximal-leaf mass (disjointness on \(\mathcal J_h\)) in the second factor, \(\pi(j)\le1\), and nonnegativity of \(R_j\) to extend the first factor from \(\mathcal J_h\) to \(\mathcal U_h\). Maximization over \(\pi\) followed by the maximum of the two squared norms gives
 \begin{equation}
- \fused{p-q}^2\le2(m_p+m_q)\sum_j R_j.
+ \fused{p-q}^2\le2(m_p+m_q)\sum_{j\in\mathcal U_h} R_j.
  \label{eq:appmass}
 \end{equation}
 The two proofs use different disjoint collections. Grouping uses equal action strings, and the policy-weighted bound uses the maximal leaves. It does not sum the probabilities of nested tests as though they were disjoint.

@@ -10,3 +10,8 @@
 *.run.xml
 *.synctex.gz
 *.toc
+
+# Local Python environments and caches
+.venv-omle/
+__pycache__/
+*.pyc

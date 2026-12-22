@@ -29,9 +29,9 @@ where $R_a^2=\max\{2\cE,(H+1)^2W^2\}$. For the second line use the first if all 
 Under the first alternative in \eqref{eq:either}, Jensen's inequality makes the expected sum of clipped leverages at least $(\eps/16)^2/R_a^2$. Each of the $m_k$ independent roll-ins at a given stage has exactly the required marginal. The batch size in \sect{sec:batchbudget} and a multiplicative Chernoff bound make the realized sum over the batch at least one with failure probability at most $\delta/[c'(k+1)^2]$ for a suitable constant $c'$. If $\Delta\Sigma_{k,h}$ is the new batch outer-product sum at stage $h$, then
 \begin{equation}
 \begin{aligned}
- \sum_h\log\frac{\det(\Sigma_{k,h}+\Delta\Sigma_{k,h})}{\det\Sigma_{k,h}}
- &\ge\log\Big(1+\sum_h\tr(\Sigma_{k,h}^{-1}\Delta\Sigma_{k,h})\Big)\\
- &\ge\log 2 .
+ &\sum_h\log\frac{\det(\Sigma_{k,h}+\Delta\Sigma_{k,h})}{\det\Sigma_{k,h}}\\
+ &\quad\ge\log\!\Big(1+\sum_h\tr(\Sigma_{k,h}^{-1}\Delta\Sigma_{k,h})\Big)\\
+ &\quad\ge\log 2 .
 \end{aligned}
  \label{eq:detgrowth}
 \end{equation}
@@ -58,23 +58,33 @@ Let $\Hell_{\mathrm{cur},h}^2(x)$ and $\Hell_{\mathrm{step},h}^2(x)$ be the curr
 For any joint laws $P,Q$ of $(X,Z)$ with conditional squared Hellinger error $\Hell_{\mathrm{cond}}^2(x)=\Hell^2(P_{Z\mid x},Q_{Z\mid x})$, Cauchy--Schwarz yields $\E_{P_X}\Hell_{\mathrm{cond}}^2(X)\le 2\Hell^2(P,Q)$. Projecting the log of cut $E_h(\nu)$ onto $(x,o_h,a_h,\text{next-core record})$ directly matches the one-step-plus-core law under the roll-in law of $\nu$, giving $\E\,\Hell_{\mathrm{step},h}^2\le 2\Hell_{\mathrm{cut},h}^2(\nu)$. To recover $\Hell_{\mathrm{cur},h}^2(x)$ for $h\ge2$, step back to cut $E_{h-1}(\nu)$ and write $x=yoa$: because $\nu$ and $E_{h-1}(\nu)$ share the same prefix law through $(y,o)$ while $E_{h-1}(\nu)$ replaces $a$ by a uniform action, their true physical prefix laws satisfy the density-ratio bound $\mu_\nu(x)\le A\,\mu_{\rm cut}(x)$. Applying the joint-to-conditional inequality to the projected stage-$h$ core record then gives $\E\,\Hell_{\mathrm{cur},h}^2\le 2A\,\Hell_{\mathrm{cut},h-1}^2(\nu)$. Root and terminal ($h=H$, $H=1$) cases follow by the same projections and are detailed in Appendix~\ref{app:cutproof}.
 \end{proof}
 
-\begin{lemma}[Error measured by a random cut]\label{lem:nested}
+Define the cut weights $w_0=6$, $w_j=16$ ($1\le j\le H-2$), $w_{H-1}=24$, with total $W_{\mathrm{cut}}=\sum_{j=0}^{H-1}w_j=16H-2$ for $H\ge2$, and $w_0=W_{\mathrm{cut}}=10$ for $H=1$. Define the cut distribution $p_{\mathrm{cut}}$ by
+\begin{equation}
+ p_{\mathrm{cut},j}=\frac{w_j}{W_{\mathrm{cut}}},\qquad j\in\{0,\ldots,H-1\}.
+ \label{eq:cutweights}
+\end{equation}
+
+\begin{lemma}[Error measured by a weighted random cut]\label{lem:nested}
 For each frozen controller $\nu$,
 \[
+\begin{aligned}
  G_{k,0}^2+\sum_{h=1}^H\E_{\st,\nu}G_{k,h}(q_h^\st)^2
- \le 24Y\sum_{j=0}^{H-1}\Hell_{\mathrm{cut},j}^2(\nu).
+ &\le \sum_{j=0}^{H-1} w_j Y\,\Hell_{\mathrm{cut},j}^2(\nu)\\
+ &= W_{\mathrm{cut}}Y\,\E_{j\sim p_{\mathrm{cut}}}\big[\Hell_{\mathrm{cut},j}^2(\nu)\big].
+\end{aligned}
 \]
+Moreover, $p_{\mathrm{cut}}$ is minimax optimal over cut distributions $p'$ on $\{0,\ldots,H-1\}$: $\min_{p'}\max_j w_j/p'_j=\sum_{j=0}^{H-1}w_j=W_{\mathrm{cut}}$.
 \end{lemma}
 \begin{proof}[Proof sketch]
-Applying the local B-error decomposition \citep[Propositions~F.1--F.2]{bstable} in the reverse direction (inserting $\wh B_h\wh q_h$ between $\wh B_h q_h^\st$ and $B_h^\st q_h^\st$) together with \eqref{eq:drift} bounds each interior stage by $G_{k,h}^2\le 4\Lambda_B^2(U\Hell_{\mathrm{cur},h}^2+AU\Hell_{\mathrm{step},h}^2)$. Substituting the adjacent-cut bounds of Lemma~\ref{lem:cutprojection} charges each cut $\Hell_{\mathrm{cut},j}^2(\nu)$ only from stages $j$ and $j+1$ (plus the root/terminal blocks), yielding total weight at most $24Y$ per cut (complete per-stage accounting and the $H=1$ case appear in Appendix~\ref{app:cutenergy}).
+Applying the local B-error decomposition \citep[Propositions~F.1--F.2]{bstable} in the reverse direction (inserting $\wh B_h\wh q_h$ between $\wh B_h q_h^\st$ and $B_h^\st q_h^\st$) together with \eqref{eq:drift} bounds each interior stage by $G_{k,h}^2\le 4\Lambda_B^2(U\Hell_{\mathrm{cur},h}^2+AU\Hell_{\mathrm{step},h}^2)$. Substituting the adjacent-cut bounds of Lemma~\ref{lem:cutprojection} charges cut $j$ only from stages $j$ and $j+1$ (plus the root/terminal blocks), yielding exact per-cut weights $w_jY$ (Appendix~\ref{app:cutenergy}). Sampling $j\sim p_{\mathrm{cut}}$ cancels $w_j$ exactly without loose uniform-bound slack, and for any distribution $p'$ with $\sum_j p'_j=1$, $\max_j w_j/p'_j\ge \sum_j p'_j(w_j/p'_j)=W_{\mathrm{cut}}$.
 \end{proof}
 
-Each previous nested batch supplies $n_N$ copies of the same empty-prefix risk for the current fit, with $j$ integrated uniformly in its logged law. Its squared Hellinger distance is $H^{-1}\sum_j \Hell_{\mathrm{cut},j}^2(\rho_t)$. By Lemmas~\ref{lem:mle} and \ref{lem:nested},
+Each previous nested batch supplies $n_N$ copies of the same empty-prefix risk for the current fit, with $j\sim p_{\mathrm{cut}}$ integrated in its logged law. Its squared Hellinger distance is $\sum_{j=0}^{H-1}p_{\mathrm{cut},j}\Hell_{\mathrm{cut},j}^2(\rho_t)$. By Lemmas~\ref{lem:mle} and \ref{lem:nested},
 \begin{equation}
 \begin{aligned}
  \sum_{t<k}\Big[G_{k,0}^2+
   \sum_{h=1}^H\E_{\st,\rho_t}G_{k,h}(q_h^\st)^2\Big]
- &\le 24(H+1)Y\beta/n_N\\
+ &\le W_{\mathrm{cut}}Y\beta/n_N\\
  &\le\eta^2/128 .
 \end{aligned}
  \label{eq:nestedenergy}
@@ -106,33 +116,33 @@ Jensen's inequality yields $\E_{\st,\rho_k}\overline G_{k,h}(\chi_h)\le\eta_{k,h
 Thus $\sum_h \ell_{k,h}^\Xi\ge64$. Since $\ell_{k,h}^\Xi=\tr(\Xi_{k,h}^{-1}\E_{\st,\rho_k}[\chi_h\chi_h^\top])$, adding the new population covariances increases the log determinant by at least $\log(1+\sum_h \ell_{k,h}^\Xi)\ge\log 65$ via \eqref{eq:detgrowth}. The empirical matrix counts individual observed training prefixes. One update of $\Xi$ adds \emph{one expected outer product per stage} for the current diagnostic. The $n_N$ repetitions have already been used to shrink the error budget in \eqref{eq:nestedenergy}; multiplying this covariance update by $n_N$ would count their effect twice. Both matrices serve only in the analysis.
 
 \subsection{Batch budgets and the computable round limit}\label{sec:batchbudget}
-The training and diagnostic alternatives give increments of at least $\log 2$ and $\log 65$, respectively. Both potentials are nondecreasing over the $K$ completed nonstopping rounds. Since $\|\chi_h\|_2^2\le r$, their total increases from their initial ridges imply
+The training and diagnostic alternatives give increments of at least $\log 2$ and $\log 65$, respectively. Both potentials are nondecreasing over the $K$ completed nonstopping rounds. Since $\|\chi_h\|_2^2\le r_h$, applying the AM--GM inequality to the eigenvalues of each stage covariance (Appendix~\ref{app:matrix}) bounds their total increases from their initial ridges by
 \begin{equation}
 \begin{aligned}
- K\log2&\le r(H+1)\log\Big(1+\frac{Km_Kr}{\lambda_\Sigma}\Big)\\
-       &\quad+r(H+1)\log\Big(1+\frac{Kr}{\lambda_\Xi}\Big).
+ K\log2&\le r(H+1)\log\Big(1+\frac{Km_K}{\lambda_\Sigma}\Big)\\
+       &\quad+r(H+1)\log\Big(1+\frac{K}{\lambda_\Xi}\Big).
 \end{aligned}
  \label{eq:cap}
 \end{equation}
 
-Recall $\eta=\eps/(48HW)$ and $R_a^2=\max\{2\cE,(H+1)^2W^2\}$. For a sufficiently large numerical constant $c$ use
+Recall $\eta=\eps/(32HW)$ and $R_a^2=\max\{2\cE,(H+1)^2W^2\}$. For a sufficiently large numerical constant $c$ use
 \begin{equation}
 \begin{aligned}
  m_k&=\left\lceil \frac{cR_a^2}{(\eps/8)^2}
         \log\frac{c(H+1)(k+1)^2}{\delta}\right\rceil,\\
- n_N&=\left\lceil\frac{3072(H+1)Y\beta}{\eta^2}\right\rceil .
+ n_N&=\left\lceil\frac{128 W_{\mathrm{cut}} Y\beta}{\eta^2}\right\rceil .
 \end{aligned}
  \label{eq:batches}
 \end{equation}
-For the bonus simulation, Hoeffding's inequality gives accuracy $\eps/128$ using $O((H+1)^2W^2\eps^{-2}\allowbreak\log(c(H+1)(k+1)^2/\delta))$ fitted-model episodes. The simulation and training tails are summable over rounds. With suitable constants they consume at most $2\delta/3$ of the failure budget, in addition to the likelihood event of Lemma~\ref{lem:mle}.
+For the bonus simulation (when $\bar v_k$ is not supplied directly by the planner), Hoeffding's inequality gives accuracy $\eps/128$ using $O((H+1)^2W^2\eps^{-2}\allowbreak\log(c(H+1)(k+1)^2/\delta))$ fitted-model episodes. The simulation and training tails are summable over rounds. With suitable constants they consume at most $2\delta/3$ of the failure budget, in addition to the likelihood event of Lemma~\ref{lem:mle}.
 
 \paragraph{A computable limit and a rank-dependent stopping time.}
 Let $s\ge1$ be an integer. Define $K(s)$ as the first power of two $k=1,2,4,\ldots$ satisfying
 \[
 \begin{aligned}
  k\log 2 > s(H+1)\Biggl[
-   &\log\!\left(1+\frac{k m_k s^2 (H+1)W^2}{\cE}\right)\\
-   &+\log\!\left(1+\frac{128k s^2 (H+1)W^2}{\eta^2}\right)\Biggr].
+   &\log\!\left(1+\frac{k m_k s (H+1)W^2}{\cE}\right)\\
+   &+\log\!\left(1+\frac{128k s (H+1)W^2}{\eta^2}\right)\Biggr].
 \end{aligned}
 \]
 This is the strict reverse of \eqref{eq:cap} after substituting both ridge parameters with rank $s$. The batch sizes in \eqref{eq:batches} and the simulation and bonus thresholds are independent of $s$. For fixed $k$ the right side increases with $s$, so $K(r)\le K(D)$. Since $m_k$ grows logarithmically with $k$, the right side is at most $O(s(H+1)\log(C_s(k+1)^3))$ for $C_s$ polynomial in $s$ and the scalar parameter bounds and their reciprocals. Hence $K(s)=\softO(sH)$.
@@ -144,7 +154,7 @@ The episode complexity follows directly from the batch budgets (Appendix~\ref{ap
 \[
  n_N=O(YH\beta/\eta^2)=O(YH^3W^2\beta/\eps^2)
 \]
-episodes per round, where $YH$ comes from summing adjacent-cut bounds over a uniform cut and $H^2W^2$ comes from diagnostic transfer. The training batch requires $\softO((YH^2\beta+H^3W^2)/\eps^2)$ episodes per round. Multiplying the dominant per-round cost by $\softO(rH)$ rounds and expanding $YW^2=\Lambda_B^4 AU^2$ yields the episode bound in Theorem~\ref{thm:main}; higher accuracy increases the frozen batch sizes quadratically in $1/\eps$, while the number of oracle calls grows only logarithmically.
+episodes per round, where $W_{\mathrm{cut}}Y=O(YH)$ comes from summing adjacent-cut bounds under the weighted cut distribution $p_{\mathrm{cut}}$ and $H^2W^2$ comes from diagnostic transfer. The training batch requires $\softO((YH^2\beta+H^3W^2)/\eps^2)$ episodes per round. Multiplying the dominant per-round cost by $\softO(rH)$ rounds and expanding $YW^2=\Lambda_B^4 AU^2$ yields the episode bound in Theorem~\ref{thm:main}; higher accuracy increases the frozen batch sizes quadratically in $1/\eps$, while the number of oracle calls grows only logarithmically.
 
 At a stopping round, each stage's numerical bonus is within $\eps/(256(H+1))$ of its exact support, so the planning and simulation tolerances of \sect{sec:algorithm} imply
 \[
