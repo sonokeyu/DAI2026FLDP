@@ -1,121 +1,90 @@
 \subsection{Constructing the stopping certificate}\label{sec:certificate}
-To certify accuracy without searching over model pairs, the planner needs an evaluable reward in the current fit whose expectation dominates trajectory error. We obtain it by representing each local model error as a linear functional of lifted predictions in the current fit, constrained by a historical squared-error budget supplied by ordinary MLE (full derivations appear in Appendix~\ref{app:B}).
-Fix a round and abbreviate $\wh\theta_k$ by a hat. We first identify a local error whose expectation is taken under the fitted model. The direction of this expansion determines which features the planner needs. For a continuation operator at $H+1$, use the identity. Define
-\begin{align}
- F_0 &= \tfrac12\pn{\B^\st_{H:1}(q_1^\st-\wh q_1)},\nonumber\\
- F_h(q)&=\tfrac12\max_\sigma\sum_{o,a}\sigma(a\mid o)\nonumber\\
- &\qquad\times\pn{\B^\st_{H:h+1}(B_h^\st(o,a)-\wh B_h(o,a))q}.
- \label{eq:F}
-\end{align}
-Here $\sigma$ is an action rule following the current observation. Each suffix norm can choose its own continuation, as a history policy can branch after $(o,a)$.
-
-\paragraph{The direction of expansion.}
-Subtracting the two operator products along a trajectory one factor at a time yields, at stage $h$, true future operators on the left, $B_h^\st-\wh B_h$ in the middle, and fitted prefix operators on the right. Applying the prefix product to $\wh q_1$ produces the fitted observation probability times $\wh q_h(x)$; weighting by the policy's action probabilities and summing absolute errors over trajectories turns the prefix sum into a fitted expectation (Appendix~\ref{app:product}):
-\begin{equation}
- \TV(P_\st^\pi,P_{\wh\theta}^\pi)
- \le F_0+\sum_{h=1}^H\E_{\wh\theta,\pi} F_h(\wh q_h(x)).
- \label{eq:telescope}
-\end{equation}
-Here $F_0$ accounts for replacing the fitted initial vector by the true one. Because the future operators in $F_h$ are unknown, we next construct an observable upper bound on this seminorm.
-
-\paragraph{The features seen by an error direction.}
-For either model define
-\[
-\begin{aligned}
- z_h^\theta(o,a;x)&=B_h^\theta(o,a)q_h^\theta(x),\\
- \phi_h^\theta(x)&=\big(q_h^\theta(x),(z_h^\theta(o,a;x))_{o,a}\big).
-\end{aligned}
-\]
-For a coefficient tuple $v=(u,(w_{oa})_{o,a})$, write the inner product $\ip{v}{\phi}=u^\top q+\sum_{o,a}w_{oa}^\top z_{oa}$. Use the stage-dependent coefficient set
-\begin{equation}
-\begin{aligned}
- &\K_h=\Big\{(u,w):\dual u\le\tfrac{\Lambda_B}{2},\\
- &\qquad\quad \sum_a\dual{w_{oa}}\le\tfrac{\Lambda_B}{2}\;\;(\forall o)\Big\}.
-\end{aligned}
- \label{eq:geometry}
-\end{equation}
-The norms on $u$ and $w$ correspond to stages $h$ and $h+1$. Every such linear functional has magnitude at most $W$ on valid lifted states by \eqref{eq:update}. Its true lift is a fixed linear map of $q_h^\st$, a fact we will use to count updates.
-
-\subsubsection{A witness at a new history must be feasible on old histories}
-The seminorm $F_h$ depends on both models. The learner can still put its supporting directions inside a known set. We spell out this change of variables because it is what makes optimization in a single fit possible.
-
-Fix the query and a maximizing action rule $\sigma$ in \eqref{eq:F}. For each $(o,a)$ choose a suffix policy and signs realizing the absolute sum in that suffix norm. Let $r_{oa}^\top$ be the corresponding signed row of the true continuation map, summed with its policy weights. Thus $|r_{oa}^\top y|\le\pn{\B^\st_{H:h+1}y}$ for every signed $y$. Write
-\begin{align*}
- u^\top &=\tfrac12\sum_{o,a}\sigma(a\mid o)r_{oa}^\top B_h^\st(o,a),\\
- w_{oa}^\top &=-\tfrac12\sigma(a\mid o)r_{oa}^\top .
-\end{align*}
-The first row is a single signed full continuation: at observation $o$ pick $a$ with probability $\sigma(a\mid o)$, and continue with the policy already chosen for that branch. Even though the number of observations can be large, it follows that $|u^\top y|\le\pn{\B^\st_{H:h}y}/2$. The second row has dual norm at most $\sigma(a\mid o)\Lambda_B/2$. Summing over actions at fixed $o$ proves both constraints in \eqref{eq:geometry}.
-
-At the query $x$, this choice achieves $\ip{v}{\wh\phi_h(x)}=F_h(\wh q_h(x))$, while at any other prefix $x'$ the same policy and signs (or their negations) remain admissible in the maximization defining $F_h$. Hence
-\begin{equation}
- |\ip{v}{\wh\phi_h(x')}|\le F_h(\wh q_h(x'))\quad\text{for every }x'.
- \label{eq:global}
-\end{equation}
-Equality at the query ensures the optimization objective is large enough to certify $F_h(\wh q_h(x))$, while global domination guarantees that this witness satisfies any historical energy constraint obeyed by $F_h$. Consequently, the unknown true witness can be replaced by maximizing over the entire known set $\K_h$ once we bound that historical energy.
-
-\subsubsection{What the likelihood of a complete episode controls}
-A training episode reaches a random prefix and only then chooses the experiment that produces its remaining data. At its observed prefix $X$ the desired error is a discrepancy between suffix laws. The oracle, however, maximizes the joint log likelihood of $(X,Z)$. An observed suffix may favor a candidate that assigned little probability to its prefix, or conversely. The following inequality accounts for both factors in the same likelihood ratio.
+We first show that ordinary complete-episode MLE controls cumulative conditional Hellinger error at visited prefixes, and then convert this historical budget into a single-model SOCP bonus that bounds every policy's trajectory error (full derivations appear in Appendix~\ref{app:B}).
 
 \begin{lemma}[Conditional likelihood calibration]\label{lem:mle}
-In each episode select a predictable rule for splitting its recorded data into a prefix $X_i$ and a suffix $Z_i$. For a candidate $\theta$, let $\Hell_{\theta,i}^2(x)=\Hell^2(P_{\st,i}(Z_i\mid x),P_{\theta,i}(Z_i\mid x))$, where $\Hell^2(P,Q)=1-\sum_z\sqrt{P(z)Q(z)}$. With probability at least $1-\delta/3$, at every refit on $n$ episodes,
+In each episode select a predictable rule splitting its recorded log into a prefix $X_i$ and suffix $Z_i$, and let $\Hell_{\theta,i}^2(x)=\Hell^2(P_{\st,i}(Z_i\mid x),P_{\theta,i}(Z_i\mid x))$, where $\Hell^2(P,Q)=1-\sum_z\sqrt{P(z)Q(z)}$. With probability at least $1-\delta/3$, simultaneously over all refits on $n$ episodes,
 \[
  \sum_{i\le n} \Hell_{\wh\theta,i}^2(X_i)\le\beta .
 \]
 \end{lemma}
-For comparison, the prefix-constrained estimator of \citet[Appendix~C.1, Lemma~1]{psrucb} controls the sum of squared conditional TV errors on empirical histories, whereas Lemma~\ref{lem:mle} (proved in full in Appendix~\ref{app:likelihood}) shows that ordinary joint MLE directly bounds the sum of squared conditional Hellinger errors at the realized prefixes simultaneously over all refitting times, with repeated visits counted on every occurrence.
+Unlike the prefix-constrained fit of \citet[Appendix~C.1]{psrucb}, Lemma~\ref{lem:mle} uses ordinary joint likelihood. For any fixed candidate with joint law $Q$ versus true law $P$, integrating the square-root likelihood ratio over the suffix on the true support yields
+\begin{align*}
+ \sum_{z:P(x,z)>0} &P(x,z)\sqrt{\frac{Q(x,z)}{P(x,z)}}\\
+ &=\sqrt{P_X(x)Q_X(x)}\,\bigl(1-\Hell_{\mathrm{cond}}^2(x)\bigr).
+\end{align*}
+Multiplying by $e^{\Hell_{\mathrm{cond}}^2(x)}$ and using $e^t(1-t)\le 1$ on $[0,1]$ shows that summing over $x$ is at most $1$; hence the episode product is a nonnegative supermartingale. Ville's inequality, a union bound over $\Theta$, and $\xi$-approximate MLE optimality yield $\sum_{i\le n}\Hell_{\wh\theta,i}^2(X_i)\le\log(3|\Theta|/\delta)+\xi/2\le\beta$ (Appendix~\ref{app:likelihood}). Training episodes split immediately before the test coin (giving conditional risk at each realized history), whereas initial-core and nested episodes split at the empty prefix (giving population risk for the full experiment).
 
-Training episodes split immediately before the test coin, so their conditional risk is evaluated at the observed history. Initial-core and nested episodes split at the empty prefix, giving a population risk for the whole experiment.
-
-For a fixed candidate write $P,Q$ for the true and candidate joint laws and $\Hell_{\mathrm{cond}}^2(x)$ for the conditional squared Hellinger error. Integrating a square-root likelihood ratio over the suffix on the true support yields
-\[
-\begin{aligned}
- &\sum_{z:P(x,z)>0} P(x,z)\sqrt{\frac{Q(x,z)}{P(x,z)}}\\
- &\qquad=\sum_z\sqrt{P(x,z)Q(x,z)}\\
- &\qquad=\sqrt{P_X(x)Q_X(x)}\,\bigl(1-\Hell_{\mathrm{cond}}^2(x)\bigr).
-\end{aligned}
-\]
-Multiply by $e^{\Hell_{\mathrm{cond}}^2(x)}$. Since $e^t(1-t)\le1$ on $[0,1]$, summing over $x$ gives at most one, even as the experiment changes with past data. The product of these factors over episodes is a nonnegative supermartingale for each candidate. Ville's inequality and a union bound over $\Theta$ keep its log below $\log(3|\Theta|/\delta)$ simultaneously over candidates and sample sizes. For the selected fit, the cumulative log likelihood ratio against the true model is at least $-\xi$. Its half-log contribution therefore leaves at most $\log(3|\Theta|/\delta)+\xi/2$ for the sum of conditional errors. Uniformity over candidates permits evaluating today's fit on every earlier experimental design.
-
-\paragraph{Local calibration.}
-At a training prefix $x$, let $\Hell_{\mathrm{cur},h}^2(x)$ and $\Hell_{\mathrm{step},h}^2(x)$ be the conditional squared Hellinger distances between the two models for the current-core record (the uniform stage-$h$ string and its observations) and the one-step-plus-core record (also including $o_h$ and the uniform action $a_h$). Because each record is a projection of the logged suffix selected by the fair coin, marginalization gives $\Hell_{\mathrm{cur},h}^2+\Hell_{\mathrm{step},h}^2\le2\Hell_{\wh\theta,i}^2(x)$. Writing $\Delta q=\wh q-q^\st$ and $\Delta z=\wh z-z^\st$, factoring each probability difference into a square-root difference and sum yields (Appendix~\ref{app:mass})
+\paragraph{Forward expansion and lifted features.}
+Fix a round and abbreviate $\wh\theta_k$ by a hat (using the identity operator at $H+1$). Define the local B-errors
 \begin{align}
- \fused{\Delta q}^2&\le 8U\,\Hell_{\mathrm{cur},h}^2,\nonumber\\[-1pt]
- \Big(\sum_o\max_a\fused{\Delta z_{oa}}\Big)^2&\le 8AU\,\Hell_{\mathrm{step},h}^2.
+ F_0 &= \tfrac12\pn{\B^\st_{H:1}(q_1^\st-\wh q_1)},\nonumber\\
+ F_h(q)&=\tfrac12\max_\sigma\sum_{o,a}\sigma(a\mid o)\nonumber\\[-2pt]
+  &\quad\times\pn{\B^\st_{H:h+1}(B_h^\st(o,a)-\wh B_h(o,a))q},
+ \label{eq:F}
+\end{align}
+where $\sigma$ is an action rule after $o$. Telescoping the operator products one factor at a time—true future operators on the left, $B_h^\st-\wh B_h$ in the middle, fitted prefix operators on the right—applies the fitted prefix product to $\wh q_1$ to produce $P_{\wh\theta}(o_{1:h-1}\mid a_{1:h-2})\,\wh q_h(x)$; weighting by policy action probabilities turns the prefix sum into a fitted expectation (Appendix~\ref{app:product}),
+\begin{equation}
+ \TV(P_\st^\pi,P_{\wh\theta}^\pi)
+ \le F_0+\sum_{h=1}^H\E_{\wh\theta,\pi} F_h(\wh q_h(x)),
+ \label{eq:telescope}
+\end{equation}
+which is why the resulting bonus can be planned inside $\wh\theta$ alone.
+To represent $F_h$ linearly in $\wh\theta$, we construct witnesses using both current predictions $q_h^\theta(x)$ and one-step joint predictions $z_h^\theta(o,a;x)=B_h^\theta(o,a)q_h^\theta(x)$. Although $z_h^\theta$ is linear in $q_h^\theta$ within any single model, keeping the two blocks separate lets the \emph{same} frozen diagnostic experiment evaluate the witness under different dynamics ($\wh\theta$ versus $\theta^\st$) in \sect{sec:diagnostic}. Define the lifted feature $\phi_h^\theta(x)=(q_h^\theta(x),(z_h^\theta(o,a;x))_{o,a})$, inner product $\ip{v}{\phi}=u^\top q+\sum_{o,a}w_{oa}^\top z_{oa}$ for $v=(u,(w_{oa})_{o,a})$, and known coefficient set
+\begin{equation}
+ \begin{aligned}
+  \K_h=\Bigl\{(u,w):{}&\dual u\le\tfrac{\Lambda_B}{2},\\
+  &\sum_a\dual{w_{oa}}\le\tfrac{\Lambda_B}{2}\;\;(\forall o)\Bigr\},
+ \end{aligned}
+ \label{eq:geometry}
+\end{equation}
+where norms on $u$ and $w$ correspond to stages $h$ and $h+1$. By \eqref{eq:update} and \eqref{eq:stable}, every $v\in\K_h$ satisfies $|\ip{v}{\phi_h^\theta(x)}|\le W$ on valid states.
+
+\paragraph{Feasible witness.}
+Although $F_h$ depends on $\theta^\st$, its supporting direction at any query $x$ lies in $\K_h$. Fix a maximizing $\sigma$ in \eqref{eq:F} and, for each $(o,a)$, let $r_{oa}^\top$ be the signed policy-weighted row of $\B^\st_{H:h+1}$ attaining that suffix norm (so $|r_{oa}^\top y|\le\pn{\B^\st_{H:h+1}y}$). Setting
+\[
+ \begin{aligned}
+  u^\top &=\tfrac12\sum_{o,a}\sigma(a\mid o)r_{oa}^\top B_h^\st(o,a),\\
+  w_{oa}^\top &=-\tfrac12\sigma(a\mid o)r_{oa}^\top
+ \end{aligned}
+\]
+places $v=(u,w)\in\K_h$ (since $u^\top$ is a single signed full continuation from stage $h$ and $\dual{w_{oa}}\le\sigma(a\mid o)\Lambda_B/2$). At $x$, $\ip{v}{\wh\phi_h(x)}=F_h(\wh q_h(x))$, while at every other prefix $x'$ the same policy and signs (or their negations) stay admissible in \eqref{eq:F}, giving
+\begin{equation}
+ |\ip{v}{\wh\phi_h(x')}|\le F_h(\wh q_h(x'))\quad\text{for every }x'.
+ \label{eq:global}
+\end{equation}
+Thus this unknown witness satisfies any historical energy constraint obeyed by $F_h$, permitting maximization over $\K_h$ in the single fitted model.
+
+\paragraph{Local calibration and the stopping certificate.}
+At a training prefix $x$, let $\Hell_{\mathrm{cur},h}^2(x)$ and $\Hell_{\mathrm{step},h}^2(x)$ be the conditional squared Hellinger errors for the current-core and one-step-plus-core records ($\Hell_{\mathrm{cur},h}^2+\Hell_{\mathrm{step},h}^2\le 2\Hell_{\wh\theta,i}^2(x)$ by marginalization). Writing $\Delta q=\wh q-q^\st$ and $\Delta z=\wh z-z^\st$, factoring probability differences into square-root differences and sums gives (Appendix~\ref{app:mass})
+\begin{equation}
+ \begin{aligned}
+  \fused{\Delta q}^2 &\le 8U\,\Hell_{\mathrm{cur},h}^2,\\
+  \Bigl(\sum_o\max_a\fused{\Delta z_{oa}}\Bigr)^2 &\le 8AU\,\Hell_{\mathrm{step},h}^2.
+ \end{aligned}
  \label{eq:drift}
-\end{align}
-For the current-core record, each string label has probability $1/U_h$. Within a group the listed outcomes are disjoint. Cauchy--Schwarz bounds the squared group mass error by four times its sum of squared-root discrepancies. The same argument on the policy-weighted maximal leaves controls the second component of the fused norm. For the joint record, each $(o,a)$ block has scale $P(o\mid x)$ in its respective model, and the observed uniform action and string labels cost a factor $AU_{h+1}$. Summing over observations before applying Cauchy--Schwarz preserves a single factor of $A$.
+\end{equation}
+Inserting $B_h^\st q_h^\st$ between $B_h^\st\wh q_h$ and $\wh B_h\wh q_h$ and applying \eqref{eq:stable} yields $F_h(\wh q_h)\le \frac{\Lambda_B}{2}(\fused{\Delta q}+\sum_o\max_a\fused{\Delta z_{oa}})$, and the same right-hand side bounds $|\ip{v}{\wh\phi_h-\phi_h^\st}|$ for every $v\in\K_h$. In \eqref{eq:drift}, outcomes within each action-string group are disjoint (so Cauchy--Schwarz over the $U_h$ strings gives $8U$), while for the one-step joint record, weighting each observation branch by $P_{\wh\theta}(o\mid x)+P_\st(o\mid x)$—which sums to $2$ over $o$—before applying Cauchy--Schwarz avoids an explicit $|\Obs|$ factor and preserves a single factor of $A$. Squaring gives at most $8Y\,\Hell_{\wh\theta,i}^2(x)$ (and $F_0^2\le 2Y\,\Hell_{\wh\theta,i}^2(\varnothing)$ at the root).
 
-To apply these bounds, insert $B_h^\st q_h^\st$ between $B_h^\st\wh q_h$ and $\wh B_h\wh q_h$. The first difference propagates $\Delta q$ through a full true continuation. The other is a difference of one-step joint predictions. By stability,
-\[
- F_h(\wh q_h)
- \le \tfrac{\Lambda_B}{2}\Big(\fused{\Delta q}+
-             \sum_o\max_a\fused{\Delta z_{oa}}\Big).
-\]
-The same right-hand side bounds $|\ip{v}{\wh\phi_h-\phi_h^\st}|$ for every $v\in\K_h$. Consequently each squared quantity is at most $8Y\,\Hell_{\wh\theta,i}^2(x)$. The initial-core experiment similarly gives $F_0^2\le2Y\,\Hell_{\wh\theta,i}^2(\varnothing)$ and $F_0\le W$.
-
-\subsubsection{The program given to the planner}
-Although the local operator errors are unknown, Lemma~\ref{lem:mle} and the local calibration bounds control their cumulative squared magnitude over past training prefixes by $S=8Y\beta$, while the lifted features $\wh\phi_h$ and coefficient set $\K_h$ are fully known in the current fit. At refit $k$, the learner reevaluates all histories in the multiset $\I_h$ under $\wh\theta_k$ and defines the stage bonus
-\begin{align}
- b_{k,h}(x)&=\max_{v\in\K_h}\ip{v}{\wh\phi_h(x)} \nonumber\\[-2pt]
- &\quad\text{subject to }\
- \sum_{x_i\in\I_h}\ip{v}{\wh\phi_h(x_i)}^2\le S ,
+Hence on the event of Lemma~\ref{lem:mle}, the cumulative squared local error on past training prefixes is at most $S=8Y\beta$. At refit $k$, the learner reencodes all stored prefixes $\I_h$ under $\wh\theta_k$—caching one thin QR factor per stage so every query solves a polynomial-size SOCP in $\wh\theta_k$ with no search over $\Theta$ (Appendix~\ref{app:numeric})—and defines
+\begin{equation}
+ \begin{aligned}
+  b_{k,h}(x)=\max_{v\in\K_h}\,&\ip{v}{\wh\phi_h(x)}\\
+  \text{s.t.}\quad &\sum_{x_i\in\I_h}\ip{v}{\wh\phi_h(x_i)}^2\le S,
+ \end{aligned}
  \label{eq:program}
-\end{align}
-with root scalar support $b_{k,0}=\max\{s:|s|\le W,\ N_0s^2\le S\}$ and total trajectory bonus $b_k(\tau)=b_{k,0}+\sum_{h=1}^H b_{k,h}(\tau_{h-1})$. Within a round only the query objective changes, so a single thin QR factorization of the historical feature matrix can be reused across all queries at stage $h$ (explicit SOCP sizes, QR cost, and finite-precision tolerances are analyzed in Appendix~\ref{app:numeric}). For each stage query, the numerical solver returns a feasible coefficient $v_{k,h}(x)$ and a lower bound $\widetilde b_{k,h}(x)$ satisfying $0\le \widetilde b_{k,h}(x)\le \ip{v_{k,h}(x)}{\wh\phi_h(x)}\le b_{k,h}(x)$ and $b_{k,h}(x)-\widetilde b_{k,h}(x)\le\eps/(256(H+1))$ (and similarly for $\widetilde b_{k,0}\le v_{k,0}\le b_{k,0}$). Summing over blocks yields the numerical trajectory reward $\widetilde b_k(\tau)=\widetilde b_{k,0}+\sum_{h=1}^H\widetilde b_{k,h}(\tau_{h-1})$ with $0\le\widetilde b_k\le b_k\le\widetilde b_k+\eps/256$.
+\end{equation}
+with $b_{k,0}=\max\{s:|s|\le W,\ N_0 s^2\le S\}$ and $b_k(\tau)=b_{k,0}+\sum_{h=1}^H b_{k,h}(\tau_{h-1})$. The numerical solver returns a certified feasible $v_{k,h}(x)$ and lower bound $\widetilde b_{k,h}(x)$ with $0\le\widetilde b_{k,h}(x)\le\ip{v_{k,h}(x)}{\wh\phi_h(x)}\le b_{k,h}(x)$ and $0\le\widetilde b_k\le b_k\le\widetilde b_k+\eps/256$ (Appendix~\ref{app:inward}).
 
 \begin{proposition}[Stopping certificate]\label{prop:cert}
-The reward satisfies $0\le b_k\le (H+1)W$. On the event of Lemma~\ref{lem:mle}, every policy satisfies
+The bonus obeys $0\le b_k\le (H+1)W$. On the event of Lemma~\ref{lem:mle}, every policy satisfies
 \begin{equation}
- \TV(P_\st^\pi,P_{\wh\theta_k}^\pi)
-       \le \E_{\wh\theta_k,\pi} b_k .
+ \TV(P_\st^\pi,P_{\wh\theta_k}^\pi)\le \E_{\wh\theta_k,\pi} b_k.
  \label{eq:intro}
 \end{equation}
 \end{proposition}
 \begin{proof}
-Summing local calibration over the disjoint training episodes gives $N_0F_0^2+\sum_{h=1}^H\sum_{x_i\in\I_h}F_h(\wh q_h(x_i))^2\le S$. At any new prefix, \eqref{eq:global} puts its supporting coefficient in the feasible set of \eqref{eq:program}. Hence $F_h(\wh q_h(x))\le b_{k,h}(x)$ and $F_0\le b_{k,0}$. Apply \eqref{eq:telescope}. The zero coefficient is feasible and each stage objective is at most $W$.
+Summing local calibration over disjoint training episodes gives $N_0 F_0^2+\sum_h\sum_{x_i\in\I_h}F_h(\wh q_h(x_i))^2\le S$. By \eqref{eq:global}, the query witness is feasible in \eqref{eq:program}, so $F_h(\wh q_h(x))\le b_{k,h}(x)$ and $F_0\le b_{k,0}$; apply \eqref{eq:telescope}.
 \end{proof}
 
 \paragraph{What is retained across fits.}
-Consider two histories with identical lifted rows in the current fit. Every direction in \eqref{eq:program} evaluates to the same number on both. If that row has appeared $n$ times in the buffer, any feasible coefficient has absolute value at most $\sqrt{S/n}$ there. A new history can therefore benefit from several samples at other histories with the same row. Conversely, the type-one coefficient of \sect{sec:example} vanishes on all type-zero rows, leaving its value at a type-one query unconstrained by their number. Both conclusions follow from the same historical constraint. After refitting, these comparisons must use the new model's features on \emph{all} stored histories, since \eqref{eq:global} holds for one pair of models at a time.
-
-The optimizer at a high-bonus prefix may differ from the local operator-error witness. To decide what to do there, we use the optimizer itself to choose a continuation and a score.
+If two histories share the same lifted row in $\wh\theta_k$ and that row appears $n$ times in $\I_h$, every feasible direction in \eqref{eq:program} has magnitude at most $\sqrt{S/n}$ on both, so new histories inherit statistical strength from prior visits to identical fitted states. Conversely, the type-one direction of \sect{sec:example} vanishes on all type-zero rows and remains unconstrained by their count. Because \eqref{eq:global} holds for one model pair at a time, reencoding all stored histories under each new fit $\wh\theta_k$ is essential.

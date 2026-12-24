@@ -1,55 +1,36 @@
 \subsection{From certificates to experiments}\label{sec:diagnostic}
-While the value of \eqref{eq:program} determines whether exploration continues, the feasible dual coefficient returned by the solver specifies what to test next. We extract the sampling rule directly from the conic variables that represent the dual norm (complete derivations appear in Appendix~\ref{app:C}).
-
-\subsubsection{Implementing a feasible dual coefficient}
-Because core tests sharing a single action string have disjoint observation outcomes, any signed coefficient on them can be estimated by executing that string and returning a lookup-table score. An adaptive continuation can instead branch on intermediate observations, which is parameterized by the action-realization probability reaching each node of the test prefix tree. The key convex step is that any coefficient in the dual ball decomposes into a mixture of these two experiment types.
+When the fitted bonus is large, the solver's feasible dual coefficient $v_{k,h}(x)$ directly specifies an executable diagnostic experiment (complete conic constraints and proofs appear in Appendix~\ref{app:C}).
 
 \begin{lemma}[A dual coefficient is an experiment]\label{lem:score}
-At any stage, the constraint $\dual c\le \kappa$ admits a polynomial-size conic representation. Any feasible representation yields an executable controller $\nu_c$, a mass $M_c\le\sqrt{U_h}\,\kappa$, and an observable score $|f_c|\le1$ such that, for every valid state $q$,
+At any stage, $\dual c\le\kappa$ admits a polynomial-size conic representation whose feasible solutions yield an executable controller $\nu_c$, mass $M_c\le\sqrt{U_h}\,\kappa$, and observable score $|f_c|\le 1$ satisfying, for every valid state $q$,
 \begin{equation}
  c^\top q=M_c\,\E_q^{\nu_c}f_c .
  \label{eq:scored}
 \end{equation}
 \end{lemma}
 \begin{proof}[Proof sketch]
-Split $c=s+t$ with budget $\kappa_1+\kappa_2\le \kappa$. For the group component, impose $|s_j|\le \gamma_{\alpha(j)}$ with $\gamma\ge0$ and $\|\gamma\|_2\le\kappa_1$, whose unit-budget support is $N_{12}$ by Cauchy--Schwarz. For the adaptive component, place a nonnegative realization flow $p$ on the test-prefix tree with root mass $\kappa_2$—copying mass across observation branches and splitting it over actions—with $|t_j|\le p(j)$ on maximal leaves and $t_j=0$ for $j\notin\mathcal J_h$; its unit-budget support is $N_\Pi$. Taking the convex hull via $\kappa_1+\kappa_2\le 1$ recovers the fused-dual unit ball of \eqref{eq:fused} using $O(AHD)$ flow variables per block. Sampling string $\alpha$ proportionally to $\gamma_\alpha$ with score $s_j/\gamma_\alpha$ when $\gamma_\alpha>0$ (and $0$ when $\gamma_\alpha=0$) realizes $s^\top q$ with mass $M_s=\sum_\alpha \gamma_\alpha\le\sqrt{U_h}\,\kappa_1$, while executing the flow policy with leaf score $t_j/p(j)$ when $p(j)>0$ (and $0$ otherwise) realizes $t^\top q$ with mass $\kappa_2$. Mixing the two in proportions $M_s:\kappa_2$ yields \eqref{eq:scored} with total mass at most $\sqrt{U_h}\,\kappa$. Full conic constraints, exit edges, and zero-weight edge cases are proved in Appendices~\ref{app:conic} and \ref{app:score}.
+By \eqref{eq:fused}, $\dual c\le\kappa$ decomposes as $c=s+t$ with $\kappa_1+\kappa_2\le\kappa$: (i) a group component $|s_j|\le\gamma_{\alpha(j)}$ with $\|\gamma\|_2\le\kappa_1$ (dual to $N_{12}$), and (ii) an adaptive component $|t_j|\le p(j)$ on maximal leaves $j\in\mathcal J_h$ ($t_j=0$ otherwise) for a nonnegative prefix-tree realization flow $p$ of root mass $\kappa_2$ (dual to $N_\Pi$). Taking $\gamma_\alpha=\max_{j:\alpha(j)=\alpha}|s_j|$ and $M_s=\sum_\alpha\gamma_\alpha\le\sqrt{U_h}\,\kappa_1$, sampling string $\alpha$ with probability $\gamma_\alpha/M_s$ and returning $s_j/\gamma_\alpha$ (when $\gamma_\alpha>0$) gives $M_s\E_q[f_s]=s^\top q$. Executing the normalized flow policy $\pi_p(j)=p(j)/\kappa_2$ reaches leaf $j$ with probability $\pi_p(j)q_j=(p(j)/\kappa_2)q_j$, so returning $t_j/p(j)$ (when $p(j)>0$) gives $\kappa_2\E_q[f_t]=t^\top q$. Mixing in proportions $M_s:\kappa_2$ (dropping any zero-mass branch, or returning $f_c\equiv 0$ if $M_c=0$) yields \eqref{eq:scored} with $M_c=M_s+\kappa_2\le\sqrt{U_h}\,\kappa$ (Appendices~\ref{app:conic}--\ref{app:score}).
 \end{proof}
 
 \paragraph{Two diagnostic continuations.}
-At the current prefix, fix the returned feasible coefficient $v=(u,w)$ and its conic decomposition by a deterministic evaluation rule. To measure the first term $u^\top q_h^\theta(x)$, run $\nu_u$ with score $M_u f_u$. For the second term, observe $o$ and set $\sigma(a\mid o,x)=M_{w_{oa}}/\sum_{a'}M_{w_{oa'}}$ whenever the denominator is positive (otherwise pick a fixed action). Because $\sum_{a'}M_{w_{oa'}}\le W/2$ by \eqref{eq:geometry} and Lemma~\ref{lem:score}, this rational distribution satisfies $\sigma(a\mid o,x)\ge M_{w_{oa}}/(W/2)$. Sample $a\sim\sigma(\cdot\mid o,x)$, run $\nu_{w_{oa}}$, and report
+For the frozen feasible coefficient $v=(u,w)$ at prefix $x$, the $u$-diagnostic $D_h^u$ rolls in $\pi$ to $x$ and runs $\nu_u$ with score $Z_h^u=M_u f_u\in[-W/2,W/2]$. The $w$-diagnostic $D_h^w$ rolls in $\pi$ to $x$, observes $o$, samples $a\sim\sigma(\cdot\mid o,x)$ with $\sigma(a\mid o,x)=M_{w_{oa}}/\sum_{a'}M_{w_{oa'}}$ (or a fixed action if zero), runs $\nu_{w_{oa}}$, and reports
 \[
- Z_w=\begin{cases}
+ Z_h^w=\begin{cases}
   \dfrac{M_{w_{oa}}}{\sigma(a\mid o,x)}\,f_{w_{oa}}, & M_{w_{oa}}>0,\\[4pt]
   0, & M_{w_{oa}}=0.
  \end{cases}
 \]
-Each diagnostic score lies in $[-W/2,W/2]$. By \eqref{eq:update}, its conditional mean is
-\[
- \E_\theta[Z_w\mid x]=\sum_{o,a} w_{oa}^{\top}z_h^\theta(o,a;x).
-\] The same frozen rule measures the fitted and the true values of the inner product $\ip{v}{\phi_h^\theta(x)}$.
-
-Write $D_h^u,D_h^w$ for following $\pi$ up to stage $h$ and then using the indicated diagnostic. Define the logged diagnostic mixture
+Since $\sum_{a'}M_{w_{oa'}}\le W/2$, $Z_h^w\in[-W/2,W/2]$ and $\E_\theta[Z_h^w\mid x]=\sum_{o,a}w_{oa}^\top z_h^\theta(o,a;x)$ by \eqref{eq:update}. Even if $\pi$ always picks a blind action (such as mode $b$ in \sect{sec:example}) whose on-policy trajectories carry zero power to detect errors on mode $a$, $D_h^w$ probes such counterfactual actions directly while still logging the $\pi$-roll-in so reachability shifts are captured in the same trajectory law. Define the logged diagnostic mixture
 \begin{equation}
  \rho=\tfrac{1}{2H}\sum_{h=1}^H(D_h^u+D_h^w).
  \label{eq:rho}
 \end{equation}
-Each diagnostic follows $\pi$ to its selected stage, so its complete log records both the history reached and the outcome of the selected test.
 
-\subsubsection{Transferring the fitted bonus to the real system}
-Replacing the fitted model by the true system alters both the prefix distribution and the lifted feature values at every history, while also shifting the historical constraint of \eqref{eq:program} from fitted rows to true rows. We first transport the historical constraint into true coordinates (Appendix~\ref{app:transport}) and then bound the score discrepancy via the diagnostic mixture $\rho$ (Appendix~\ref{app:transferproof}).
-
-\paragraph{Historical feasibility in true coordinates.}
-To compare support functions, use the same stored prefixes in the true representation. Let $\cE=2(H+1)S+16Y\beta$. Define $\mathcal V_{\st,k}$ by $|v_0|\le W$, $v_h\in\K_h$, and the single constraint
-\[
- N_0v_0^2+\sum_{h=1}^H\sum_{x_i\in\I_h}\ip{v_h}{\phi_h^\st(x_i)}^2\le\cE .
-\]
-Let $b_{\st,k}(\tau)$ be the support of this set at the concatenated true features: maximize $v_0+\sum_h \ip{v_h}{\phi_h^\st(\tau_{h-1})}$. From \eqref{eq:drift} every tuple feasible in the separate fitted programs belongs to this true set. Indeed its total fitted energy is at most $(H+1)S$ and its total squared drift is at most $8Y\beta$ by Lemma~\ref{lem:mle}. Apply $(a+b)^2\le2a^2+2b^2$. This inclusion is uniform over tuples, so it holds when each stage feasible coefficient is selected at the queried prefix.
-
-\paragraph{On-policy and intervened observations.}
-If the planner always picks mode $b$ at the right station, trajectory data from that choice have no power to detect the wrong success probability for mode $a$ in \sect{sec:example}. The transition block of $v$ can nevertheless put a large weight on $a$. Running the $w$ diagnostic samples just such a counterfactual action. Each diagnostic log also records the roll-in under $\pi$, so the law of the complete experiment reflects changes in the probability of reaching its starting history.
+\paragraph{Transferring the fitted bonus to the true system.}
+To transport \eqref{eq:program} into true coordinates, let $\cE=2(H+1)S+16Y\beta$ and define $\mathcal V_{\st,k}$ by $|v_0|\le W$, $v_h\in\K_h$, and $N_0 v_0^2+\sum_{h=1}^H\sum_{x_i\in\I_h}\ip{v_h}{\phi_h^\st(x_i)}^2\le\cE$, with support $b_{\st,k}(\tau)=\max_{v\in\mathcal V_{\st,k}}(v_0+\sum_h\ip{v_h}{\phi_h^\st(\tau_{h-1})})$. By Lemma~\ref{lem:mle}, \eqref{eq:drift}, and $(a+b)^2\le 2a^2+2b^2$, every tuple feasible in the fitted programs \eqref{eq:program} lies in $\mathcal V_{\st,k}$ (Appendix~\ref{app:transport}).
 
 \begin{proposition}[Diagnostic transfer]\label{prop:transfer}
-For the numerical lower reward $\widetilde b_k$, any frozen $\pi$, and its controller \eqref{eq:rho}, on the calibration event,
+For the numerical reward $\widetilde b_k$, any frozen $\pi$, and its mixture \eqref{eq:rho}, on the calibration event,
 \begin{equation}
  \E_{\wh\theta_k,\pi}\widetilde b_k
  \le \E_{\st,\pi} b_{\st,k}
@@ -57,27 +38,15 @@ For the numerical lower reward $\widetilde b_k$, any frozen $\pi$, and its contr
  \label{eq:transfer}
 \end{equation}
 \end{proposition}
-\begin{proof}
-Fix the deterministic rule $x\mapsto v_{k,h}(x)$ returning a feasible coefficient whose fitted evaluation satisfies $\ip{v_{k,h}(x)}{\wh\phi_h(x)}\ge\widetilde b_{k,h}(x)$ (and $v_{k,0}\ge\widetilde b_{k,0}$), together with its diagnostic controller and score. For $s\in\{u,w\}$ let $Z_h^s$ be the score returned by $D_h^s$; it lies in $[-W/2,W/2]$. The defining conditional means of these scores, followed by averaging over the roll-in, give
-\[
- \E_{\wh\theta_k,\pi}\widetilde b_k
- \le v_{k,0}+\sum_{h=1}^H\sum_{s\in\{u,w\}}
-      \E_{\wh\theta_k,D_h^s} Z_h^s.
-\]
-At a true trajectory, the tuple chosen at its visited prefixes is feasible in $\mathcal V_{\st,k}$. Its value is therefore at most $b_{\st,k}$ pointwise, and hence
-\[
- v_{k,0}+\sum_{h=1}^H\sum_{s\in\{u,w\}}
-      \E_{\st,D_h^s} Z_h^s
- \le \E_{\st,\pi}b_{\st,k}.
-\]
-Because the same frozen score is evaluated on each pair of logged experiment laws and its range has width $W$, each expectation difference is at most $W\,\TV(P_{\wh\theta_k}^{D_h^s},P_\st^{D_h^s})$. Since the mixture label in \eqref{eq:rho} is observed, $2H\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho)=\sum_{h=1}^H\sum_{s\in\{u,w\}}\TV(P_{\wh\theta_k}^{D_h^s},P_\st^{D_h^s})$, so summing over all $h,s$ gives transfer cost at most $2HW\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho)$.
+\begin{proof}[Proof sketch]
+Under $\wh\theta_k$, the conditional means of the frozen scores $Z_h^u,Z_h^w$ sum to $\ip{v_{k,h}(x)}{\wh\phi_h(x)}\ge\widetilde b_{k,h}(x)$, so averaging over the roll-in bounds $\E_{\wh\theta_k,\pi}\widetilde b_k$ by $b_{k,0}+\sum_{h=1}^H(\E_{\wh\theta_k,D_h^u}Z_h^u+\E_{\wh\theta_k,D_h^w}Z_h^w)$. Under $\theta^\st$, the same frozen tuple lies in $\mathcal V_{\st,k}$, so the corresponding true expectation is at most $\E_{\st,\pi}b_{\st,k}$. Since each score $Z_h^u,Z_h^w\in[-W/2,W/2]$ has range $W$ and the mixture label in \eqref{eq:rho} is logged, summing the $2H$ differences gives transfer cost $W\sum_{h=1}^H(\TV(P_{\wh\theta_k}^{D_h^u},P_\st^{D_h^u})+\TV(P_{\wh\theta_k}^{D_h^w},P_\st^{D_h^w}))=2HW\,\TV(P_{\wh\theta_k}^\rho,P_\st^\rho)$ (Appendix~\ref{app:transferproof}).
 \end{proof}
 
-Put $\eta=\eps/(32HW)$. A nonstopping round has fitted bonus value above $\eps/8$ with the stated simulation accuracy. Proposition~\ref{prop:transfer} then implies
+Set $\eta=\eps/(32HW)$. Any nonstopping round has $\E_{\wh\theta_k,\pi^k}\widetilde b_k>\eps/8$ (with the $\eps/128$ simulation tolerance), so \eqref{eq:transfer} forces
 \begin{equation}
  \E_{\st,\pi^k}b_{\st,k}\ge\eps/16
  \quad\text{or}\quad
  \TV(P_{\wh\theta_k}^{\rho_k},P_\st^{\rho_k})\ge\eta.
  \label{eq:either}
 \end{equation}
-The algorithm collects both batches. The proof can therefore charge the round to whichever inequality holds.
+Because Algorithm~\ref{alg:algorithm} collects both batches, the analysis charges each continuing round to whichever alternative holds.

@@ -1,64 +1,49 @@
 \section{Progress across model updates}\label{sec:progress}
-The two alternatives in \eqref{eq:either} require different forms of evidence: when $\pi^k$ reaches histories with large true support, the training batch records those states directly; when the fitted and true diagnostic laws disagree, the nested batch interrupts $\rho_k$ at a random stage to constrain future fits along the diagnostic's trajectories. Although subsequent refits can reassign the learned features of every past history, both the true predictive state of a history and its visitation law under the frozen controller remain fixed. We therefore count progress using two covariance matrices in true coordinates—an empirical matrix for observed training histories and a population matrix for past diagnostic distributions (full proofs appear in Appendices~\ref{app:D} and \ref{app:E}).
+Refitting can shift the learned features of every past history, but the true predictive states and visitation laws of frozen controllers never change. We therefore count progress in fixed true coordinates using two covariance potentials aligned with the two likelihood splits of Lemma~\ref{lem:mle}: an empirical matrix for observed training prefixes (realized-prefix split) and a population matrix for past diagnostics (empty-prefix split); full proofs appear in Appendices~\ref{app:D} and \ref{app:E}.
 
-\subsection{One coordinate system for the full run}
-At stage $h$, the true reachable predictive states $\mathcal Q_h^\st=\{q_h^\st(x):\exists\pi,\ P_\st^\pi(x)>0\}$ span a subspace of dimension $r_h\le r$. Fix any orthonormal coordinates for that span and choose $r_h$ reachable states whose column matrix $X_h$ has largest absolute determinant in those coordinates. A maximizer exists since the finite horizon and alphabets give finitely many physical histories. Every reachable state can now be expressed as
+\subsection{True coordinates and training progress}
+At each stage $h$, the reachable true states $\mathcal Q_h^\st$ span a subspace of dimension $r_h\le r$. Choosing $r_h$ reachable states whose column matrix $X_h$ maximizes absolute determinant in orthonormal span coordinates yields $q_h^\st(x)=X_h\chi_h(x)$ with $\|\chi_h(x)\|_\infty\le 1$ by multilinearity (Appendix~\ref{app:truecoord}). Because $\phi_h^\st(x)$ is a fixed linear map of $q_h^\st(x)$ with $q_h^\st(x)$ as its first block, its reachable span has the same rank $r_h$, and every $v\in\K_h$ acts linearly on $\chi_h(x)$ with coordinate entries bounded by $W$ (including the scalar root $h=0$ with $\chi_0=1$). Only the analysis uses this basis.
+
+Define the empirical covariance of training prefixes collected before round $k$ and its leverage $\ell_{k,h}^\Sigma(x)=\chi_h(x)^\top\Sigma_{k,h}^{-1}\chi_h(x)$ by
 \[
- q_h^\st(x)=X_h\chi_h(x),\qquad \|\chi_h(x)\|_\infty\le1 .
+ \begin{aligned}
+  \Sigma_{k,h}&=\lambda_\Sigma I+\sum_{t<k,i}\chi_h(x_{t,h,i})\chi_h(x_{t,h,i})^\top,\\
+  \lambda_\Sigma&=\frac{\cE}{r(H+1)W^2}.
+ \end{aligned}
 \]
-By multilinearity, replacing basis column $j$ by the query changes the determinant by the factor $\chi_{h,j}(x)$. Maximality forces the coordinate bound. Choosing basis vectors from the reachable set has a second consequence: any linear functional measuring a valid state with magnitude at most $W$ has coordinate value at most $W$ on each basis column.
-
-Because the lifted true feature $\phi_h^\st(x)=(q_h^\st(x),\allowbreak(B_h^\st(o,a)q_h^\st(x))_{o,a})$ is a fixed linear function of $q_h^\st(x)$ whose first block is $q_h^\st(x)$, its reachable span has the same dimension $r_h$. Consequently, for any stage coefficient $v\in\K_h$, the inner product $\ip{v}{\phi_h^\st(x)}$ is a linear function of $\chi_h(x)$ whose coordinate entries are the evaluations of $v$ on the $r_h$ lifted basis states. These facts are used twice below, once for an observed sample matrix and once for an expected sample matrix. Include the scalar initial block as $h=0$ with $\chi_0=1$.
-
-\subsection{Progress on the training histories}
-Define the empirical matrix from the stage-$h$ training rows collected before round $k$,
-\[
-\begin{aligned}
- \Sigma_{k,h}&=\lambda_\Sigma I+\sum_{t<k,i}\chi_h(x_{t,h,i})\chi_h(x_{t,h,i})^\top,\\
- \lambda_\Sigma&=\frac{\cE}{r(H+1)W^2}.
-\end{aligned}
-\]
-At the root use one row per initial-core episode. Let $\ell_{k,h}^\Sigma(x)=\chi_h(x)^\top\Sigma_{k,h}^{-1}\chi_h(x)$ at the current prefix. For a feasible tuple in $\mathcal V_{\st,k}$, write $\psi_h$ for its coordinate coefficients. Its total historical energy is at most $\cE$ and its total ridge energy is at most $\lambda_\Sigma r(H+1)W^2=\cE$. Cauchy--Schwarz in the block-diagonal matrix of the $\Sigma_{k,h}$ yields
-\begin{align}
- b_{\st,k}^2 &\le 2\cE \sum_{h=0}^H\ell_{k,h}^\Sigma,\nonumber\\
- b_{\st,k}^2 &\le R_a^2\sum_{h=0}^H\min(1,\ell_{k,h}^\Sigma),
- \label{eq:clip}
-\end{align}
-where $R_a^2=\max\{2\cE,(H+1)^2W^2\}$. For the second line use the first if all leverages are at most one, and the range $b_{\st,k}\le (H+1)W$ otherwise.
-
-Under the first alternative in \eqref{eq:either}, Jensen's inequality makes the expected sum of clipped leverages at least $(\eps/16)^2/R_a^2$. Each of the $m_k$ independent roll-ins at a given stage has exactly the required marginal. The batch size in \sect{sec:batchbudget} and a multiplicative Chernoff bound make the realized sum over the batch at least one with failure probability at most $\delta/[c'(k+1)^2]$ for a suitable constant $c'$. If $\Delta\Sigma_{k,h}$ is the new batch outer-product sum at stage $h$, then
+Any feasible tuple in $\mathcal V_{\st,k}$ has historical plus ridge energy at most $2\cE$ in these block matrices. Cauchy--Schwarz and $b_{\st,k}\le (H+1)W$ yield, with $R_a^2=\max\{2\cE,(H+1)^2W^2\}$,
 \begin{equation}
-\begin{aligned}
- &\sum_h\log\frac{\det(\Sigma_{k,h}+\Delta\Sigma_{k,h})}{\det\Sigma_{k,h}}\\
- &\quad\ge\log\!\Big(1+\sum_h\tr(\Sigma_{k,h}^{-1}\Delta\Sigma_{k,h})\Big)\\
- &\quad\ge\log 2 .
-\end{aligned}
+ b_{\st,k}^2\le R_a^2\sum_{h=0}^H\min(1,\ell_{k,h}^\Sigma).
+ \label{eq:clip}
+\end{equation}
+Under the first alternative in \eqref{eq:either}, Jensen gives expected clipped leverage at least $(\eps/16)^2/R_a^2$ per roll-in. With batch size $m_k$ in \eqref{eq:batches}, a multiplicative Chernoff bound makes the batch leverage sum at least $1$ with failure probability at most $\delta/[3(k+1)^2]$. Letting $\Delta\Sigma_{k,h}$ be the new batch outer-product sum at stage $h$, applying $\det(I+M)\ge 1+\tr M$ ($M\succeq 0$) across stages yields (Appendix~\ref{app:empirical})
+\begin{equation}
+ \begin{aligned}
+  &\sum_{h=0}^H\log\frac{\det(\Sigma_{k,h}+\Delta\Sigma_{k,h})}{\det\Sigma_{k,h}}\\
+  &\quad\ge\log\!\Bigl(1+\sum_{h=0}^H\tr(\Sigma_{k,h}^{-1}\Delta\Sigma_{k,h})\Bigr)
+  \ge\log 2,
+ \end{aligned}
  \label{eq:detgrowth}
 \end{equation}
-The first inequality follows from $\det(I+M)\ge1+\tr M$ for $M\succeq0$ and multiplication across stages. The trace counts the unclipped leverage. Thus a batch can double the product of the determinants even when every individual row has leverage below one.
+so a frozen batch doubles the determinant product even when every individual row has leverage below one.
 
-\subsection{Progress under the diagnostic policy}
-For the second alternative, reverse the product expansion in \eqref{eq:telescope}. Now the prefix follows the true model and the remaining operators belong to the fit. Write $G_{k,h}$ and $G_{k,0}$ for \eqref{eq:F} with the two model roles exchanged. For any controller $\nu$,
+\subsection{Nested cuts and diagnostic progress}
+For the second alternative in \eqref{eq:either}, reverse the telescope \eqref{eq:telescope} so the prefix follows $\theta^\st$ and future operators follow $\wh\theta_k$. Writing $G_{k,h},G_{k,0}$ for \eqref{eq:F} with the two model roles exchanged gives, for any logged controller $\nu$,
 \begin{equation}
  \TV(P_{\wh\theta_k}^\nu,P_\st^\nu)
- \le G_{k,0}+\sum_{h=1}^H \E_{\st,\nu}G_{k,h}(q_h^\st).
+ \le G_{k,0}+\sum_{h=1}^H\E_{\st,\nu}G_{k,h}(q_h^\st).
  \label{eq:reverse}
 \end{equation}
-A logged controller contributes the same causal action and label factors in both products. After summing the absolute differences, its marginalized action rule is a valid history policy. This establishes the same bound for the logged experiment.
 
 \paragraph{Why intervene inside the diagnostic?}
-Suppose a future fit agrees with an old diagnostic on its terminal score. That agreement alone controls one expected linear combination. The determinant argument needs a bound on a sum of \emph{squared local errors} for the future fit, evaluated at states reached by the old diagnostic. A single terminal mean need not control such a sum. The learner therefore treats the diagnostic itself as a roll-in policy and cuts it at a random stage. The uniform test at the cut measures the coordinates in the local decomposition regardless of what continuation the future fit may prefer. This is the reason for nesting a second experiment inside the first one.
+If a future fit agrees with an old diagnostic only on its terminal score, that scalar agreement does not bound the \emph{squared local errors} $G_{k,h}(q_h^\st)^2$ along $\rho_t$ needed for determinant growth. We therefore treat $\rho_t$ itself as a roll-in and cut it at a random stage $j\sim p_{\mathrm{cut}}$, where a uniform action and core test measure the local coordinates regardless of how future fits branch.
 
-Write $\Hell_{\mathrm{cut},j}^2(\nu)=\Hell^2(P_\st^{E_j(\nu)},P_{\wh\theta_k}^{E_j(\nu)})$. Condition on all data used to choose the fit and controller. The remaining probabilities refer to a fresh episode. A cut records its physical prefix, any controller labels already drawn, and its new random choices. It can therefore measure errors under an adaptive roll-in. The following comparison locates each local test inside that log.
+Write $\Hell_{\mathrm{cut},j}^2(\nu)=\Hell^2(P_\st^{E_j(\nu)},P_{\wh\theta_k}^{E_j(\nu)})$ for a fresh cut episode conditioned on past data, and let $\Hell_{\mathrm{obs},H}^2$ denote the conditional squared Hellinger error for the final observation $o_H$.
 
-\begin{lemma}[Which cut measures a test]\label{lem:cutprojection}
-Let $\Hell_{\mathrm{cur},h}^2(x)$ and $\Hell_{\mathrm{step},h}^2(x)$ be the current-core and one-step-plus-core conditional squared distances from \sect{sec:certificate}, and $\Hell_{\mathrm{obs},H}^2(x)$ the conditional squared Hellinger distance for the final observation. Expectations below use physical histories under the true system and $\nu$. For $h<H$, $\E\,\Hell_{\mathrm{step},h}^2\le2\Hell_{\mathrm{cut},h}^2(\nu)$. At the root $\Hell_{\mathrm{cur},1}^2\le \Hell_{\mathrm{cut},0}^2(\nu)$. For $2\le h\le H$, $\E\,\Hell_{\mathrm{cur},h}^2\le2A\,\Hell_{\mathrm{cut},h-1}^2(\nu)$. The same last bound holds for $\E\,\Hell_{\mathrm{obs},H}^2$ at $h=H\ge2$, and $\Hell_{\mathrm{obs},1}^2\le \Hell_{\mathrm{cut},0}^2(\nu)$ when $H=1$.
+\begin{lemma}[Adjacent-cut local bounds]\label{lem:cutprojection}
+Under the true roll-in of $\nu$, $\E\,\Hell_{\mathrm{step},h}^2\le 2\,\Hell_{\mathrm{cut},h}^2(\nu)$ ($h<H$) and $\E\,\Hell_{\mathrm{cur},h}^2\le 2A\,\Hell_{\mathrm{cut},h-1}^2(\nu)$ ($2\le h\le H$); the boundary cases obey $\Hell_{\mathrm{cur},1}^2\le\Hell_{\mathrm{cut},0}^2(\nu)$, $\E\,\Hell_{\mathrm{obs},H}^2\le 2A\,\Hell_{\mathrm{cut},H-1}^2(\nu)$ ($H\ge 2$), and $\Hell_{\mathrm{obs},1}^2\le\Hell_{\mathrm{cut},0}^2(\nu)$ ($H=1$).
 \end{lemma}
-\begin{proof}[Proof sketch]
-For any joint laws $P,Q$ of $(X,Z)$ with conditional squared Hellinger error $\Hell_{\mathrm{cond}}^2(x)=\Hell^2(P_{Z\mid x},Q_{Z\mid x})$, Cauchy--Schwarz yields $\E_{P_X}\Hell_{\mathrm{cond}}^2(X)\le 2\Hell^2(P,Q)$. Projecting the log of cut $E_h(\nu)$ onto $(x,o_h,a_h,\text{next-core record})$ directly matches the one-step-plus-core law under the roll-in law of $\nu$, giving $\E\,\Hell_{\mathrm{step},h}^2\le 2\Hell_{\mathrm{cut},h}^2(\nu)$. To recover $\Hell_{\mathrm{cur},h}^2(x)$ for $h\ge2$, step back to cut $E_{h-1}(\nu)$ and write $x=yoa$: because $\nu$ and $E_{h-1}(\nu)$ share the same prefix law through $(y,o)$ while $E_{h-1}(\nu)$ replaces $a$ by a uniform action, their true physical prefix laws satisfy the density-ratio bound $\mu_\nu(x)\le A\,\mu_{\rm cut}(x)$. Applying the joint-to-conditional inequality to the projected stage-$h$ core record then gives $\E\,\Hell_{\mathrm{cur},h}^2\le 2A\,\Hell_{\mathrm{cut},h-1}^2(\nu)$. Root and terminal ($h=H$, $H=1$) cases follow by the same projections and are detailed in Appendix~\ref{app:cutproof}.
-\end{proof}
-
-Define the cut weights $w_0=6$, $w_j=16$ ($1\le j\le H-2$), $w_{H-1}=24$, with total $W_{\mathrm{cut}}=\sum_{j=0}^{H-1}w_j=16H-2$ for $H\ge2$, and $w_0=W_{\mathrm{cut}}=10$ for $H=1$. Define the cut distribution $p_{\mathrm{cut}}$ by
+Lemma~\ref{lem:cutprojection} avoids dividing by tiny prefix probabilities via the joint-to-conditional bound $\E_{P_X}\Hell_{\mathrm{cond}}^2(X)\le 2\Hell^2(P,Q)$: cut $h$ directly matches the one-step-plus-core law under $\nu$, while for $x=yoa$ cut $h-1$ shares the prefix law through $(y,o)$ and replaces $a$ uniformly, giving the prefix-probability bound $P_\st^\nu(x)\le A\,P_\st^{E_{h-1}(\nu)}(x)$ (Appendix~\ref{app:cutproof}). Reversing \eqref{eq:drift} gives $G_{k,h}^2\le 4\Lambda_B^2(U\Hell_{\mathrm{cur},h}^2+AU\Hell_{\mathrm{step},h}^2)$, so Lemma~\ref{lem:cutprojection} bounds each interior stage ($2\le h<H$) by $\E_{\st,\nu}G_{k,h}^2\le 8Y(\Hell_{\mathrm{cut},h-1}^2(\nu)+\Hell_{\mathrm{cut},h}^2(\nu))$. At the terminal stage $H$, the dummy core $\U_{H+1}$ equals $1$ so $B_H^\theta(o,a)q_H^\theta(x)=P_\theta(o\mid x)$ is independent of $a$, giving $G_{k,H}^2\le 4\Lambda_B^2 U\Hell_{\mathrm{cur},H}^2+4\Hell_{\mathrm{obs},H}^2$ (yielding $8Y+16Y=24Y$ on cut $H-1$ without an extra factor of $A$). Summing adjacent charges (plus root and terminal blocks) yields weights $w_0=6$, $w_j=16$ ($1\le j\le H-2$), $w_{H-1}=24$ with $W_{\mathrm{cut}}=\sum_{j=0}^{H-1}w_j=16H-2$ for $H\ge 2$ ($w_0=W_{\mathrm{cut}}=10$ for $H=1$). For any positive-weight cut law $p'$, $\max_j w_j/p'_j\ge\sum_j p'_j(w_j/p'_j)=W_{\mathrm{cut}}$, with equality at the cut law minimizing this worst-case charge factor,
 \begin{equation}
  p_{\mathrm{cut},j}=\frac{w_j}{W_{\mathrm{cut}}},\qquad j\in\{0,\ldots,H-1\}.
  \label{eq:cutweights}
@@ -67,100 +52,47 @@ Define the cut weights $w_0=6$, $w_j=16$ ($1\le j\le H-2$), $w_{H-1}=24$, with t
 \begin{lemma}[Error measured by a weighted random cut]\label{lem:nested}
 For each frozen controller $\nu$,
 \[
-\begin{aligned}
  G_{k,0}^2+\sum_{h=1}^H\E_{\st,\nu}G_{k,h}(q_h^\st)^2
- &\le \sum_{j=0}^{H-1} w_j Y\,\Hell_{\mathrm{cut},j}^2(\nu)\\
- &= W_{\mathrm{cut}}Y\,\E_{j\sim p_{\mathrm{cut}}}\big[\Hell_{\mathrm{cut},j}^2(\nu)\big].
-\end{aligned}
+ \le W_{\mathrm{cut}}Y\,\E_{j\sim p_{\mathrm{cut}}}\big[\Hell_{\mathrm{cut},j}^2(\nu)\big],
 \]
-Moreover, $p_{\mathrm{cut}}$ is minimax optimal over cut distributions $p'$ on $\{0,\ldots,H-1\}$: $\min_{p'}\max_j w_j/p'_j=\sum_{j=0}^{H-1}w_j=W_{\mathrm{cut}}$.
+and $p_{\mathrm{cut}}$ minimizes $\max_j w_j/p'_j$ over all positive-weight cut laws $p'$ (Appendix~\ref{app:cutenergy}).
 \end{lemma}
-\begin{proof}[Proof sketch]
-Applying the local B-error decomposition \citep[Propositions~F.1--F.2]{bstable} in the reverse direction (inserting $\wh B_h\wh q_h$ between $\wh B_h q_h^\st$ and $B_h^\st q_h^\st$) together with \eqref{eq:drift} bounds each interior stage by $G_{k,h}^2\le 4\Lambda_B^2(U\Hell_{\mathrm{cur},h}^2+AU\Hell_{\mathrm{step},h}^2)$. Substituting the adjacent-cut bounds of Lemma~\ref{lem:cutprojection} charges cut $j$ only from stages $j$ and $j+1$ (plus the root/terminal blocks), yielding exact per-cut weights $w_jY$ (Appendix~\ref{app:cutenergy}). Sampling $j\sim p_{\mathrm{cut}}$ cancels $w_j$ exactly without loose uniform-bound slack, and for any distribution $p'$ with $\sum_j p'_j=1$, $\max_j w_j/p'_j\ge \sum_j p'_j(w_j/p'_j)=W_{\mathrm{cut}}$.
-\end{proof}
 
-Each previous nested batch supplies $n_N$ copies of the same empty-prefix risk for the current fit, with $j\sim p_{\mathrm{cut}}$ integrated in its logged law. Its squared Hellinger distance is $\sum_{j=0}^{H-1}p_{\mathrm{cut},j}\Hell_{\mathrm{cut},j}^2(\rho_t)$. By Lemmas~\ref{lem:mle} and \ref{lem:nested},
+Each past nested batch $t<k$ runs $n_N$ copies of the empty-prefix mixture $j\sim p_{\mathrm{cut}}$, whose squared Hellinger risk is $\sum_j p_{\mathrm{cut},j}\Hell_{\mathrm{cut},j}^2(\rho_t)$. Combining Lemmas~\ref{lem:mle} and \ref{lem:nested} with $n_N$ in \eqref{eq:batches} yields
 \begin{equation}
-\begin{aligned}
  \sum_{t<k}\Big[G_{k,0}^2+
   \sum_{h=1}^H\E_{\st,\rho_t}G_{k,h}(q_h^\st)^2\Big]
- &\le W_{\mathrm{cut}}Y\beta/n_N\\
- &\le\eta^2/128 .
-\end{aligned}
+ \le \frac{W_{\mathrm{cut}}Y\beta}{n_N}
+ \le\frac{\eta^2}{128}.
  \label{eq:nestedenergy}
 \end{equation}
-In the $t$th summand of \eqref{eq:nestedenergy}, the controller $\rho_t$ is the one that actually collected the data, while $G_{k,h}$ measures the error of today's fit. The empty designated prefix integrates this error over the full roll-in law of $\rho_t$. This is the distribution whose covariance we retain across fits.
+Crucially, in the $t$th summand, $\rho_t$ is the frozen past controller that collected batch $t$, while $G_{k,h}$ measures the error of \emph{today's} fit $\wh\theta_k$ integrated over the full roll-in law of $\rho_t$.
 
-\subsection{From predictive disagreement to determinant growth}
-For intuition, consider a scalar true coordinate with absolute linear error $G(\chi)=|\psi\chi|$. If the current fit has squared error at most $B$ across past diagnostic distributions, then $\psi^2\sum_{t<k}\E_{\st,\rho_t}\chi^2\le B$, so a new distribution with large $\E_{\st,\rho_k}|\psi\chi|$ must carry substantial second moment relative to prior coverage. For a general PSR, the error is a seminorm whose supporting functional varies with the query and whose budget is shared across stages; the domination argument below handles both while keeping the covariance matrices fixed (Appendix~\ref{app:population}).
-
-Define the pulled-back seminorm $\overline G_{k,h}(z):=G_{k,h}(X_h z)$ on $\R^{r_h}$ (with root seminorm $\overline G_{k,0}(z)=G_{k,0}|z|$), so $\overline G_{k,h}(\chi_h)=G_{k,h}(q_h^\st)$ and $\overline G_{k,h}(e_j)\le W$ at every basis vector $e_j$. With $\lambda_\Xi=\eta^2/(128r(H+1)W^2)$, define $\eta_{k,h}\ge0$ and $\Xi_{k,h}$ by
-\begin{align*}
- \Xi_{k,h}&=\lambda_\Xi I+\sum_{t<k}\E_{\st,\rho_t}\chi_h\chi_h^\top,
- \\
- \eta_{k,h}^2&=\lambda_\Xi\sum_j \overline G_{k,h}(e_j)^2+
-       \sum_{t<k}\E_{\st,\rho_t}\overline G_{k,h}(\chi_h)^2 .
-\end{align*}
-By \eqref{eq:nestedenergy}, $\sum_h \eta_{k,h}^2\le\eta^2/64$. For any current $\chi$, choosing a supporting linear functional $\psi$ with $\psi^\top\chi=\overline G_{k,h}(\chi)$ and $|\psi^\top y|\le \overline G_{k,h}(y)$ for all $y$ gives $\psi^\top\Xi_{k,h}\psi\le \eta_{k,h}^2$, and hence $\overline G_{k,h}(\chi)^2\le \eta_{k,h}^2\,\chi^\top\Xi_{k,h}^{-1}\chi$. Defining the expected leverage of the current diagnostic,
+\paragraph{Population determinant growth.}
+Intuitively, if the current fit has small cumulative squared error across past diagnostic distributions, any new diagnostic with large expected error must carry substantial second moment relative to prior coverage. Pull back $G_{k,h}$ to the seminorm $\overline G_{k,h}(z)=G_{k,h}(X_h z)$ on $\R^{r_h}$ ($\overline G_{k,h}(e_j)\le W$), set $\lambda_\Xi=\eta^2/(128r(H+1)W^2)$, and define
 \[
- \ell_{k,h}^\Xi=\E_{\st,\rho_k}\big[\chi_h^\top\Xi_{k,h}^{-1}\chi_h\big],
+ \begin{aligned}
+  \Xi_{k,h}&=\lambda_\Xi I+\sum_{t<k}\E_{\st,\rho_t}[\chi_h\chi_h^\top],\\
+  \ell_{k,h}^\Xi&=\E_{\st,\rho_k}\bigl[\chi_h^\top\Xi_{k,h}^{-1}\chi_h\bigr].
+ \end{aligned}
 \]
-Jensen's inequality yields $\E_{\st,\rho_k}\overline G_{k,h}(\chi_h)\le\eta_{k,h}\sqrt{\ell_{k,h}^\Xi}$. Under the second alternative in \eqref{eq:either}, the reverse telescope \eqref{eq:reverse} then forces
-\begin{align*}
- \eta
- &\le \sum_h \eta_{k,h}\sqrt{\ell_{k,h}^\Xi}\\
- &\le\Big(\sum_h \eta_{k,h}^2\Big)^{1/2}
-      \Big(\sum_h \ell_{k,h}^\Xi\Big)^{1/2}
- \le \tfrac{\eta}{8}\Big(\sum_h \ell_{k,h}^\Xi\Big)^{1/2}.
-\end{align*}
-Thus $\sum_h \ell_{k,h}^\Xi\ge64$. Since $\ell_{k,h}^\Xi=\tr(\Xi_{k,h}^{-1}\E_{\st,\rho_k}[\chi_h\chi_h^\top])$, adding the new population covariances increases the log determinant by at least $\log(1+\sum_h \ell_{k,h}^\Xi)\ge\log 65$ via \eqref{eq:detgrowth}. The empirical matrix counts individual observed training prefixes. One update of $\Xi$ adds \emph{one expected outer product per stage} for the current diagnostic. The $n_N$ repetitions have already been used to shrink the error budget in \eqref{eq:nestedenergy}; multiplying this covariance update by $n_N$ would count their effect twice. Both matrices serve only in the analysis.
+Let $\eta_{k,h}^2=\lambda_\Xi\sum_j\overline G_{k,h}(e_j)^2+\sum_{t<k}\E_{\st,\rho_t}\overline G_{k,h}(\chi_h)^2$, so $\sum_{h=0}^H\eta_{k,h}^2\le\eta^2/64$ by \eqref{eq:nestedenergy}. At any query $\chi$, a supporting linear functional $\psi$ of $\overline G_{k,h}$ satisfies $\psi^\top\Xi_{k,h}\psi\le\eta_{k,h}^2$, whence $\overline G_{k,h}(\chi)\le\eta_{k,h}\sqrt{\chi^\top\Xi_{k,h}^{-1}\chi}$. Applying Jensen, \eqref{eq:reverse}, and Cauchy--Schwarz under the second alternative in \eqref{eq:either} gives $\eta\le\sum_{h=0}^H\eta_{k,h}\sqrt{\ell_{k,h}^\Xi}\le(\eta/8)(\sum_{h=0}^H\ell_{k,h}^\Xi)^{1/2}$, so $\sum_{h=0}^H\ell_{k,h}^\Xi\ge 64$. Adding \emph{one} expected outer product $\E_{\st,\rho_k}[\chi_h\chi_h^\top]$ per stage therefore increases the population log determinant by at least $\log 65$ (the $n_N$ repetitions already enter \eqref{eq:nestedenergy}; multiplying the covariance update by $n_N$ would double-count them; Appendix~\ref{app:population}).
 
-\subsection{Batch budgets and the computable round limit}\label{sec:batchbudget}
-The training and diagnostic alternatives give increments of at least $\log 2$ and $\log 65$, respectively. Both potentials are nondecreasing over the $K$ completed nonstopping rounds. Since $\|\chi_h\|_2^2\le r_h$, applying the AM--GM inequality to the eigenvalues of each stage covariance (Appendix~\ref{app:matrix}) bounds their total increases from their initial ridges by
+\subsection{Batch budgets, round cap, and episode cost}\label{sec:batchbudget}
+Over $K$ completed nonstopping rounds, each round increases one of the two nondecreasing potentials by at least $\log 2$ (training) or $\log 65$ (diagnostic). Since $\|\chi_h\|_2^2\le r_h$, the AM--GM eigenvalue bound (Appendix~\ref{app:matrix}) gives
 \begin{equation}
-\begin{aligned}
- K\log2&\le r(H+1)\log\Big(1+\frac{Km_K}{\lambda_\Sigma}\Big)\\
-       &\quad+r(H+1)\log\Big(1+\frac{K}{\lambda_\Xi}\Big).
-\end{aligned}
+ K\log 2\le r(H+1)\!\left[\log\!\Big(1+\frac{Km_K}{\lambda_\Sigma}\Big)
+ +\log\!\Big(1+\frac{K}{\lambda_\Xi}\Big)\right]\!.
  \label{eq:cap}
 \end{equation}
-
-Recall $\eta=\eps/(32HW)$ and $R_a^2=\max\{2\cE,(H+1)^2W^2\}$. For a sufficiently large numerical constant $c$ use
+With $\eta=\eps/(32HW)$, $R_a^2=\max\{2\cE,(H+1)^2W^2\}$, and a universal constant $c$, set
 \begin{equation}
-\begin{aligned}
- m_k&=\left\lceil \frac{cR_a^2}{(\eps/8)^2}
-        \log\frac{c(H+1)(k+1)^2}{\delta}\right\rceil,\\
- n_N&=\left\lceil\frac{128 W_{\mathrm{cut}} Y\beta}{\eta^2}\right\rceil .
-\end{aligned}
+ \begin{aligned}
+  m_k&=\left\lceil\frac{cR_a^2}{(\eps/8)^2}\log\frac{c(H+1)(k+1)^2}{\delta}\right\rceil,\\
+  n_N&=\left\lceil\frac{128 W_{\mathrm{cut}}Y\beta}{\eta^2}\right\rceil.
+ \end{aligned}
  \label{eq:batches}
 \end{equation}
-For the bonus simulation (when $\bar v_k$ is not supplied directly by the planner), Hoeffding's inequality gives accuracy $\eps/128$ using $O((H+1)^2W^2\eps^{-2}\allowbreak\log(c(H+1)(k+1)^2/\delta))$ fitted-model episodes. The simulation and training tails are summable over rounds. With suitable constants they consume at most $2\delta/3$ of the failure budget, in addition to the likelihood event of Lemma~\ref{lem:mle}.
+Training concentration and fitted-value simulation (when $\bar v_k$ is estimated by Hoeffding) each fail with probability at most $\delta/[3(k+1)^2]$, summing with Lemma~\ref{lem:mle} to at most $\delta$ (Appendix~\ref{app:budget}).
 
-\paragraph{A computable limit and a rank-dependent stopping time.}
-Let $s\ge1$ be an integer. Define $K(s)$ as the first power of two $k=1,2,4,\ldots$ satisfying
-\[
-\begin{aligned}
- k\log 2 > s(H+1)\Biggl[
-   &\log\!\left(1+\frac{k m_k s (H+1)W^2}{\cE}\right)\\
-   &+\log\!\left(1+\frac{128k s (H+1)W^2}{\eta^2}\right)\Biggr].
-\end{aligned}
-\]
-This is the strict reverse of \eqref{eq:cap} after substituting both ridge parameters with rank $s$. The batch sizes in \eqref{eq:batches} and the simulation and bonus thresholds are independent of $s$. For fixed $k$ the right side increases with $s$, so $K(r)\le K(D)$. Since $m_k$ grows logarithmically with $k$, the right side is at most $O(s(H+1)\log(C_s(k+1)^3))$ for $C_s$ polynomial in $s$ and the scalar parameter bounds and their reciprocals. Hence $K(s)=\softO(sH)$.
-
-The learner enforces the computable cap $K(D)$ from the known core lists. On the joint calibration and concentration event, \eqref{eq:cap} holds with the true rank $r$ for every completed sequence of continuing rounds, so completing $K(r)$ such rounds contradicts the strict inequality defining $K(r)$. Consequently, Algorithm~\ref{alg:algorithm} terminates by round $K(r)$ even when $r$ is unknown (Appendix~\ref{app:potentialcap}). If a tighter certified upper bound $s\le D$ is available, enforcing $K(s)$ yields the corresponding deterministic cap.
-
-\subsection{Episode cost and policy value}
-The episode complexity follows directly from the batch budgets (Appendix~\ref{app:budget}). Detecting the second alternative requires resolution $\eta=\Theta(\eps/(HW))$, so achieving the historical squared-error bound \eqref{eq:nestedenergy} takes
-\[
- n_N=O(YH\beta/\eta^2)=O(YH^3W^2\beta/\eps^2)
-\]
-episodes per round, where $W_{\mathrm{cut}}Y=O(YH)$ comes from summing adjacent-cut bounds under the weighted cut distribution $p_{\mathrm{cut}}$ and $H^2W^2$ comes from diagnostic transfer. The training batch requires $\softO((YH^2\beta+H^3W^2)/\eps^2)$ episodes per round. Multiplying the dominant per-round cost by $\softO(rH)$ rounds and expanding $YW^2=\Lambda_B^4 AU^2$ yields the episode bound in Theorem~\ref{thm:main}; higher accuracy increases the frozen batch sizes quadratically in $1/\eps$, while the number of oracle calls grows only logarithmically.
-
-At a stopping round, each stage's numerical bonus is within $\eps/(256(H+1))$ of its exact support, so the planning and simulation tolerances of \sect{sec:algorithm} imply
-\[
- \sup_\pi\E_{\wh\theta_k,\pi}b_k
- \le 3\eps/16+2\eps/128+\eps/256=53\eps/256<\eps/4.
-\]
-Proposition~\ref{prop:cert} then gives uniform trajectory TV at most $\eps/4$, proving Theorem~\ref{thm:main}. For any subsequent observable reward $R\in[0,1]$, transferring an optimal policy's value into $\wh\theta_k$, planning to tolerance $\eps/2$, and transferring the returned policy's value back yields Corollary~\ref{cor:reward}. Extensions to infinite classes and an observable-state specialization appear in Appendices~\ref{app:F} and \ref{app:G}.
-
-\input{tradeoffs}
+Let $K(s)$ be the first power of two violating \eqref{eq:cap} after replacing $r$ by $s$ throughout (including in both ridge parameters). Monotonicity in $s$ gives $K(r)\le K(D)$, and logarithmic growth of $m_k$ gives $K(s)=\softO(sH)$ (Appendix~\ref{app:potentialcap}). Enforcing the computable cap $K(D)$ thus terminates by round $K(r)$ on the success event without knowing $r$. At termination, the stopping rule and numerical/planning tolerances ensure $\sup_\pi\E_{\wh\theta_k,\pi}b_k\le 3\eps/16+2\eps/128+\eps/256=53\eps/256<\eps/4$, certifying $\sup_\pi\TV(P_\st^\pi,P_{\wh\theta_k}^\pi)\le\eps/4$ via Proposition~\ref{prop:cert}. Each round uses $n_N=O(W_{\mathrm{cut}}Y\beta/\eta^2)=O(YH^3W^2\beta/\eps^2)$ nested episodes—where $W_{\mathrm{cut}}Y=O(YH)$ comes from adjacent cuts and $H^2W^2$ from diagnostic transfer—plus $(H+1)m_k=\softO((YH^2\beta+H^3W^2)/\eps^2)$ training episodes. Multiplying this per-round cost by $K(r)=\softO(rH)$ and expanding $YW^2=\Lambda_B^4 AU^2$ yields the episode bound of Theorem~\ref{thm:main}. Detailed comparisons with prior bounds, worked examples, and extensions appear in Appendices~\ref{sec:comparison}, \ref{app:F}, and \ref{app:G}.
